@@ -7,7 +7,7 @@ extend the architecture decisions in ADR-0003 (Clean Architecture + DDD) and ADR
 
 ## Language & compiler ⚙
 
-- Target .NET 10, latest C# language version.
+- Target .NET 11, latest C# language version.
 - `Nullable` enabled solution-wide; nullable warnings are errors.
 - Warnings treated as errors; .NET analyzers at the latest analysis level.
 - File-scoped namespaces. One top-level type per file; the file name matches the type. Sole

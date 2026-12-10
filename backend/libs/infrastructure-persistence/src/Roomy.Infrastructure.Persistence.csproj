@@ -12,13 +12,12 @@
 
   <ItemGroup>
     <!--
-      EF Core 10 (GA) is the persistence baseline (ADR-0012). The matching Npgsql provider for
-      EF 10 is the GA 10.0.x line; the 11.x provider targets the EF 11 preview (net11.0) and is
-      deliberately not used here.
+      EF Core 10 is the persistence baseline (ADR-0012), running on net11.0. The matching Npgsql provider
+      for EF 10 is the GA 10.0.x line; the 11.x provider requires Npgsql 11, which Wolverine 6 cannot use,
+      so it is deliberately not used here until the Wolverine 7 move (ADR-0066).
     -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 

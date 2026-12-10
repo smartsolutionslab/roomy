@@ -9,7 +9,7 @@ contribution mechanics. The deeper rules live elsewhere and are authoritative:
 
 ## Prerequisites
 
-- .NET 10 SDK — **FILL IN exact version**
+- .NET 11 SDK — 11.0.101, pinned in `global.json` (`rollForward: latestFeature`)
 - Node.js — **24 LTS** — and **pnpm**, the only supported package manager
   (do not use npm or yarn)
 - Nx (run via `pnpm`)

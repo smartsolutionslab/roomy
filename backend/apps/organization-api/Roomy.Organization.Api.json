@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.1.2",
   "info": {
     "title": "Roomy.Organization.Api | v1",
     "version": "1.0.0"
@@ -635,10 +635,10 @@
   },
   "tags": [
     {
-      "name": "OfficeEndpoints"
+      "name": "EmployeeEndpoints"
     },
     {
-      "name": "EmployeeEndpoints"
+      "name": "OfficeEndpoints"
     }
   ]
 }

@@ -1,29 +1,20 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template) → 1.0.0
-Rationale: Initial ratification. First concrete constitution replacing the bundled
-template; codifies governance already established in CLAUDE.md and ADRs 0001–0026.
+Version change: 1.0.0 → 1.0.1 (PATCH)
+Rationale: The backend target moves from .NET 10 to .NET 11 (ADR-0066). Technology
+Constraints is updated to match CLAUDE.md's tech-stack table. No principle changes.
 
-Principles defined (7):
-  I.   Spec-Driven & Test-First (NON-NEGOTIABLE)
-  II.  Clean Architecture & DDD Bounded Contexts
-  III. Context Isolation — IDs & Integration Events Only
-  IV.  No Framework in the Core — Owned Abstractions
-  V.   Decisions Are Recorded (ADR-before-code)
-  VI.  Green Before Done — No Suppressions
-  VII. Small, Single-Purpose Changes — Trunk-Based
-
-Added sections: Technology Constraints; Development Workflow & Quality Gates; Governance.
-Removed sections: none (template placeholders fully replaced).
+Modified sections: Technology Constraints (Backend: .NET 10 → .NET 11).
+Added / removed sections: none.
 
 Templates / artifacts reviewed for alignment:
-  ✅ .specify/templates/plan-template.md   — Constitution Check gate aligns (no edit needed)
-  ✅ .specify/templates/spec-template.md   — tech-agnostic spec requirement aligns
-  ✅ .specify/templates/tasks-template.md  — test-first task ordering aligns
-  ✅ CLAUDE.md                             — remains the canonical contract; this file references it
+  ✅ .specify/templates/plan-template.md   — no runtime version referenced (no edit needed)
+  ✅ .specify/templates/spec-template.md   — tech-agnostic (no edit needed)
+  ✅ .specify/templates/tasks-template.md  — no runtime version referenced (no edit needed)
+  ✅ CLAUDE.md                             — Backend row updated in the same change
 
-Deferred TODOs: none. Ratification date set to first-adoption date (2026-06-07).
+Deferred TODOs: none.
 -->
 
 # Roomy Constitution
@@ -110,7 +101,7 @@ behavioural guardrails.)
 
 The stack is fixed by ADR and MUST be honoured; deviations require a superseding ADR.
 
-- **Backend:** .NET 10 / C#, Clean Architecture + DDD. Root namespace
+- **Backend:** .NET 11 / C#, Clean Architecture + DDD. Root namespace
   `SmartSolutionsLab.Roomy`, file-scoped namespaces, nullable on, warnings-as-errors,
   async-all-the-way with `CancellationToken`, constructor injection only.
 - **Messaging:** Wolverine behind owned abstractions; transport-agnostic (RabbitMQ default).
@@ -166,4 +157,4 @@ clarifications, wording, and non-semantic refinements.
 agents and humans; this constitution is the principled summary. When they diverge,
 `CLAUDE.md` wins and this file is amended to restore agreement.
 
-**Version**: 1.0.0 | **Ratified**: 2026-06-07 | **Last Amended**: 2026-06-07
+**Version**: 1.0.1 | **Ratified**: 2026-06-07 | **Last Amended**: 2026-12-10
