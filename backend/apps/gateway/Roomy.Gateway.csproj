@@ -25,8 +25,8 @@
     <!--
       The BFF security pattern (ADR-0013): the OpenID Connect handler runs the server-side
       auth-code flow against Keycloak; cookies hold the session. The handler ships as a
-      separate package (not in the Microsoft.AspNetCore.App shared framework); 10.0.8 tracks
-      the SDK (global.json 10.0.300).
+      separate package (not in the Microsoft.AspNetCore.App shared framework); its version
+      tracks the ASP.NET Core major of the SDK (global.json).
     -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
 
