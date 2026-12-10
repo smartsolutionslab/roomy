@@ -14,14 +14,13 @@
       }
     },
     "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
+      "outputs": [
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/attendance/api"
+      ],
       "options": {
-        "reportsDirectory": "coverage/libs/attendance/api"
+        "coverage.reportsDirectory": "../../../../coverage/libs/attendance/api"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     }
   }
 }

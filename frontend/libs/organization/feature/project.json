@@ -7,14 +7,13 @@
   "tags": ["type:feature", "context:organization"],
   "targets": {
     "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
+      "outputs": [
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/organization/feature"
+      ],
       "options": {
-        "reportsDirectory": "coverage/libs/organization/feature"
+        "coverage.reportsDirectory": "../../../../coverage/libs/organization/feature"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     }
   }
 }
