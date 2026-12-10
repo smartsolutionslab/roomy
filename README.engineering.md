@@ -48,7 +48,7 @@ rationale behind each choice.
 ## Prerequisites
 
 - **.NET 10 SDK** — the pinned version is in [`global.json`](global.json)
-- **Node.js** 20 or newer
+- **Node.js** 24 LTS
 - **pnpm** 10 or newer — the only supported JS package manager (do **not** use npm or yarn)
 
 ## Getting started
