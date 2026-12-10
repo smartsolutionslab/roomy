@@ -30,7 +30,7 @@ env:
 jobs:
   # .NET gate suite, part 1 of 2: restore, build ONCE, and run the build-only gates
   # (codegen drift, OpenAPI drift, formatting). The SDK version comes from global.json
-  # (10.0.300, latestFeature). The compiled output is published as an artifact so the
+  # (11.0.101, latestFeature). The compiled output is published as an artifact so the
   # parallel test shards (dotnet-test) run against it with --no-build — the solution is
   # compiled exactly once per CI run.
   dotnet-build:

@@ -31,7 +31,7 @@ and [`docs/adr/`](docs/adr/) for the decisions behind them.
 
 | Concern | Choice |
 |---|---|
-| Backend | .NET 10 / C#, Clean Architecture + DDD |
+| Backend | .NET 11 / C#, Clean Architecture + DDD |
 | Messaging | Wolverine — integration events + transactional outbox/inbox; RabbitMQ default |
 | Gateway / BFF | YARP |
 | APIs | REST/JSON with OpenAPI; typed Angular client generated from the spec |
@@ -47,7 +47,7 @@ rationale behind each choice.
 
 ## Prerequisites
 
-- **.NET 10 SDK** — the pinned version is in [`global.json`](global.json)
+- **.NET 11 SDK** — the pinned version is in [`global.json`](global.json)
 - **Node.js** 20 or newer
 - **pnpm** 10 or newer — the only supported JS package manager (do **not** use npm or yarn)
 
