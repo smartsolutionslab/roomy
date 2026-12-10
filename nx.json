@@ -28,10 +28,6 @@
     "@angular/build:unit-test": {
       "cache": true,
       "inputs": ["default", "^production"]
-    },
-    "@nx/vitest:test": {
-      "cache": true,
-      "inputs": ["default", "^production"]
     }
   },
   "plugins": [
@@ -40,6 +36,33 @@
       "options": {
         "targetName": "lint"
       }
+    },
+    {
+      "plugin": "@nx/vitest",
+      "options": {
+        "testMode": "run",
+        "cwd": "workspaceRoot",
+        "testTargetName": "test"
+      }
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "frontend/apps/web/**/*",
+        "frontend/libs/attendance/api/**/*",
+        "frontend/libs/attendance/feature/**/*",
+        "frontend/libs/identity/api/**/*",
+        "frontend/libs/identity/feature/**/*",
+        "frontend/libs/organization/api/**/*",
+        "frontend/libs/organization/feature/**/*",
+        "frontend/libs/shared/data-access/**/*",
+        "frontend/libs/shared/feature/**/*",
+        "frontend/libs/shared/ui/**/*"
+      ]
     }
   ],
   "generators": {
@@ -56,5 +79,8 @@
     "@nx/angular:component": {
       "style": "css"
     }
+  },
+  "affected": {
+    "legacy": true
   }
 }

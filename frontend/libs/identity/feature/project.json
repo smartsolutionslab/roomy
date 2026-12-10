@@ -7,14 +7,13 @@
   "tags": ["type:feature", "context:identity"],
   "targets": {
     "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
+      "outputs": [
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/identity/feature"
+      ],
       "options": {
-        "reportsDirectory": "coverage/libs/identity/feature"
+        "coverage.reportsDirectory": "../../../../coverage/libs/identity/feature"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     }
   }
 }

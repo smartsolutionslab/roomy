@@ -59,10 +59,10 @@
           "buildTarget": "web:build:development"
         }
       },
-      "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
+      "defaultConfiguration": "development",
+      "readyWhen": {
+        "signal": true
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -73,6 +73,10 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
       "options": {
         "buildTarget": "web:build",
         "staticFilePath": "dist/apps/web/browser",

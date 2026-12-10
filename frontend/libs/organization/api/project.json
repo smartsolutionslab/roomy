@@ -14,14 +14,13 @@
       }
     },
     "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
+      "outputs": [
+        "{projectRoot}/{options.coverage.reportsDirectory}",
+        "{workspaceRoot}/coverage/libs/organization/api"
+      ],
       "options": {
-        "reportsDirectory": "coverage/libs/organization/api"
+        "coverage.reportsDirectory": "../../../../coverage/libs/organization/api"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     }
   }
 }
