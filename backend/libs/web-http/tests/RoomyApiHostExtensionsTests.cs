@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Web.Http;
 
@@ -25,6 +27,18 @@ public class RoomyApiHostExtensionsTests
         builder.Services.ShouldContain(descriptor => descriptor.ServiceType == typeof(IExceptionHandler));
         builder.Services.ShouldContain(descriptor => descriptor.ServiceType == typeof(IConfigureOptions<JwtBearerOptions>));
         builder.Services.ShouldContain(descriptor => descriptor.ServiceType == typeof(IAuthorizationService));
+    }
+
+    [Fact]
+    public void AddRoomyApiDefaults_pins_the_openapi_document_version_to_3_1()
+    {
+        var builder = WebApplication.CreateBuilder();
+
+        builder.AddRoomyApiDefaults(keycloak, "roomy");
+
+        using var services = builder.Services.BuildServiceProvider();
+        var documentOptions = services.GetRequiredService<IOptionsMonitor<OpenApiOptions>>().Get("v1");
+        documentOptions.OpenApiVersion.ShouldBe(OpenApiSpecVersion.OpenApi3_1);
     }
 
     [Fact]
