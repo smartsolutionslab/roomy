@@ -7,7 +7,7 @@
   -->
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -23,6 +23,17 @@
 
   <PropertyGroup>
     <RootNamespace>SmartSolutionsLab.Roomy</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    ASPIRE010 (Aspire >= 13.6): every AppHost that does not opt into the Aspire CLI bundle warns. Roomy
+    deliberately keeps restoring DCP and the Dashboard from NuGet (patched, version-pinned via the
+    Aspire.AppHost.Sdk), which is the case Aspire's guidance says to suppress ASPIRE010 for
+    (https://aka.ms/aspire/diagnostics/aspire010). Scoped to AppHosts only; revisit when moving to
+    Aspire 17, which replaces the Aspire.AppHost.Sdk model.
+  -->
+  <PropertyGroup Condition="'$(IsAspireHost)' == 'true'">
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
   </PropertyGroup>
 
 </Project>
