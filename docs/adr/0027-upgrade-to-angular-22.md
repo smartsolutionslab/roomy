@@ -1,6 +1,7 @@
 # 0027. Upgrade the frontend to Angular 22 (ahead of Nx support)
 
-- **Status:** Accepted
+- **Status:** Accepted; the "ahead of Nx support" peer override is superseded by
+  [ADR-0065](0065-frontend-toolchain-node-24-and-nx-24.md)
 - **Date:** 2026-06-08
 - **Deciders:** Heiko Weiß
 
@@ -74,13 +75,14 @@ so the documentation does not drift.
 - We run an **officially unsupported `@nx/angular` + Angular combination** until Nx ships
   support. `@nx/angular` generators/migrations that assume the Angular 21 builder API could
   misbehave; we accept this because the build path bypasses them and the gates are green.
-- The peer override is technical debt to unwind.
+- The peer override is technical debt to unwind. (Unwound by ADR-0065.)
 - Recurring six-month upkeep is now the baseline cadence.
 
 **Follow-ups**
 - **Unwind the override** (tracked in #81): when `@nx/angular` publishes a release whose
   peer range admits `@angular/build@22`, bump `@nx/*` to it, run `nx migrate`, and delete
   the `peerDependencyRules` override to return the workspace to a fully supported state.
+  **Done** in ADR-0065: Nx 24.1.1 supports Angular 22 natively and the override is deleted.
 - Evaluate Signal Forms vs. Reactive Forms for form-bearing features in their own slices
   (ADR-0020 validation policy still applies).
 - Revisit the Resource API for data-access libraries when the BFF client lands.
