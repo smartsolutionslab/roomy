@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
 using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 
 namespace SmartSolutionsLab.Roomy.Web.Http;
@@ -22,7 +23,11 @@ public static class RoomyApiHostExtensions
     {
         builder.AddServiceDefaults();
 
-        builder.Services.AddOpenApi(options => options.CreateSchemaReferenceId = EndpointSchemaIds.ForEndpointDto);
+        builder.Services.AddOpenApi(options =>
+        {
+            options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+            options.CreateSchemaReferenceId = EndpointSchemaIds.ForEndpointDto;
+        });
         builder.Services.AddRoomyExceptionHandling();
         builder.Services.AddKeycloakJwtBearer(keycloakBaseAddress, realm, builder.Environment, builder.Configuration);
 
