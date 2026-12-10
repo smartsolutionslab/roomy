@@ -60,3 +60,4 @@ Thumbs.db
 __screenshots__/
 
 vitest.config.*.timestamp*
+.nx/migrate-runs
