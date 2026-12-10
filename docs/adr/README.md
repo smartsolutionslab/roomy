@@ -79,3 +79,4 @@ ADRs are written **before** the implementing code, not after.
 | [0059](0059-defaultadmin-bootstrap-organization-led.md) | DefaultAdmin bootstrap is organization-led | Accepted |
 | [0060](0060-feature-local-presentational-components.md) | Feature-local presentational components; the page stays the single smart orchestrator | Accepted |
 | [0063](0063-employee-credential-provisioning-without-plaintext-on-the-bus.md) | Provision employee credentials without a plaintext password on the bus | Accepted |
+| [0066](0066-dotnet-11-staged-backend-migration.md) | Move the backend to .NET 11 in stages, with OpenAPI documents pinned to 3.1 | Accepted |
