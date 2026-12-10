@@ -10,7 +10,7 @@ contribution mechanics. The deeper rules live elsewhere and are authoritative:
 ## Prerequisites
 
 - .NET 10 SDK — **FILL IN exact version**
-- Node.js — **FILL IN LTS version** — and **pnpm**, the only supported package manager
+- Node.js — **24 LTS** — and **pnpm**, the only supported package manager
   (do not use npm or yarn)
 - Nx (run via `pnpm`)
 

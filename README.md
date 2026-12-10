@@ -272,7 +272,7 @@ flowchart TB
 
 ## 4. Run it as a new developer
 
-You need: **.NET 10 SDK** (pinned in [`global.json`](global.json)), **Node.js 20+**,
+You need: **.NET 10 SDK** (pinned in [`global.json`](global.json)), **Node.js 24 LTS**,
 **pnpm 10+**, and a **container runtime** (Docker Desktop or Podman) for Postgres,
 RabbitMQ, and Keycloak.
 
@@ -512,7 +512,7 @@ Alles wird von einem einzigen **.NET-Aspire-AppHost** gestartet und verdrahtet:
 
 ## 4. Als neue:r Entwickler:in starten
 
-Voraussetzungen: **.NET 10 SDK** (fixiert in [`global.json`](global.json)), **Node.js 20+**,
+Voraussetzungen: **.NET 10 SDK** (fixiert in [`global.json`](global.json)), **Node.js 24 LTS**,
 **pnpm 10+** und eine **Container-Laufzeit** (Docker Desktop oder Podman) für Postgres,
 RabbitMQ und Keycloak.
 
