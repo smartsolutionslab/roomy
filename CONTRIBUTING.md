@@ -64,6 +64,30 @@ changelog, so each commit must stand on its own.
 - Merge with **Rebase and merge** — linear history, no merge commits, no squash. Delete
   the branch afterwards.
 
+## Dependency updates
+
+Dependabot opens dependency update PRs every Monday morning (`.github/dependabot.yml`,
+[ADR-0068](docs/adr/0068-dependabot-dependency-updates-and-weekly-ci.md)). It covers the NuGet
+versions in `Directory.Packages.props` and `.config/dotnet-tools.json`, the .NET SDK in
+`global.json`, the pnpm workspace and the GitHub Actions.
+
+- **Review and merge them like any PR:** green CI, then **Rebase and merge**. Their headers read
+  `build(deps): …`, `build(deps-dev): …` or `ci(deps): …`.
+- **Grouped updates.** Packages that must move together arrive as one PR: Aspire; ASP.NET Core
+  with Microsoft.Extensions; EF Core with Npgsql; Wolverine with JasperFx; OpenTelemetry; the .NET
+  test tooling; Angular; Nx; Vitest with Analog; typescript-eslint; the remaining dev dependencies
+  (minor and patch); all actions. Everything else gets a PR of its own.
+- **Ignored updates.** Some updates are blocked on purpose: EF Core and Npgsql majors until
+  Wolverine 7 is GA (ADR-0066); Angular and Nx majors, which go through `ng update` /
+  `nx migrate`; TypeScript minors and majors, ESLint majors and `@types/node` majors (ADR-0065).
+  `dependabot.yml` gives the reason next to each rule. Add or remove an ignore there, with its
+  reason, rather than with an `@dependabot ignore` comment.
+- **When a bump fails a gate** (Wolverine codegen, OpenAPI spec or generated-client drift, or a
+  needed code change), push the fix to the Dependabot branch as its own Conventional Commit.
+  Dependabot stops rebasing a PR once someone else has pushed to it.
+- CI also runs on `main` every Monday and on demand (**Run workflow**), so an outside change such
+  as a new NuGet advisory turns it red without waiting for a commit.
+
 ## Quality gates
 
 Run before marking a story done; also enforced in CI:
