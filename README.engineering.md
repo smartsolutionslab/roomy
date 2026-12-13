@@ -50,6 +50,11 @@ rationale behind each choice.
 - **.NET 11 SDK** — the pinned version is in [`global.json`](global.json)
 - **Node.js** 24 LTS
 - **pnpm** 10 or newer — the only supported JS package manager (do **not** use npm or yarn)
+- **No Aspire CLI or workload.** The first AppHost build runs the Aspire CLI pinned to the Aspire packages
+  through `dnx` (part of the .NET SDK). It unpacks DCP and the Dashboard into `~/.aspire` (or `$ASPIRE_HOME`),
+  and the build records those paths for the AppHost and the integration tests
+  ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)). If a build picks up a stale
+  bundle, delete `~/.aspire/bundle` and `~/.aspire/.aspire-bundle-version` and rebuild.
 
 ## Getting started
 

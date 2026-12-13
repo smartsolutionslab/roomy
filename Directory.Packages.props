@@ -3,8 +3,7 @@
     Central Package Management (ADR-0043): every NuGet version lives here, once. Project files reference
     packages by name only (<PackageReference Include="..."/> with no Version); the version is resolved from
     the matching <PackageVersion> below. This keeps versions consistent across the ~30 projects and makes an
-    upgrade a one-line change. The Aspire app-host SDK version stays on the `Sdk="Aspire.AppHost.Sdk/..."`
-    attribute (an MSBuild SDK, not a PackageReference, so CPM does not manage it).
+    upgrade a one-line change.
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
@@ -13,11 +12,14 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Aspire hosting (app hosts + integration test app hosts) -->
-    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="13.6.5-preview.1.26559.7" />
-    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
-    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
-    <PackageVersion Include="Aspire.Hosting.Testing" Version="13.6.5" />
+    <!-- Aspire hosting (app hosts + integration test app hosts): one Aspire version, moved together. The
+         Keycloak integration only ships as a preview, hence its -preview suffix. -->
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.1-preview.1.26602.2" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
     <!-- ASP.NET Core / Extensions -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
@@ -48,8 +50,8 @@
     <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
     <PackageVersion Include="Scalar.Aspire" Version="0.11.6" />
     <!-- Telemetry -->
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.17.0" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.17.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.18.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.16.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.16.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.16.0" />

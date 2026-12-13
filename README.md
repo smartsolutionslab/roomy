@@ -274,7 +274,10 @@ flowchart TB
 
 You need: **.NET 11 SDK** (pinned in [`global.json`](global.json)), **Node.js 24 LTS**,
 **pnpm 10+**, and a **container runtime** (Docker Desktop or Podman) for Postgres,
-RabbitMQ, and Keycloak.
+RabbitMQ, and Keycloak. You do not need an Aspire CLI or workload. The first AppHost build
+uses `dnx` from the .NET SDK to fetch the Aspire CLI that matches the Aspire packages. It
+unpacks the orchestrator and the dashboard into `~/.aspire`, which needs network access once.
+`dotnet run` then hands off to that CLI ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)).
 
 ```bash
 # 1. Install toolchains
@@ -514,7 +517,10 @@ Alles wird von einem einzigen **.NET-Aspire-AppHost** gestartet und verdrahtet:
 
 Voraussetzungen: **.NET 11 SDK** (fixiert in [`global.json`](global.json)), **Node.js 24 LTS**,
 **pnpm 10+** und eine **Container-Laufzeit** (Docker Desktop oder Podman) für Postgres,
-RabbitMQ und Keycloak.
+RabbitMQ und Keycloak. Eine Aspire-CLI oder ein Aspire-Workload ist nicht nötig. Der erste
+AppHost-Build holt über `dnx` aus dem .NET SDK die Aspire-CLI, die zu den Aspire-Paketen passt.
+Er entpackt Orchestrator und Dashboard nach `~/.aspire` und braucht dafür einmal Netzwerkzugang.
+`dotnet run` übergibt danach an diese CLI ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)).
 
 ```bash
 # 1. Toolchains installieren

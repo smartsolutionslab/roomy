@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
     <!-- Only Postgres: the event store's concurrency-race test needs the real provider's unique-index
          violation (SQLSTATE 23505), which SQLite cannot emit (#67). -->
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />

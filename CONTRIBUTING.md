@@ -13,6 +13,8 @@ contribution mechanics. The deeper rules live elsewhere and are authoritative:
 - Node.js — **24 LTS** — and **pnpm**, the only supported package manager
   (do not use npm or yarn)
 - Nx (run via `pnpm`)
+- No Aspire CLI or workload: AppHost builds fetch the pinned Aspire CLI through `dnx` and unpack
+  DCP and the Dashboard into `~/.aspire` (ADR-0067)
 
 Setup:
 

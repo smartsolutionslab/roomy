@@ -26,14 +26,13 @@
   </PropertyGroup>
 
   <!--
-    ASPIRE010 (Aspire >= 13.6): every AppHost that does not opt into the Aspire CLI bundle warns. Roomy
-    deliberately keeps restoring DCP and the Dashboard from NuGet (patched, version-pinned via the
-    Aspire.AppHost.Sdk), which is the case Aspire's guidance says to suppress ASPIRE010 for
-    (https://aka.ms/aspire/diagnostics/aspire010). Scoped to AppHosts only; revisit when moving to
-    Aspire 17, which replaces the Aspire.AppHost.Sdk model.
+    Aspire AppHosts take DCP and the Dashboard from the Aspire CLI bundle. DnxPinned prepares that bundle
+    with `dnx aspire.cli@<the Aspire.Hosting.AppHost version>` from the .NET SDK, so a globally installed
+    `aspire` of another version is never used. Set unconditionally because IsAspireHost comes from package
+    props imported after this file; only the Aspire AppHost targets read it.
   -->
-  <PropertyGroup Condition="'$(IsAspireHost)' == 'true'">
-    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  <PropertyGroup>
+    <AspireCliInvocationMode>DnxPinned</AspireCliInvocationMode>
   </PropertyGroup>
 
 </Project>

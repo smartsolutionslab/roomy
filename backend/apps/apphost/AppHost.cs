@@ -1,3 +1,4 @@
+using Aspire.Hosting.Dotnet;
 using Scalar.Aspire;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -58,12 +59,12 @@ builder.AddExecutable(
     .WithHttpEndpoint(port: 4200, targetPort: 4200, isProxied: false)
     .WithExplicitStart();
 
-var dbMigrator = builder.AddProject<Projects.Roomy_DbMigrator>("db-migrator")
+var dbMigrator = builder.AddDotnetProject("db-migrator", "../db-migrator/Roomy.DbMigrator.csproj")
     .WithReference(identityDatabase).WaitFor(identityDatabase)
     .WithReference(organizationDatabase).WaitFor(organizationDatabase)
     .WithReference(attendanceDatabase).WaitFor(attendanceDatabase);
 
-var identityApi = builder.AddProject<Projects.Roomy_Identity_Api>("identity-api")
+var identityApi = builder.AddDotnetProject("identity-api", "../identity-api/Roomy.Identity.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(identityDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -76,7 +77,7 @@ var identityApi = builder.AddProject<Projects.Roomy_Identity_Api>("identity-api"
 // Wait for Keycloak so organization-api starts alongside identity-api (which also waits for it),
 // not 30-60s earlier: the startup DefaultAdminSeeder must not publish EmployeeHired before identity
 // has declared its queue binding, or the fanout exchange drops it and the admin never provisions (#189).
-var organizationApi = builder.AddProject<Projects.Roomy_Organization_Api>("organization-api")
+var organizationApi = builder.AddDotnetProject("organization-api", "../organization-api/Roomy.Organization.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(organizationDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -88,7 +89,7 @@ var organizationApi = builder.AddProject<Projects.Roomy_Organization_Api>("organ
     .WithEnvironment("DefaultAdmin__InitialPassword", demoPassword)
     .WithCredentialEncryption(credentialEncryptionKey);
 
-var attendanceApi = builder.AddProject<Projects.Roomy_Attendance_Api>("attendance-api")
+var attendanceApi = builder.AddDotnetProject("attendance-api", "../attendance-api/Roomy.Attendance.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(attendanceDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -96,7 +97,7 @@ var attendanceApi = builder.AddProject<Projects.Roomy_Attendance_Api>("attendanc
     .WithKeycloakConnection(keycloak)
     .WithEnvironment("Attendance__CompanyId", SeedCompanyId);
 
-_ = builder.AddProject<Projects.Roomy_DevSeeder>("dev-seeder")
+_ = builder.AddDotnetProject("dev-seeder", "../dev-seeder/Roomy.DevSeeder.csproj")
     .WithExplicitStart()
     .WithReference(identityDatabase)
     .WithReference(organizationDatabase)
@@ -124,7 +125,8 @@ foreach (var api in new[] { identityApi, organizationApi, attendanceApi })
     });
 }
 
-var gateway = builder.AddProject<Projects.Roomy_Gateway>("gateway", launchProfileName: "https")
+var gateway = builder.AddDotnetProject(
+        "gateway", "../gateway/Roomy.Gateway.csproj", options => options.LaunchProfileName = "https")
     .WithReference(keycloak)
     .WaitFor(keycloak)
     .WithEnvironment("Authentication__Keycloak__Authority", keycloak.GetEndpoint("http"))
@@ -152,15 +154,15 @@ internal static class AppHostKeycloakExtensions
 {
     public const string Realm = "roomy";
 
-    public static IResourceBuilder<ProjectResource> WithKeycloakConnection(
-        this IResourceBuilder<ProjectResource> builder,
+    public static IResourceBuilder<DotnetProjectResource> WithKeycloakConnection(
+        this IResourceBuilder<DotnetProjectResource> builder,
         IResourceBuilder<KeycloakResource> keycloak) =>
         builder
             .WithEnvironment("Keycloak__BaseAddress", keycloak.GetEndpoint("http"))
             .WithEnvironment("Keycloak__Realm", Realm);
 
-    public static IResourceBuilder<ProjectResource> WithCredentialEncryption(
-        this IResourceBuilder<ProjectResource> builder,
+    public static IResourceBuilder<DotnetProjectResource> WithCredentialEncryption(
+        this IResourceBuilder<DotnetProjectResource> builder,
         IResourceBuilder<ParameterResource> key) =>
         builder
             .WithEnvironment("CredentialEncryption__ActiveKeyId", "dev")

@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -6,30 +6,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!--
-      Aspire integration packages provisioning the local infrastructure (issue #17).
-      Versions are pinned to the AppHost's Aspire version (13.6.5, see the SDK above) so the
-      resource graph stays consistent. The Keycloak integration only ships as a preview at
-      this Aspire version, hence the -preview suffix on that package alone.
-    -->
+    <!-- Aspire.Hosting.AppHost makes this an AppHost; Aspire.Hosting.Dotnet supplies AddDotnetProject, which
+         registers each service by path, so the services need no ProjectReference here. -->
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <!-- Aspire integration packages provisioning the local infrastructure (issue #17). -->
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" />
     <PackageReference Include="Aspire.Hosting.Keycloak" />
     <PackageReference Include="Scalar.Aspire" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- The gateway/BFF host the app model orchestrates (#21); generates Projects.Roomy_Gateway. -->
-    <ProjectReference Include="../gateway/Roomy.Gateway.csproj" />
-    <!-- The identity context service (001); generates Projects.Roomy_Identity_Api. -->
-    <ProjectReference Include="../identity-api/Roomy.Identity.Api.csproj" />
-    <!-- The organization context service (002); generates Projects.Roomy_Organization_Api. -->
-    <ProjectReference Include="../organization-api/Roomy.Organization.Api.csproj" />
-    <!-- The attendance context service (003, Core); generates Projects.Roomy_Attendance_Api. -->
-    <ProjectReference Include="../attendance-api/Roomy.Attendance.Api.csproj" />
-    <!-- The shared schema-rollout runner (ADR-0033); generates Projects.Roomy_DbMigrator. -->
-    <ProjectReference Include="../db-migrator/Roomy.DbMigrator.csproj" />
-    <ProjectReference Include="..\dev-seeder\Roomy.DevSeeder.csproj" />
   </ItemGroup>
 
 </Project>

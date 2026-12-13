@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
     <!-- Only Keycloak: the admin-adapter integration tests need the provider, none of the rest. -->
     <PackageReference Include="Aspire.Hosting.Keycloak" />
   </ItemGroup>
