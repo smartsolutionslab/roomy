@@ -4,15 +4,23 @@ name: CI
 # `main` and on every push to `main`. These checks are what branch protection (#16)
 # will require. Coverage thresholds (#14) and the NetArchTest architecture project
 # (#13) are out of scope here and land in their own issues.
+#
+# It also runs weekly on `main` and on demand (ADR-0068), so a change outside the repo, such as
+# a new NuGet advisory that fails the restore, turns the run red without waiting for a commit.
+# The cron minute is off the hour, when GitHub delays or drops fewer scheduled runs.
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
 
-# A new push to a PR branch cancels its in-flight run; pushes to main never cancel.
+# A new push to a PR branch cancels its in-flight run; pushes to main never cancel. Each event
+# has its own group, so a push to main cannot replace a queued scheduled or manual run.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -325,7 +333,8 @@ jobs:
   # JS/TS gate suite via Nx. nx-set-shas computes the affected base/head; on PRs
   # that is the merge base with the PR's base branch, on push to main it is the
   # last successful commit on main. Targets that a project does not define (test,
-  # build are not present yet) are simply skipped by Nx.
+  # build are not present yet) are simply skipped by Nx. Scheduled and manual runs
+  # skip nx-set-shas and run every project instead.
   nx:
     name: Nx affected gates
     runs-on: ubuntu-latest
@@ -370,13 +379,22 @@ jobs:
           git diff --exit-code -- frontend/libs/attendance/api/src/lib/generated
 
       - name: Derive affected SHAs
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         uses: nrwl/nx-set-shas@v5
 
       - name: Lint, test, build affected projects
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: pnpm nx affected -t lint test build
 
+      # A scheduled or manual run re-checks the whole workspace, uncached: `affected` would find no
+      # change since the last push, and the Nx cache would replay that push's results.
+      - name: Lint, test, build all projects
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: pnpm nx run-many -t lint test build --skip-nx-cache
+
   # Conventional Commits check across the PR's commit range (issue #11 config).
-  # Only meaningful on pull_request, where a base and head SHA bound the range.
+  # Only meaningful on pull_request, where a base and head SHA bound the range;
+  # push, scheduled and manual runs skip it.
   commitlint:
     name: Conventional Commits
     if: github.event_name == 'pull_request'
