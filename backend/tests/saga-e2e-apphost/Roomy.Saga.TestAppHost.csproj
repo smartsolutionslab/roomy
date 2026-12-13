@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,22 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <!-- AddDotnetProject registers the saga participants + the schema-rollout runner by path. attendance-api
+         is included because it is a second consumer of EmployeeHired, so the stack exercises the
+         per-service-queue fan-out (#189); no gateway/web. -->
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <!-- The full backing stack the provisioning-saga e2e needs: Postgres (per-service DBs), RabbitMQ
-         (the cross-service transport), and Keycloak (real credential provider). Pinned to the AppHost's
-         Aspire version, mirroring apps/apphost. -->
+         (the cross-service transport), and Keycloak (real credential provider). -->
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" />
     <PackageReference Include="Aspire.Hosting.Keycloak" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- The saga participants + the schema-rollout runner; generate the Projects.* metadata the host
-         model references. attendance-api is included because it is a second consumer of EmployeeHired,
-         so the stack exercises the per-service-queue fan-out (#189); no gateway/web. -->
-    <ProjectReference Include="../../apps/identity-api/Roomy.Identity.Api.csproj" />
-    <ProjectReference Include="../../apps/organization-api/Roomy.Organization.Api.csproj" />
-    <ProjectReference Include="../../apps/attendance-api/Roomy.Attendance.Api.csproj" />
-    <ProjectReference Include="../../apps/db-migrator/Roomy.DbMigrator.csproj" />
   </ItemGroup>
 
 </Project>

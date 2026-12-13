@@ -1,3 +1,5 @@
+using Aspire.Hosting.Dotnet;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres(
@@ -19,12 +21,12 @@ var keycloakPassword = builder.AddParameter("keycloak-password", "admin-test-onl
 var keycloak = builder.AddKeycloak("keycloak", adminUsername: keycloakUser, adminPassword: keycloakPassword)
     .WithRealmImport("../../apps/gateway/keycloak");
 
-var dbMigrator = builder.AddProject<Projects.Roomy_DbMigrator>("db-migrator")
+var dbMigrator = builder.AddDotnetProject("db-migrator", "../../apps/db-migrator/Roomy.DbMigrator.csproj")
     .WithReference(identityDatabase).WaitFor(identityDatabase)
     .WithReference(organizationDatabase).WaitFor(organizationDatabase)
     .WithReference(attendanceDatabase).WaitFor(attendanceDatabase);
 
-_ = builder.AddProject<Projects.Roomy_Identity_Api>("identity-api")
+_ = builder.AddDotnetProject("identity-api", "../../apps/identity-api/Roomy.Identity.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(identityDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -35,7 +37,7 @@ _ = builder.AddProject<Projects.Roomy_Identity_Api>("identity-api")
     .WithEnvironment("Keycloak__AdminPassword", keycloakPassword)
     .WithCredentialEncryption();
 
-_ = builder.AddProject<Projects.Roomy_Organization_Api>("organization-api")
+_ = builder.AddDotnetProject("organization-api", "../../apps/organization-api/Roomy.Organization.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(organizationDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -51,7 +53,7 @@ _ = builder.AddProject<Projects.Roomy_Organization_Api>("organization-api")
 
 // attendance-api also consumes EmployeeHired (into its directory): including it here makes the saga
 // stack a faithful copy of production, so the per-service-queue fan-out (#189) is exercised end to end.
-_ = builder.AddProject<Projects.Roomy_Attendance_Api>("attendance-api")
+_ = builder.AddDotnetProject("attendance-api", "../../apps/attendance-api/Roomy.Attendance.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(attendanceDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
@@ -67,7 +69,7 @@ internal static class CredentialEncryptionExtensions
 {
     // Organization encrypts the initial credential and identity decrypts it with the SAME key (ADR-0063),
     // so the whole saga stack shares one well-known test key id + key.
-    public static IResourceBuilder<ProjectResource> WithCredentialEncryption(this IResourceBuilder<ProjectResource> builder) =>
+    public static IResourceBuilder<DotnetProjectResource> WithCredentialEncryption(this IResourceBuilder<DotnetProjectResource> builder) =>
         builder
             .WithEnvironment("CredentialEncryption__ActiveKeyId", "test")
             .WithEnvironment("CredentialEncryption__Keys__test", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
