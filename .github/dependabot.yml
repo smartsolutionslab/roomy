@@ -1,0 +1,148 @@
+# Weekly dependency update pull requests (ADR-0068). Lockstep sets are grouped so each lands as one
+# PR. Every ignore rule says why the update is blocked: remove the rule when the reason goes away.
+version: 2
+
+updates:
+  # Directory.Packages.props (Central Package Management, ADR-0043) and .config/dotnet-tools.json.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 10
+    # The NuGet updater builds its commit header from the prefix alone and ignores `include: scope`,
+    # so the scope is spelled out here.
+    commit-message:
+      prefix: build(deps)
+    groups:
+      aspire:
+        patterns:
+          - Aspire.*
+      # ASP.NET Core, Microsoft.Extensions and the BCL security pin ship in one .NET servicing release.
+      aspnetcore-extensions:
+        patterns:
+          - Microsoft.AspNetCore.*
+          - Microsoft.Extensions.*
+          - Microsoft.Bcl.*
+      efcore-npgsql:
+        patterns:
+          - Microsoft.EntityFrameworkCore*
+          - Npgsql*
+      wolverine:
+        patterns:
+          - WolverineFx*
+          - JasperFx*
+      opentelemetry:
+        patterns:
+          - OpenTelemetry*
+      test-tooling:
+        patterns:
+          - Microsoft.NET.Test.Sdk
+          - xunit*
+          - NSubstitute*
+          - Shouldly
+          - coverlet*
+          - NetArchTest*
+          - dotnet-reportgenerator-globaltool
+    ignore:
+      # EF Core 11 and Npgsql 11 need Wolverine 7 (Weasel 10); all of them move together once
+      # Wolverine 7 is GA (ADR-0066). Wolverine and JasperFx majors are deliberately not ignored:
+      # a Wolverine 7 PR is the signal that this stage can start.
+      - dependency-name: Microsoft.EntityFrameworkCore*
+        update-types: ['version-update:semver-major']
+      - dependency-name: Npgsql*
+        update-types: ['version-update:semver-major']
+
+  # The SDK version in global.json. No previews: global.json does not set allowPrerelease.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+      include: scope
+
+  # The pnpm workspace: package.json and pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - angular-eslint
+      nx:
+        patterns:
+          - nx
+          - '@nx/*'
+      vitest-analog:
+        patterns:
+          - vitest
+          - '@vitest/*'
+          - '@analogjs/*'
+      typescript-eslint:
+        patterns:
+          - typescript-eslint
+          - '@typescript-eslint/*'
+      # Listed last: a dependency joins the first group it matches.
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Angular and Nx majors go through `ng update` / `nx migrate`, which run their migrations
+      # (ADR-0065). angular-eslint's major follows Angular's.
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@schematics/angular'
+        update-types: ['version-update:semver-major']
+      - dependency-name: angular-eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: nx
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@nx/*'
+        update-types: ['version-update:semver-major']
+      # Angular 22's compiler-cli accepts only TypeScript >=6.0 <6.1, and TypeScript 7 is the npm
+      # `latest` tag (ADR-0065). Patches within 6.0 still arrive.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      # ESLint 10 needs a replacement for eslint-plugin-import, which has no ESLint 10 release; that
+      # move is a tracked follow-up of its own (ADR-0065).
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      # The Node type definitions follow the Node 24 LTS runtime (ADR-0065).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - '*'
