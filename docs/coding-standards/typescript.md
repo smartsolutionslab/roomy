@@ -147,6 +147,11 @@ catch.
 
 - TDD (ADR-0009).
 - **Runner:** Vitest via Nx (ADR-0019).
+- **Worker count:** every lib's `vite.config.mts` sets `maxWorkers: '25%'`; add it to a new lib, since
+  the Nx generator does not. Analog runs each spec file in a fresh VM context, so a file's first test
+  pays Angular's cold start. Left at Vitest's default (all cores but one per run), the test targets
+  Nx runs side by side oversubscribe the CPU and push that first test past the 5 s timeout. Keep the
+  default `testTimeout`; a timeout under parallel runs is a contention signal, not a reason to raise it.
 - Component tests with Angular Testing Library — assert behaviour through the DOM, not
   implementation details.
 - Test names state behaviour; Arrange–Act–Assert; no logic in tests; builders for
