@@ -90,6 +90,10 @@ pnpm nx run-many -t lint                   # ESLint + Nx module-boundary lint
 [`docs/testing-strategy.md`](docs/testing-strategy.md) for the full testing strategy and
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the exact CI gate suite.
 
+CI also runs weekly on `main`, and Dependabot opens dependency update PRs every Monday. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md#dependency-updates) and
+[ADR-0068](docs/adr/0068-dependabot-dependency-updates-and-weekly-ci.md).
+
 ## Repository layout
 
 ```
