@@ -14,7 +14,8 @@ contribution mechanics. The deeper rules live elsewhere and are authoritative:
   (do not use npm or yarn)
 - Nx (run via `pnpm`)
 - No Aspire CLI or workload: AppHost builds fetch the pinned Aspire CLI through `dnx` and unpack
-  DCP and the Dashboard into `~/.aspire` (ADR-0067)
+  DCP and the Dashboard into `~/.aspire` (ADR-0067). Back up `~/.aspire/dashboard` before the first
+  AppHost build: Aspire 17.0.x deletes it whenever it unpacks the bundle (fixed in Aspire 17.1)
 
 Setup:
 
