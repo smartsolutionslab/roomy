@@ -55,6 +55,9 @@ rationale behind each choice.
   and the build records those paths for the AppHost and the integration tests
   ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)). If a build picks up a stale
   bundle, delete `~/.aspire/bundle` and `~/.aspire/.aspire-bundle-version` and rebuild.
+  **Back up `~/.aspire/dashboard` first:** Aspire 17.0.x deletes it on every bundle extraction (first build,
+  reset, Aspire version bump), and it holds the Dashboard history of all your Aspire projects. Aspire 17.1 fixes
+  this (microsoft/aspire#21459).
 
 ## Getting started
 

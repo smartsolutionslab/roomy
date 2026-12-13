@@ -279,6 +279,12 @@ uses `dnx` from the .NET SDK to fetch the Aspire CLI that matches the Aspire pac
 unpacks the orchestrator and the dashboard into `~/.aspire`, which needs network access once.
 `dotnet run` then hands off to that CLI ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)).
 
+> [!WARNING]
+> Aspire 17.0.x deletes `~/.aspire/dashboard` whenever it unpacks this bundle. That happens on the first AppHost
+> build on a machine, after a reset, and after an Aspire version bump. The folder holds the Aspire Dashboard
+> history of **all** your Aspire projects. Back it up first if you want to keep it. Aspire 17.1 fixes this
+> (microsoft/aspire#21459).
+
 ```bash
 # 1. Install toolchains
 pnpm install
@@ -521,6 +527,12 @@ RabbitMQ und Keycloak. Eine Aspire-CLI oder ein Aspire-Workload ist nicht nötig
 AppHost-Build holt über `dnx` aus dem .NET SDK die Aspire-CLI, die zu den Aspire-Paketen passt.
 Er entpackt Orchestrator und Dashboard nach `~/.aspire` und braucht dafür einmal Netzwerkzugang.
 `dotnet run` übergibt danach an diese CLI ([ADR-0067](docs/adr/0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md)).
+
+> [!WARNING]
+> Aspire 17.0.x löscht `~/.aspire/dashboard` jedes Mal, wenn es dieses Bundle entpackt. Das passiert beim ersten
+> AppHost-Build auf einem Rechner, nach einem Reset und nach einem Aspire-Versionswechsel. Der Ordner enthält den
+> Dashboard-Verlauf **aller** deiner Aspire-Projekte. Sichere ihn vorher, wenn du ihn behalten willst. Aspire 17.1
+> behebt das (microsoft/aspire#21459).
 
 ```bash
 # 1. Toolchains installieren

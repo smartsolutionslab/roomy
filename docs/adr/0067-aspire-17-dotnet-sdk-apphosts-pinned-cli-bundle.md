@@ -95,7 +95,12 @@ machine.
   absolute, machine-local bundle paths, so CI prepares the bundle again in each test shard.
 - Each time the CLI extracts the bundle, it deletes `~/.aspire/dashboard` as a "legacy" folder. The Dashboard
   keeps its persisted runs there, so their history is lost. This happens on the first build and after any
-  reset, and the folder may also hold runs from other projects.
+  reset, and the folder may also hold runs from other projects. This is an Aspire 17.0.x bug, fixed upstream
+  by microsoft/aspire#21459 (*Preserve dashboard data during bundle legacy layout cleanup*). The fix is on
+  Aspire's `main` for 17.1 and is not backported to 17.0.x. Roomy accepts the risk until 17.1 rather than
+  redirect the bundle with a build target of its own. The READMEs and `CONTRIBUTING.md` tell developers to
+  back up `~/.aspire/dashboard` before the first AppHost build, before a reset, and before an Aspire version
+  bump.
 - `~/.aspire/bundle` is shared by everything that runs as the same user. The build does not refresh a bundle
   that is already there, and other Aspire tools can re-point it to another version. To reset it, delete
   `~/.aspire/bundle` and `~/.aspire/.aspire-bundle-version`, then rebuild an AppHost.
@@ -109,3 +114,5 @@ machine.
 
 **Follow-ups**
 - Scalar.Aspire 1.x, which targets Aspire 17, as a separate bump.
+- Aspire 17.1 (or a 17.0.x release that carries microsoft/aspire#21459). Then remove the
+  `~/.aspire/dashboard` backup warning from the READMEs and `CONTRIBUTING.md`.
