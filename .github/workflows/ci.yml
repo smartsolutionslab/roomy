@@ -45,14 +45,16 @@ jobs:
         with:
           global-json-file: global.json
 
-      # Cache the NuGet global-packages folder so restore is warm across runs. There is no
-      # central lockfile (packages are versioned inline in the csproj files), so the key is a
-      # hash of every csproj plus the shared build props and the SDK pin.
+      # Cache the NuGet global-packages folder so restore is warm across runs. There is no NuGet
+      # lockfile: the versions live in Directory.Packages.props (ADR-0043) and the tool versions in
+      # .config/dotnet-tools.json. The key hashes those, every csproj (which packages each project
+      # references), the shared build props and the SDK pin, so a version bump saves a fresh cache.
+      # The dotnet-test and coverage jobs use the same key.
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
@@ -218,7 +220,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
@@ -297,7 +299,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
