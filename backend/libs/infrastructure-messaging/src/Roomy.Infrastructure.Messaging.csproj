@@ -15,8 +15,8 @@
     <!--
       Wolverine is the messaging adapter (ADR-0005): it implements the owned IIntegrationEventPublisher
       port and provides the durable transactional outbox/inbox over EF Core + PostgreSQL, with RabbitMQ
-      as the default transport (ADR-0015). 6.5.1 is the latest GA 6.x line and the only one verified to
-      restore and build on net10.0 (the EF/Postgres durability packages are part of the same release).
+      as the default transport (ADR-0015). Every WolverineFx package moves on one version, together with
+      EF Core and Npgsql (ADR-0069).
     -->
     <PackageReference Include="WolverineFx" />
     <PackageReference Include="WolverineFx.RabbitMQ" />

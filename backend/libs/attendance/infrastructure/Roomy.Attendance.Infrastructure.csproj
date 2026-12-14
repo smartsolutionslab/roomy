@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- EF Core 10 (GA), matching the persistence baseline. The Npgsql provider arrives transitively. -->
+    <!-- EF Core 11 (GA), matching the persistence baseline. The Npgsql provider arrives transitively. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>

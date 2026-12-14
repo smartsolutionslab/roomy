@@ -12,9 +12,8 @@
 
   <ItemGroup>
     <!--
-      EF Core 10 is the persistence baseline (ADR-0012), running on net11.0. The matching Npgsql provider
-      for EF 10 is the GA 10.0.x line; the 11.x provider requires Npgsql 11, which Wolverine 6 cannot use,
-      so it is deliberately not used here until the Wolverine 7 move (ADR-0066).
+      EF Core 11 is the persistence baseline (ADR-0012). The 11.x Npgsql provider brings Npgsql 11, the
+      driver Wolverine 7 and Weasel 10 are built against, so these three majors move together (ADR-0069).
     -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
