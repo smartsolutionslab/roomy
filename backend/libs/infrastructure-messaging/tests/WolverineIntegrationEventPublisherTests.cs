@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
 using Wolverine;
@@ -21,7 +20,7 @@ public sealed class WolverineIntegrationEventPublisherTests
     public async Task PublishAsync_publishes_the_integration_event_onto_the_bus()
     {
         using var host = await StartHostAsync();
-        var publisher = new WolverineIntegrationEventPublisher(host.Services.GetRequiredService<IMessageBus>());
+        var publisher = new WolverineIntegrationEventPublisher(host.MessageBus());
         var integrationEvent = new TestIntegrationEvent(Guid.NewGuid());
 
         var session = await host.TrackActivity().ExecuteAndWaitAsync(_ => publisher.PublishAsync(integrationEvent, TestContext.Current.CancellationToken));
@@ -34,7 +33,7 @@ public sealed class WolverineIntegrationEventPublisherTests
     public async Task PublishAsync_throws_when_the_event_is_null()
     {
         using var host = await StartHostAsync();
-        var publisher = new WolverineIntegrationEventPublisher(host.Services.GetRequiredService<IMessageBus>());
+        var publisher = new WolverineIntegrationEventPublisher(host.MessageBus());
 
         await Should.ThrowAsync<ArgumentNullException>(() => publisher.PublishAsync(null!, TestContext.Current.CancellationToken));
     }
@@ -43,7 +42,7 @@ public sealed class WolverineIntegrationEventPublisherTests
     public async Task PublishAsync_throws_when_cancellation_is_already_requested()
     {
         using var host = await StartHostAsync();
-        var publisher = new WolverineIntegrationEventPublisher(host.Services.GetRequiredService<IMessageBus>());
+        var publisher = new WolverineIntegrationEventPublisher(host.MessageBus());
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
