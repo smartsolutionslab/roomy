@@ -92,4 +92,36 @@ override, to be unwound under #81. By December 2026 the frontend toolchain had d
 - ESLint 9 is end-of-life. Move to ESLint 10 in its own slice, replacing `eslint-plugin-import` (Nx's
   `update-24-1-0-migrate-to-eslint-v10` migration drives this).
 - Drop the `ignoredOptionalDependencies` entry once oxc-parser's `wasm32-wasi` binding resolves cleanly.
-- Revisit TypeScript 7 and Vitest 5 when Angular's compiler-cli and `@analogjs/vitest-angular` admit them.
+- Revisit TypeScript 7 when Angular's compiler-cli admits it.
+- ~~Revisit Vitest 5 when `@analogjs/vitest-angular` admits it~~ — done; see the update below.
+
+## Update (2026-12-14): Vitest 5 and Analog 3
+
+`@analogjs/vitest-angular` 3.1 accepts Vitest `^4.0.7 || ^5.0.0`, `@angular/build` 22.3.1 accepts
+`^4.0.8 || ^5.0.0`, and `@nx/vitest` 24.1.1 already accepted `^5.0.0`. The frontend test tooling therefore
+moves together, and `pnpm install` still reports no peer issues:
+
+- `vitest` 4.1.8 → 5.1.2, with `@vitest/coverage-v8` and `@vitest/ui` 4.1.8 → 5.1.2, because Vitest 5 pins
+  both to its own exact version;
+- `@analogjs/vite-plugin-angular` and `@analogjs/vitest-angular` 2.7.5 → 3.1.0;
+- `jsdom` 27.4.0 → 31.3.0.
+
+Analog 3 does not work on Vitest 4 here. It loads a component's JIT `templateUrl` only when Vite's
+`server.fs` rules allow the file. Vitest 4 builds `server.fs.allow` from `--root` exactly as given, and the
+inferred Nx target passes a relative root (`--root frontend/libs/<context>/<type>`), so the allow list
+shrinks to the lib's own folder. Every spec that renders another lib's component with an external template,
+such as the `@roomy/shared-ui` layout, then fails to import. Vitest 5 builds the list from the resolved
+root, which reaches the workspace root.
+
+The lib Vite configs, the test setup files and the tests stay unchanged. `angular({ tsconfig })` and
+`setupTestBed()` keep their shape; of Analog 3's removals only `angular({ supportedBrowsers })` and
+`setupTestBed({ browserMode })` touch them, and Roomy uses neither. Analog still runs specs in the `vmThreads`
+pool, and `maxWorkers: '25%'` resolves as before, to the rounded share of `os.availableParallelism()` and at
+least one worker. Vitest 5 turns on its file-system module cache by default (`node_modules/.vitest-cache`), so a
+rerun reuses transformed modules across processes; Analog 3 supplies the cache key for its JIT output. CI
+installs from scratch and always starts with an empty cache.
+
+The worker cap still holds. Across six alternating rounds of `nx run-many -t test --skip-nx-cache --parallel=4`
+on an 8-core machine under heavy unrelated load, the slowest first-in-file test had a median of 1.4 s before the
+move, 0.9 s after it with an empty module cache and 1.5 s with a warm one. The worst single test took 2.5 s
+before and 2.4 s after, well inside the 5 s timeout.
