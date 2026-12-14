@@ -79,7 +79,8 @@ versions in `Directory.Packages.props` and `.config/dotnet-tools.json`, the .NET
   (minor and patch); all actions. Everything else gets a PR of its own.
 - **Ignored updates.** Some updates are blocked on purpose: EF Core and Npgsql majors until
   Wolverine 7 is GA (ADR-0066); Angular and Nx majors, which go through `ng update` /
-  `nx migrate`; TypeScript minors and majors, ESLint majors and `@types/node` majors (ADR-0065).
+  `nx migrate`; TypeScript minors and majors, ESLint majors and `@types/node` majors (ADR-0065);
+  xunit majors, until the xunit.v3 4.x migration (ADR-0068).
   `dependabot.yml` gives the reason next to each rule. Add or remove an ignore there, with its
   reason, rather than with an `@dependabot ignore` comment.
 - **When a bump fails a gate** (Wolverine codegen, OpenAPI spec or generated-client drift, or a

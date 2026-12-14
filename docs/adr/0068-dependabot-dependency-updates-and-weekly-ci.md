@@ -78,6 +78,8 @@ commit?
     `latest` tag (ADR-0065).
   - ESLint majors. ESLint 10 needs a replacement for `eslint-plugin-import`, a tracked follow-up (ADR-0065).
   - `@types/node` majors. The types follow Node 24 LTS (ADR-0065).
+  - xunit majors. xunit.v3 4.x is a migration of its own; Dependabot proposed only part of the xunit set (#303),
+    which fails restore with NU1608.
 - **Commit messages.** Headers read `build(deps): …`, `build(deps-dev): …` for npm development dependencies,
   and `ci(deps): …` for actions. The NuGet updater builds its header from the prefix alone and ignores
   `include: scope`, so its prefix is the literal `build(deps)`. It also always capitalises the verb

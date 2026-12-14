@@ -54,6 +54,11 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: Npgsql*
         update-types: ['version-update:semver-major']
+      # xunit.v3 4.x is a migration of its own: xunit.v3, its extensibility packages and the VS runner
+      # must move together, and Dependabot proposed only part of that set (#303), which fails restore
+      # with NU1608. Minor and patch updates still arrive.
+      - dependency-name: xunit*
+        update-types: ['version-update:semver-major']
 
   # The SDK version in global.json. No previews: global.json does not set allowPrerelease.
   - package-ecosystem: dotnet-sdk
