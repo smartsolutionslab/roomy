@@ -26,12 +26,11 @@ updates:
           - Microsoft.AspNetCore.*
           - Microsoft.Extensions.*
           - Microsoft.Bcl.*
-      efcore-npgsql:
+      # From Wolverine 7 on, its majors are coupled to EF Core's and Npgsql's through Weasel (ADR-0069).
+      efcore-npgsql-wolverine:
         patterns:
           - Microsoft.EntityFrameworkCore*
           - Npgsql*
-      wolverine:
-        patterns:
           - WolverineFx*
           - JasperFx*
       opentelemetry:
@@ -47,13 +46,6 @@ updates:
           - NetArchTest*
           - dotnet-reportgenerator-globaltool
     ignore:
-      # EF Core 11 and Npgsql 11 need Wolverine 7 (Weasel 10); all of them move together once
-      # Wolverine 7 is GA (ADR-0066). Wolverine and JasperFx majors are deliberately not ignored:
-      # a Wolverine 7 PR is the signal that this stage can start.
-      - dependency-name: Microsoft.EntityFrameworkCore*
-        update-types: ['version-update:semver-major']
-      - dependency-name: Npgsql*
-        update-types: ['version-update:semver-major']
       # xunit.v3 4.x is a migration of its own: xunit.v3, its extensibility packages and the VS runner
       # must move together, and Dependabot proposed only part of that set (#303), which fails restore
       # with NU1608. Minor and patch updates still arrive.
