@@ -74,13 +74,12 @@ versions in `Directory.Packages.props` and `.config/dotnet-tools.json`, the .NET
 - **Review and merge them like any PR:** green CI, then **Rebase and merge**. Their headers read
   `build(deps): …`, `build(deps-dev): …` or `ci(deps): …`.
 - **Grouped updates.** Packages that must move together arrive as one PR: Aspire; ASP.NET Core
-  with Microsoft.Extensions; EF Core with Npgsql; Wolverine with JasperFx; OpenTelemetry; the .NET
+  with Microsoft.Extensions; EF Core, Npgsql, Wolverine and JasperFx (ADR-0069); OpenTelemetry; the .NET
   test tooling; Angular; Nx; Vitest with Analog; typescript-eslint; the remaining dev dependencies
   (minor and patch); all actions. Everything else gets a PR of its own.
-- **Ignored updates.** Some updates are blocked on purpose: EF Core and Npgsql majors until
-  Wolverine 7 is GA (ADR-0066); Angular and Nx majors, which go through `ng update` /
-  `nx migrate`; TypeScript minors and majors, ESLint majors and `@types/node` majors (ADR-0065);
-  xunit majors, until the xunit.v3 4.x migration (ADR-0068).
+- **Ignored updates.** Some updates are blocked on purpose: Angular and Nx majors, which go
+  through `ng update` / `nx migrate`; TypeScript minors and majors, ESLint majors and
+  `@types/node` majors (ADR-0065); xunit majors, until the xunit.v3 4.x migration (ADR-0068).
   `dependabot.yml` gives the reason next to each rule. Add or remove an ignore there, with its
   reason, rather than with an `@dependabot ignore` comment.
 - **When a bump fails a gate** (Wolverine codegen, OpenAPI spec or generated-client drift, or a

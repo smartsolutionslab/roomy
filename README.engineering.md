@@ -74,6 +74,10 @@ dotnet restore Roomy.slnx
 dotnet build Roomy.slnx -warnaserror
 ```
 
+Existing dev volumes need no reset for the move to Wolverine 7, EF Core 11 and Npgsql 11: on the next
+AppHost start, each API migrates its own Wolverine message store, and there is no new EF migration
+([ADR-0069](docs/adr/0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md)).
+
 ## Building, testing, and linting
 
 The quality gates below are what CI enforces on every pull request. Run them locally
