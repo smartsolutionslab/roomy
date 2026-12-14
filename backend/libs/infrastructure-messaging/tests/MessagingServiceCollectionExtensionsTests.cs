@@ -111,4 +111,16 @@ public sealed class MessagingServiceCollectionExtensionsTests
         wolverine.CodeGeneration.TypeLoadMode.ShouldBe(TypeLoadMode.Static);
         wolverine.ServiceLocationPolicy.ShouldBe(ServiceLocationPolicy.AllowedButWarn);
     }
+
+    [Fact]
+    public async Task AddRoomyMessaging_keeps_dead_letters_until_someone_handles_them()
+    {
+        var builder = Host.CreateApplicationBuilder();
+
+        builder.AddRoomyMessaging(RabbitOptions());
+
+        await using var provider = builder.Services.BuildServiceProvider();
+        var wolverine = provider.GetRequiredService<WolverineOptions>();
+        wolverine.Durability.DeadLetterQueueExpirationEnabled.ShouldBeFalse();
+    }
 }
