@@ -46,10 +46,10 @@ jobs:
     name: .NET build & verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up .NET SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -59,7 +59,7 @@ jobs:
       # references), the shared build props and the SDK pin, so a version bump saves a fresh cache.
       # The dotnet-test and coverage jobs use the same key.
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
@@ -171,7 +171,7 @@ jobs:
           find . \( -path '*/bin/Release/*' -o -path '*/obj/*' \) -print0
           | tar --null --create --file build-output.tar --files-from=-
       - name: Upload build output
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dotnet-build
           path: build-output.tar
@@ -217,15 +217,15 @@ jobs:
           - shard: saga-e2e
             projects: backend/tests/saga-e2e/Roomy.Saga.E2ETests.csproj
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up .NET SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
@@ -233,7 +233,7 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Download build output
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dotnet-build
 
@@ -279,7 +279,7 @@ jobs:
       # so an empty result means tests silently did not run, and that must fail the shard.
       - name: Upload coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-${{ matrix.shard }}
           path: ${{ runner.temp }}/coverage/**/coverage.cobertura.xml
@@ -294,17 +294,17 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up .NET SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       # The report tool is pinned in .config/dotnet-tools.json; cache its package so
       # `dotnet tool restore` is warm instead of downloading on every run.
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
@@ -312,7 +312,7 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Download coverage from all shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/coverage
           pattern: coverage-*
@@ -339,7 +339,7 @@ jobs:
     name: Nx affected gates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Full history so nx-set-shas can resolve the affected base SHA.
           fetch-depth: 0
@@ -348,7 +348,7 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -359,7 +359,7 @@ jobs:
       # Reuse Nx's computation cache across runs so unaffected lint/test/build results are
       # replayed instead of recomputed. Keyed per-commit with a fallback to the latest cache.
       - name: Cache Nx
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .nx/cache
           key: ${{ runner.os }}-nx-${{ github.sha }}
@@ -400,7 +400,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # All commits in the PR range must be present to lint each of them.
           fetch-depth: 0
@@ -409,7 +409,7 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
