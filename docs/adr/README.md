@@ -83,3 +83,4 @@ ADRs are written **before** the implementing code, not after.
 | [0066](0066-dotnet-11-staged-backend-migration.md) | Move the backend to .NET 11 in stages, with OpenAPI documents pinned to 3.1 | Accepted |
 | [0067](0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md) | Move to Aspire 17: Microsoft.NET.Sdk AppHosts, AddDotnetProject, and a pinned CLI bundle | Accepted |
 | [0068](0068-dependabot-dependency-updates-and-weekly-ci.md) | Automated dependency updates with Dependabot, and a weekly CI run on main | Accepted |
+| [0069](0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md) | Move Wolverine 7, EF Core 11 and Npgsql 11 together, in one lockstep set | Accepted |

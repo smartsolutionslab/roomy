@@ -88,7 +88,8 @@ generated from the committed 3.1 specs (ADR-0036).
 - Choosing STS means another TFM move within a year, when .NET 12 LTS ships.
 
 **Follow-ups**
-- Once Wolverine 7 is GA, move EF Core 11, Npgsql EF 11, Wolverine 7, Weasel 10 and JasperFx
-  together, and regenerate the Wolverine code.
+- ~~Once Wolverine 7 is GA, move EF Core 11, Npgsql EF 11, Wolverine 7, Weasel 10 and JasperFx
+  together, and regenerate the Wolverine code.~~ Done in ADR-0069: WolverineFx 7.1.1, JasperFx 3.24.2,
+  EF Core 11.0.1, Npgsql EF 11.0.0 with Npgsql 11.0.0, and Weasel 10.0.3.
 - Aspire 17, together with the ASPIRE010 suppression it replaces.
 - Adopting OpenAPI 3.2 is a separate decision, since it changes the input of the client generator.
