@@ -54,7 +54,7 @@
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import": "^2.32.0",
     "husky": "^9.1.7",
-    "jsdom": "^27.1.0",
+    "jsdom": "^31.2.0",
     "lint-staged": "^17.7.0",
     "ng-openapi-gen": "1.1.0",
     "nx": "24.1.1",
