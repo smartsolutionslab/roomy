@@ -88,6 +88,10 @@ public static class MessagingServiceCollectionExtensions
                     TimeSpan.FromSeconds(30),
                     TimeSpan.FromSeconds(60));
 
+            // Wolverine 7 deletes stored dead letters after ten days by default. A dead letter is the only record
+            // of a saga step that exhausted its retries (ADR-0060), so keep them until someone handles them, as 6.x did.
+            wolverine.Durability.DeadLetterQueueExpirationEnabled = false;
+
             foreach (var handlerAssembly in handlerAssemblies)
             {
                 wolverine.Discovery.IncludeAssembly(handlerAssembly);
