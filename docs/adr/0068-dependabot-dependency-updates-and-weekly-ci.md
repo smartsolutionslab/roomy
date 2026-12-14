@@ -56,8 +56,9 @@ commit?
   container images.
 - **Groups**, so each lockstep set lands as one pull request:
   - NuGet: Aspire (`Aspire.*`, including the Keycloak preview); ASP.NET Core with `Microsoft.Extensions.*` and
-    `Microsoft.Bcl.*`, which ship in the same .NET servicing release; EF Core with Npgsql; Wolverine with
-    JasperFx; OpenTelemetry; the .NET test tooling, including ReportGenerator.
+    `Microsoft.Bcl.*`, which ship in the same .NET servicing release; EF Core, Npgsql, Wolverine and JasperFx,
+    whose majors are coupled from Wolverine 7 on (ADR-0069); OpenTelemetry; the .NET test tooling, including
+    ReportGenerator.
   - npm: Angular (`@angular/*`, `@angular-devkit/*`, `@schematics/angular`, `angular-eslint`); Nx (`nx`,
     `@nx/*`); Vitest with Analog; typescript-eslint; and the remaining development dependencies, minor and
     patch only.
@@ -71,8 +72,8 @@ commit?
   excludes every package of the npm lockstep groups. Without that, it took their minors and split their majors
   into single pull requests: Analog 3 arrived apart from Vitest 5 (#293, #297, #299) and failed on its own.
 - **Ignored updates.** `dependabot.yml` states the reason next to each rule:
-  - EF Core and Npgsql majors, until Wolverine 7 is GA (ADR-0066). Wolverine and JasperFx majors are *not*
-    ignored: a Wolverine 7 pull request is the signal to start that stage.
+  - ~~EF Core and Npgsql majors, until Wolverine 7 is GA (ADR-0066).~~ Lifted by ADR-0069, which moved them
+    together with Wolverine 7. Their majors now arrive in the shared group.
   - Angular and Nx majors. They move with `ng update` / `nx migrate` and their migrations (ADR-0065).
   - TypeScript minors and majors. Angular 22's compiler accepts only `>=6.0 <6.1`, and TypeScript 7 is the npm
     `latest` tag (ADR-0065).
@@ -122,6 +123,6 @@ commit?
 **Follow-ups**
 - Dependabot alerts are on for the repository, but Dependabot security updates are off. An admin decides
   whether to turn them on.
-- Remove each ignore rule when its block lifts: Wolverine 7 GA (EF Core, Npgsql), the ESLint 10 slice, and an
-  Angular release that admits a newer TypeScript.
+- Remove each ignore rule when its block lifts: ~~Wolverine 7 GA (EF Core, Npgsql)~~ (done, ADR-0069), the
+  ESLint 10 slice, and an Angular release that admits a newer TypeScript.
 - Remove the commitlint exception if Dependabot's NuGet updater starts writing a lower-case verb.
