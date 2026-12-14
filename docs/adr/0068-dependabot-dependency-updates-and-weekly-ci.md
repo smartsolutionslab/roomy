@@ -65,6 +65,11 @@ commit?
 
   Every other update, and every major update outside a group, gets a pull request of its own. Open pull
   requests are capped per ecosystem.
+
+  Dependabot assigns a dependency to its *most specific* matching group, not the first one listed, and it
+  ranks a group without patterns above a wildcard pattern. The catch-all development group therefore
+  excludes every package of the npm lockstep groups. Without that, it took their minors and split their majors
+  into single pull requests: Analog 3 arrived apart from Vitest 5 (#293, #297, #299) and failed on its own.
 - **Ignored updates.** `dependabot.yml` states the reason next to each rule:
   - EF Core and Npgsql majors, until Wolverine 7 is GA (ADR-0066). Wolverine and JasperFx majors are *not*
     ignored: a Wolverine 7 pull request is the signal to start that stage.

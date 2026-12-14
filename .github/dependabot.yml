@@ -100,10 +100,25 @@ updates:
         patterns:
           - typescript-eslint
           - '@typescript-eslint/*'
-      # Listed last: a dependency joins the first group it matches.
+      # Dependabot puts a dependency in the most specific group, not the first one listed. A group
+      # without patterns counts as more specific than a wildcard pattern such as `@analogjs/*`, so this
+      # catch-all would take the lockstep sets' minors and split their majors into single PRs. It
+      # therefore excludes every package that belongs to a group above.
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
+        exclude-patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - angular-eslint
+          - nx
+          - '@nx/*'
+          - vitest
+          - '@vitest/*'
+          - '@analogjs/*'
+          - typescript-eslint
+          - '@typescript-eslint/*'
     ignore:
       # Angular and Nx majors go through `ng update` / `nx migrate`, which run their migrations
       # (ADR-0065). angular-eslint's major follows Angular's.
