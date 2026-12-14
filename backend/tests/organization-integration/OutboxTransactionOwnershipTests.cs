@@ -58,7 +58,7 @@ public sealed class OutboxTransactionOwnershipTests(PostgresDatabaseFixture fixt
 
     private static WolverineIntegrationEventOutbox OutboxFor(IHost host) =>
         new(new DbContextOutbox(host.Services.GetRequiredService<IWolverineRuntime>(), []),
-            host.Services.GetRequiredService<IMessageBus>());
+            host.MessageBus());
 
     private sealed record ProbeEvent(Guid Id) : IIntegrationEvent;
 }
