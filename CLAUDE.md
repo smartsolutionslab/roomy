@@ -67,7 +67,7 @@ agent failure modes, not to teach you the codebase.
 
 | Concern | Choice |
 |---|---|
-| Backend | .NET 11 / C#, Clean Architecture + DDD. EF Core, Npgsql and Wolverine stay on their .NET 10 lines until Wolverine 7 is GA (ADR-0066) |
+| Backend | .NET 11 / C#, Clean Architecture + DDD. EF Core 11, Npgsql 11 and Wolverine 7 (with JasperFx 3 and Weasel 10) move together as one lockstep set (ADR-0069) |
 | Messaging | Wolverine — async integration events + transactional outbox/inbox behind owned abstractions (ADR-0005). Transport-agnostic: **RabbitMQ** default, Azure Service Bus / AWS SQS+SNS selectable by config (ADR-0015). Required from the first cross-service flow (ADR-0014) |
 | Gateway / BFF | YARP |
 | APIs | REST/JSON documented with OpenAPI; typed Angular client generated from the spec — build-time spec emit + `ng-openapi-gen`, drift-gated in CI (ADR-0036); gRPC reserved for hot internal paths later (ADR-0018) |

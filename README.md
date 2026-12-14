@@ -312,6 +312,13 @@ Then:
 > stop the AppHost; the Postgres/RabbitMQ/Keycloak containers are persistent by design and
 > keep your data between runs.
 
+> [!NOTE]
+> Existing dev volumes need no reset for the move to Wolverine 7, EF Core 11 and Npgsql 11
+> ([ADR-0069](docs/adr/0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md)). On the next start,
+> `db-migrator` finds no new EF migration, and each API adds the Wolverine 7 columns and tables to
+> its message store. A branch from before that move drops these additions when it starts against the
+> same volumes. The next start on a current branch adds them back.
+
 ### Most important logins
 
 | Who | Username / Email | Password | Use it for |
@@ -560,6 +567,13 @@ Danach:
 > Der erste Start lädt Container-Images und führt Migrationen aus — etwas Geduld. Herunterfahren:
 > AppHost stoppen; die Postgres-/RabbitMQ-/Keycloak-Container sind bewusst persistent und
 > behalten die Daten zwischen Läufen.
+
+> [!NOTE]
+> Bestehende Dev-Volumes brauchen für den Wechsel auf Wolverine 7, EF Core 11 und Npgsql 11 keinen
+> Reset ([ADR-0069](docs/adr/0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md)). Beim nächsten
+> Start findet `db-migrator` keine neue EF-Migration, und jede API ergänzt ihren Message-Store um die
+> Spalten und Tabellen von Wolverine 7. Ein Branch von vor diesem Wechsel entfernt diese Ergänzungen,
+> wenn er mit denselben Volumes startet. Der nächste Start auf einem aktuellen Branch legt sie wieder an.
 
 ### Die wichtigsten Logins
 
