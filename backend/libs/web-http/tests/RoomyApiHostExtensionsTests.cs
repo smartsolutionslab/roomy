@@ -1,9 +1,8 @@
-using JasperFx;
-using JasperFx.CommandLine;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -42,25 +41,31 @@ public class RoomyApiHostExtensionsTests
     }
 
     [Fact]
-    public void AddRoomyApiDefaults_applies_the_emit_toggle_only_when_emitting()
+    public async Task UseRoomyApiPipeline_writes_nothing_to_standard_error_when_emitting_the_openapi_document()
     {
-        // AutoStartHost is a process-global static; restore it in a finally so a failing assertion never
-        // leaks a toggled value into the rest of the assembly run.
-        JasperFxEnvironment.AutoStartHost = false;
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration["OpenApi:EmitDocument"] = "true";
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.AddRoomyApiDefaults(keycloak, "roomy");
+        await using var app = builder.Build();
+        app.Lifetime.ApplicationStarted.Register(app.Lifetime.StopApplication);
+
+        // The build-time getdocument tool fails the build on any standard-error output, so the emit must not
+        // write there. Console.Error is process-global; restore it in a finally.
+        var standardError = new StringWriter();
+        var originalStandardError = Console.Error;
+        Console.SetError(standardError);
+        int exitCode;
         try
         {
-            var notEmitting = WebApplication.CreateBuilder();
-            notEmitting.AddRoomyApiDefaults(keycloak, "roomy");
-            JasperFxEnvironment.AutoStartHost.ShouldBeFalse();
-
-            var emitting = WebApplication.CreateBuilder();
-            emitting.Configuration["OpenApi:EmitDocument"] = "true";
-            emitting.AddRoomyApiDefaults(keycloak, "roomy");
-            JasperFxEnvironment.AutoStartHost.ShouldBeTrue();
+            exitCode = await app.UseRoomyApiPipeline([]).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         }
         finally
         {
-            JasperFxEnvironment.AutoStartHost = false;
+            Console.SetError(originalStandardError);
         }
+
+        exitCode.ShouldBe(0);
+        standardError.ToString().ShouldBeEmpty();
     }
 }
