@@ -18,11 +18,10 @@ namespace Internal.Generated.WolverineHandlers
             _domainEventScraperIEnumerable = domainEventScraperIEnumerable;
         }
 
-
-
         public override async System.Threading.Tasks.Task HandleAsync(Wolverine.Runtime.MessageContext context, System.Threading.CancellationToken cancellation)
         {
             await using var serviceScope = _serviceScopeFactory.CreateAsyncScope();
+            Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Wolverine.Runtime.ScopedMessageContextHolder>(serviceScope.ServiceProvider).Context = context;
             // This service has been marked as requiring service location independent of Wolverine's ability to use constructor injection of everything else
             var attendanceDbContext = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<SmartSolutionsLab.Roomy.Attendance.Infrastructure.Persistence.AttendanceDbContext>(serviceScope.ServiceProvider);
             // The actual message body
@@ -40,8 +39,8 @@ namespace Internal.Generated.WolverineHandlers
 
             try
             {
-                System.Diagnostics.Activity.Current?.SetTag("message.handler", "SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer");
-                System.Diagnostics.Activity.Current?.SetTag("handler.type", "SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer");
+                Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("message.handler", "SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer");
+                Wolverine.Runtime.WolverineTracing.MessageActivity(context.Envelope)?.SetTag("handler.type", "SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer");
                 var employeeHiredConsumer = new SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer(attendanceDbContext);
                 
                 // The actual message execution
@@ -51,22 +50,20 @@ namespace Internal.Generated.WolverineHandlers
                 // Added by EF Core Transaction Middleware
                 var result_of_SaveChangesAsync = await attendanceDbContext.SaveChangesAsync(cancellation).ConfigureAwait(false);
 
-                // Commit the EF Core transaction and flush outgoing messages before writing the response (GH-2917)
-                await efCoreEnvelopeTransaction.CommitAsync(cancellation).ConfigureAwait(false);
+                // Commit the EF Core transaction before writing the response (GH-2917). The outbox flush follows in its own frame (GH-4742)
+                await efCoreEnvelopeTransaction.CommitAsync(cancellation, flushOutgoingMessages: false).ConfigureAwait(false);
+                // GH-2917/GH-4742: flush the outbox after the commit and before the response is written
+                await Wolverine.EntityFrameworkCore.EfCoreOutboxFlushing.FlushOutgoingMessagesAsync(context).ConfigureAwait(false);
             }
-
             catch (System.Exception)
             {
                 await efCoreEnvelopeTransaction.RollbackAsync().ConfigureAwait(false);
                 throw;
             }
-
         }
-
     }
 
     // END: EmployeeHiredHandler2091295710
     
     
 }
-

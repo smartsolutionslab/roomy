@@ -7,23 +7,42 @@ namespace Internal.Generated.WolverineHandlers
     [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
     public sealed class GeneratedHandlerRegistry : Wolverine.Runtime.Handlers.HandlerRegistry
     {
-
-
         public override System.Type[] HandlerTypes()
         {
             return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Identity.Infrastructure.Messaging.EmployeeHiredConsumer) };
         }
-
 
         public override System.Type[] MessageTypes()
         {
             return System.Array.Empty<System.Type>();
         }
 
+        public override System.Type[] RootedTypes()
+        {
+            return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Identity.Infrastructure.Messaging.EmployeeHiredConsumer), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired) };
+        }
     }
 
     // END: GeneratedHandlerRegistry
     
     
-}
+    // START: AotRoots
+    // Native AOT rooting companion (jasperfx#743). Generated code is only ever reached reflectively, so without these roots ILC trims it and TypeLoadMode.Static finds nothing.
+    [global::System.CodeDom.Compiler.GeneratedCode("JasperFx", "1.0.0")]
+    public sealed class AotRoots
+    {
+        [global::System.Runtime.CompilerServices.ModuleInitializer]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.EmployeeHiredHandler2091295710))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Identity.Infrastructure.Messaging.EmployeeHiredConsumer))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired))]
+        public static void Pin()
+        {
+            // Intentionally empty. The [DynamicDependency] attributes above are the payload: they root the generated types for Native AOT, and [ModuleInitializer] guarantees this method is itself an ILC root.
+        }
+    }
 
+    // END: AotRoots
+    
+    
+}
