@@ -55,8 +55,15 @@ ADRs are written **before** the implementing code, not after.
 | [0024](0024-frontend-localization-accessibility.md) | Frontend baselines: localization (Transloco, DE + EN) and WCAG 2.2 AA accessibility | Accepted |
 | [0025](0025-user-employee-provisioning-saga.md) | User/Employee provisioning across Identity and Organization | Proposed |
 | [0026](0026-attendanceday-aggregate-granularity.md) | AttendanceDay aggregate granularity (CompanyId + Date) | Proposed |
+| [0027](0027-upgrade-to-angular-22.md) | Upgrade the frontend to Angular 22 (ahead of Nx support) | Accepted; peer override superseded by 0065 |
+| [0028](0028-nx-cloud-remote-caching-deferred.md) | Defer Nx Cloud remote caching | Accepted |
+| [0029](0029-migrate-tests-to-xunit-v3.md) | Migrate the .NET test suite from xUnit v2 to xUnit v3 | Accepted |
+| [0030](0030-frontend-served-through-the-gateway-single-origin.md) | Serve the Angular SPA through the gateway as a single origin | Accepted |
 | [0031](0031-integration-event-contract-strategy.md) | Integration-event contract strategy: per-context published language | Proposed |
 | [0032](0032-domain-events-on-aggregates.md) | Domain events raised by aggregates, collected and dispatch-deferred | Proposed |
+| [0033](0033-dedicated-database-migration-runner.md) | A dedicated migration runner creates databases and applies EF migrations | Proposed |
+| [0034](0034-wolverine-static-code-generation.md) | Wolverine runs from pre-generated (static) code, not a runtime compiler | Proposed |
+| [0035](0035-frontend-feature-library-structure.md) | Frontend feature-library structure and Nx tags | Accepted |
 | [0036](0036-openapi-client-codegen.md) | OpenAPI client codegen: build-time spec emit, ng-openapi-gen, drift-gated in CI | Proposed |
 | [0037](0037-integration-events-via-domain-event-outbox-drain.md) | Integration events published by draining domain events into the outbox at commit | Proposed |
 | [0038](0038-occupancy-read-side-inline-projection.md) | Occupancy read side: inline synchronous projection into materialized read models | Proposed |
@@ -73,12 +80,19 @@ ADRs are written **before** the implementing code, not after.
 | [0049](0049-endpoint-dto-request-response-subfolders.md) | API-host endpoint DTOs live in Request/ and Response/ subfolders | Accepted |
 | [0050](0050-endpoint-dto-short-names-reconstructed-schema-ids.md) | Endpoint DTOs drop the folder-redundant suffix; the OpenAPI schema id is reconstructed | Accepted |
 | [0051](0051-application-commands-queries-handlers-folders.md) | Application use cases split into Commands/ and Queries/ with a Handlers/ subfolder | Accepted |
+| [0052](0052-nsubstitute-for-test-doubles.md) | NSubstitute for test doubles in unit tests | Accepted |
+| [0053](0053-current-user-edge-and-administrator-role-constant.md) | Read the current user once at the API edge; one administrator-role constant | Accepted |
+| [0054](0054-configured-business-clock-for-company-today.md) | A configured business clock for the company-local "today" | Accepted |
+| [0055](0055-optimistic-concurrency-retry-in-the-attendanceday-repository.md) | Optimistic-concurrency retry lives in the AttendanceDay repository, not the handlers | Accepted |
 | [0056](0056-order-insensitive-wolverine-codegen-verification.md) | Verify committed Wolverine codegen order-insensitively | Accepted |
 | [0057](0057-backend-folder-layout.md) | Nest all backend (.NET) projects under backend/ | Accepted |
 | [0058](0058-roomy-user-id-token-claim.md) | Carry the Roomy UserIdentifier as a token claim; resolve the current user from it | Accepted |
 | [0059](0059-defaultadmin-bootstrap-organization-led.md) | DefaultAdmin bootstrap is organization-led | Accepted |
 | [0060](0060-feature-local-presentational-components.md) | Feature-local presentational components; the page stays the single smart orchestrator | Accepted |
+| [0061](0061-per-service-listener-queues.md) | Per-service listener queues for fan-out integration events | Accepted |
+| [0062](0062-malformed-request-validation-throws.md) | Malformed-request input throws an Argument exception mapped to 400 | Accepted |
 | [0063](0063-employee-credential-provisioning-without-plaintext-on-the-bus.md) | Provision employee credentials without a plaintext password on the bus | Accepted |
+| [0064](0064-outbox-adapter-defers-to-ambient-handler-transaction.md) | The Wolverine outbox adapter defers commit to an ambient message-handler transaction | Accepted |
 | [0065](0065-frontend-toolchain-node-24-and-nx-24.md) | Frontend toolchain on Node 24 LTS and Nx 24, without the Angular peer override | Accepted |
 | [0066](0066-dotnet-11-staged-backend-migration.md) | Move the backend to .NET 11 in stages, with OpenAPI documents pinned to 3.1 | Accepted |
 | [0067](0067-aspire-17-dotnet-sdk-apphosts-pinned-cli-bundle.md) | Move to Aspire 17: Microsoft.NET.Sdk AppHosts, AddDotnetProject, and a pinned CLI bundle | Accepted |
