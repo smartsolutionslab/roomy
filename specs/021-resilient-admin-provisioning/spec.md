@@ -141,7 +141,7 @@ the admin stays active; (b) an empty system and assert the admin is hired as an 
 
 > **Note (scope expansion):** surfacing and retrying silently-swallowed provisioning failures in the
 > credential-side consumer — originally deferred — was folded into this slice and is recorded in
-> **ADR-0060** (no-swallow consumer, terminal-vs-transient split, bounded retry-with-cooldown).
+> **ADR-0073** (no-swallow consumer, terminal-vs-transient split, bounded retry-with-cooldown).
 
 ## Resolved follow-up — why the admin did not converge (#189)
 

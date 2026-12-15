@@ -108,7 +108,7 @@ the same mechanism identity's `WolverineIntegrationEventPublisher` already relie
 **Follow-ups**
 - ~~Make `UserRegisteredConsumer`/`UserProvisioningFailedConsumer` act on the handler `Result`~~ —
   done: both consumers now throw on a failed `Result` so Wolverine retries and, if it persists,
-  dead-letters (ADR-0060), instead of silently abandoning the saga. The domain returns
+  dead-letters (ADR-0073), instead of silently abandoning the saga. The domain returns
   `Result.Success()` for idempotent re-application, so ordinary retries do not dead-letter.
 - A real Postgres + broker outbox round-trip remains deferred to the Testcontainers suite (#68); the
   transaction-ownership contract is covered by the in-memory harness here.

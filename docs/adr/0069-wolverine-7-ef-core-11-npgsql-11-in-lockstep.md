@@ -85,7 +85,7 @@ Restore runs with NuGet audit and reports no warnings.
 
    Every handler file keeps its name, so each message type still has exactly one handler chain.
 4. **Dead letters keep the 6.x retention.** Wolverine 7 deletes stored dead letters ten days after storing
-   them [W7]. Under ADR-0060, a dead letter is the only record of a saga step that ran out of retries, so the
+   them [W7]. Under ADR-0073, a dead letter is the only record of a saga step that ran out of retries, so the
    shared messaging setup sets `Durability.DeadLetterQueueExpirationEnabled = false`.
 
 **Wolverine 7 defaults Roomy accepts** [W7]:
