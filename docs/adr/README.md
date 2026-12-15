@@ -85,3 +85,4 @@ ADRs are written **before** the implementing code, not after.
 | [0068](0068-dependabot-dependency-updates-and-weekly-ci.md) | Automated dependency updates with Dependabot, and a weekly CI run on main | Accepted |
 | [0069](0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md) | Move Wolverine 7, EF Core 11 and Npgsql 11 together, in one lockstep set | Accepted |
 | [0070](0070-fuzzy-employee-search-trigram.md) | Typo-tolerant employee name search via Postgres trigrams (pg_trgm) | Accepted |
+| [0071](0071-shared-cursor-list-paging-helper.md) | Shared cursorList paging helper for keyset lists | Accepted |
