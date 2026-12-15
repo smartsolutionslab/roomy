@@ -73,7 +73,7 @@ ADRs are written **before** the implementing code, not after.
 | [0049](0049-endpoint-dto-request-response-subfolders.md) | API-host endpoint DTOs live in Request/ and Response/ subfolders | Accepted |
 | [0050](0050-endpoint-dto-short-names-reconstructed-schema-ids.md) | Endpoint DTOs drop the folder-redundant suffix; the OpenAPI schema id is reconstructed | Accepted |
 | [0051](0051-application-commands-queries-handlers-folders.md) | Application use cases split into Commands/ and Queries/ with a Handlers/ subfolder | Accepted |
-| [0056](0056-router-config-driven-navigation.md) | Navigation derived from the router config, with role inferred from the route guard | Accepted |
+| [0056](0056-order-insensitive-wolverine-codegen-verification.md) | Verify committed Wolverine codegen order-insensitively | Accepted |
 | [0057](0057-backend-folder-layout.md) | Nest all backend (.NET) projects under backend/ | Accepted |
 | [0058](0058-roomy-user-id-token-claim.md) | Carry the Roomy UserIdentifier as a token claim; resolve the current user from it | Accepted |
 | [0059](0059-defaultadmin-bootstrap-organization-led.md) | DefaultAdmin bootstrap is organization-led | Accepted |
@@ -86,3 +86,4 @@ ADRs are written **before** the implementing code, not after.
 | [0069](0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md) | Move Wolverine 7, EF Core 11 and Npgsql 11 together, in one lockstep set | Accepted |
 | [0070](0070-fuzzy-employee-search-trigram.md) | Typo-tolerant employee name search via Postgres trigrams (pg_trgm) | Accepted |
 | [0071](0071-shared-cursor-list-paging-helper.md) | Shared cursorList paging helper for keyset lists | Accepted |
+| [0072](0072-router-config-driven-navigation.md) | Navigation derived from the router config, with role inferred from the route guard | Accepted |

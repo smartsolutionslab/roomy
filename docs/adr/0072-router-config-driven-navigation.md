@@ -1,8 +1,10 @@
-# 0056. Navigation derived from the router config, with role inferred from the route guard
+# 0072. Navigation derived from the router config, with role inferred from the route guard
 
 - **Status:** Accepted
 - **Date:** 2026-06-11
 - **Deciders:** Heiko Weiß
+
+Renumbered from 0056 on 2026-12-15, because the number was used twice.
 
 ## Context and problem statement
 
