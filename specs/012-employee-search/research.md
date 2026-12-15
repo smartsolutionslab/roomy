@@ -1,6 +1,6 @@
 # Research: typo-tolerant employee name search (012)
 
-Resolves the open technical choices behind ADR-0047. Format: Decision · Rationale · Alternatives.
+Resolves the open technical choices behind ADR-0070. Format: Decision · Rationale · Alternatives.
 
 ## R1 — Matching engine: `pg_trgm` (not FTS, not `ILIKE`)
 
@@ -63,7 +63,7 @@ Resolves the open technical choices behind ADR-0047. Format: Decision · Rationa
 - **Rationale:** ADR-0044 made the cursor opaque *specifically* so the sort key can evolve. Similarity
   is deterministic for a fixed `q`, and `(name, id)` breaks the frequent similarity ties, giving a
   stable total order → no skip/duplicate across inserts (the ADR-0044 stability guarantee holds). The
-  keyset predicate is the ADR-0044 shape plus the similarity term (see ADR-0047 §2 for the SQL).
+  keyset predicate is the ADR-0044 shape plus the similarity term (see ADR-0070 §2 for the SQL).
 - **Alternatives:** Offset paging for search (unstable across inserts, forks the model — rejected).
   Top-N no-pagination (violates Story 1 AC-3 — rejected). Encoding `q` into the cursor (unnecessary —
   the client resends `q`; a cursor is only valid for its issuing `q`, and a mode mismatch fails to

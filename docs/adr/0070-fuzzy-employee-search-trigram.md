@@ -1,8 +1,10 @@
-# 0047. Typo-tolerant employee name search via Postgres trigrams (pg_trgm)
+# 0070. Typo-tolerant employee name search via Postgres trigrams (pg_trgm)
 
 - **Status:** Accepted
 - **Date:** 2026-06-10
 - **Deciders:** Heiko Weiß
+
+Renumbered from 0047 on 2026-12-15, because the number was used twice.
 
 ## Context and problem statement
 

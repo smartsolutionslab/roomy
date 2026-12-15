@@ -5,7 +5,7 @@ Labs seeder — ~42 logins) per the repo's run docs.
 
 ## Prerequisites
 
-- ADR-0047 read; migrations applied by the migration runner (ADR-0033) — `pg_trgm`/`unaccent` +
+- ADR-0070 read; migrations applied by the migration runner (ADR-0033) — `pg_trgm`/`unaccent` +
   the GIN trigram index exist in both the attendance read-model DB and the organization DB.
 - Backend integration tests run against **real Postgres** (Aspire fixture) — no SQLite.
 

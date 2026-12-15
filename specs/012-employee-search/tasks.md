@@ -1,7 +1,7 @@
 # Tasks: Search employees by name (typo-tolerant) (012)
 
 **Input:** `specs/012-employee-search/` — plan.md, spec.md, research.md, data-model.md, contracts/
-**Decision:** ADR-0047 (builds on ADR-0044, ADR-0036)
+**Decision:** ADR-0070 (builds on ADR-0044, ADR-0036)
 
 **Tests are REQUIRED here**: the constitution (Principle I, non-negotiable) mandates test-first —
 each acceptance criterion lands as a failing test *before* its implementation (Red → Green).

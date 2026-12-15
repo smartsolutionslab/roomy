@@ -1,7 +1,7 @@
 # Implementation Plan: Search employees by name (typo-tolerant) (012)
 
 **Branch:** `feat/012-employee-search` · **Date:** 2026-06-10
-**Spec:** `specs/012-employee-search/spec.md` · **Decision:** ADR-0047 (builds on ADR-0044, ADR-0036)
+**Spec:** `specs/012-employee-search/spec.md` · **Decision:** ADR-0070 (builds on ADR-0044, ADR-0036)
 
 ## Summary
 
@@ -44,7 +44,7 @@ migrations, two web search boxes. No new bounded context, no new cross-context e
   table; neither queries the other (ADR-0014). No cross-context reference. ✅
 - **IV. No framework in core** — ports are owned abstractions; `pg_trgm`/EF live only in
   `infrastructure`. ✅
-- **V. ADR-before-code** — **ADR-0047** written in this plan, before implementation. ✅
+- **V. ADR-before-code** — **ADR-0070** written in this plan, before implementation. ✅
 - **VI. Green before done** — full gate suite (below); no suppressions. ✅
 - **VII. Small, single-purpose** — one story, one short-lived branch. The three prioritized stories
   (P1 attendance search · P2 org directory · P3 web) are independently testable and **may land as
@@ -75,7 +75,7 @@ No violations → Complexity Tracking omitted.
   `research.md` for operator/threshold rationale (word-similarity over whole-string `similarity`;
   threshold tuned to SC-002).
 - **Search = a new opaque sort key under ADR-0044** — blank `q`: cursor `(name, id)` (today). Non-blank
-  `q`: cursor `(similarity, name, id)`, keyset predicate adds the similarity term (ADR-0047 §2). The
+  `q`: cursor `(similarity, name, id)`, keyset predicate adds the similarity term (ADR-0070 §2). The
   read model decodes the cursor for the current `q` mode; a mode mismatch / over-long `q` → **400**.
 - **CQRS read path in organization** — new read port + raw-SQL infra query, not a new method on the
   aggregate's write repository.
