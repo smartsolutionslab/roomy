@@ -79,7 +79,7 @@ public static class MessagingServiceCollectionExtensions
             // Retry a failing consumer with a widening cooldown before dead-lettering, so a transient
             // downstream outage — e.g. a credential provider still warming up when a saga step runs at
             // startup — is ridden out rather than silently lost. Terminal, non-retryable outcomes are
-            // handled inside the use case and never surface as an exception here (ADR-0060).
+            // handled inside the use case and never surface as an exception here (ADR-0073).
             wolverine.OnException<Exception>()
                 .RetryWithCooldown(
                     TimeSpan.FromSeconds(1),
@@ -89,7 +89,7 @@ public static class MessagingServiceCollectionExtensions
                     TimeSpan.FromSeconds(60));
 
             // Wolverine 7 deletes stored dead letters after ten days by default. A dead letter is the only record
-            // of a saga step that exhausted its retries (ADR-0060), so keep them until someone handles them, as 6.x did.
+            // of a saga step that exhausted its retries (ADR-0073), so keep them until someone handles them, as 6.x did.
             wolverine.Durability.DeadLetterQueueExpirationEnabled = false;
 
             foreach (var handlerAssembly in handlerAssemblies)

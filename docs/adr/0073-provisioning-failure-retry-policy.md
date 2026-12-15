@@ -1,8 +1,10 @@
-# 0060. Retry transient provisioning failures instead of swallowing them
+# 0073. Retry transient provisioning failures instead of swallowing them
 
 - **Status:** Accepted
 - **Date:** 2026-06-12
 - **Deciders:** Heiko Weiß
+
+Renumbered from 0060 on 2026-12-15, because the number was used twice.
 
 ## Context and problem statement
 

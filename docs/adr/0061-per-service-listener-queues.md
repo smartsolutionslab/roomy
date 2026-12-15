@@ -65,4 +65,4 @@ subscriber.
 - Complements the AppHost change for #189: organization-api now `WaitFor(keycloak)` so the startup
   `DefaultAdminSeeder` does not publish `EmployeeHired` before identity has declared its (now per-service)
   queue binding — otherwise the fanout exchange drops the message (publish-before-bind).
-- ADR-0060 (provisioning retry), ADR-0025 (provisioning saga), `specs/021-resilient-admin-provisioning`.
+- ADR-0073 (provisioning retry), ADR-0025 (provisioning saga), `specs/021-resilient-admin-provisioning`.

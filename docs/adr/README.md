@@ -87,3 +87,4 @@ ADRs are written **before** the implementing code, not after.
 | [0070](0070-fuzzy-employee-search-trigram.md) | Typo-tolerant employee name search via Postgres trigrams (pg_trgm) | Accepted |
 | [0071](0071-shared-cursor-list-paging-helper.md) | Shared cursorList paging helper for keyset lists | Accepted |
 | [0072](0072-router-config-driven-navigation.md) | Navigation derived from the router config, with role inferred from the route guard | Accepted |
+| [0073](0073-provisioning-failure-retry-policy.md) | Retry transient provisioning failures instead of swallowing them | Accepted |
