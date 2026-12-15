@@ -7,7 +7,7 @@ namespace SmartSolutionsLab.Roomy.Attendance.Infrastructure.Persistence.Migratio
     /// <inheritdoc />
     public partial class AddEmployeeNameTrigramSearch : Migration
     {
-        // Typo-tolerant employee-name search on the Employees read model (012, ADR-0047). pg_trgm provides the
+        // Typo-tolerant employee-name search on the Employees read model (012, ADR-0070). pg_trgm provides the
         // word-similarity operators; unaccent folds diacritics. Stock unaccent is only STABLE, so it cannot
         // back a functional index — immutable_unaccent is the standard IMMUTABLE wrapper over the two-argument
         // unaccent(regdictionary, text) (which is dictionary-pinned and therefore search-path independent). The

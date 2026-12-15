@@ -9,7 +9,7 @@ namespace SmartSolutionsLab.Roomy.Attendance.IntegrationTests;
 // Provisions a real PostgreSQL via Aspire and applies the attendance migrations, so the event-sourced
 // repository and read models run against the real provider — including the (stream_id, version) unique
 // constraint that guarantees optimistic concurrency (ADR-0012) and the pg_trgm/unaccent extensions, the
-// immutable_unaccent wrapper, and the GIN trigram index the employee search relies on (ADR-0047, research R7:
+// immutable_unaccent wrapper, and the GIN trigram index the employee search relies on (ADR-0070, research R7:
 // the migrations themselves must be exercised so a missing extension fails here, not in production). Each
 // Create* call gets an independent context so a test can model two concurrent writers on one database.
 // Requires Docker.

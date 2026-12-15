@@ -1,7 +1,7 @@
 # Data model & read shapes: employee search (012)
 
 No new aggregate, no new persisted entity. This feature adds **read shapes**, **cursor shapes**, and
-**index/migration** changes only. Source of truth for behaviour: the spec; for decisions: ADR-0047.
+**index/migration** changes only. Source of truth for behaviour: the spec; for decisions: ADR-0070.
 
 ## Read shapes (returned by the read ports)
 
@@ -59,7 +59,7 @@ Applied by the dedicated migration runner (ADR-0033). Each context owns its own:
 
 The existing keyset index/ordering for the blank-`q` path is unchanged.
 
-## Query predicate (per read model, raw SQL — ADR-0047 §2)
+## Query predicate (per read model, raw SQL — ADR-0070 §2)
 
 ```sql
 -- non-blank q (parameters via FromSql interpolation)
