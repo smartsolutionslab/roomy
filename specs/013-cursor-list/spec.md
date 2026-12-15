@@ -3,7 +3,7 @@
 **Feature Branch:** `feat/013-cursor-list`
 **Status:** Draft
 **Created:** 2026-06-10
-**Realizes:** the reusable endless-list state container decided in **ADR-0049** (extends the
+**Realizes:** the reusable endless-list state container decided in **ADR-0071** (extends the
 keyset pagination of **ADR-0044 / spec 011**, within the frontend boundaries of ADR-0035).
 
 ## Summary
@@ -60,7 +60,7 @@ signals to `roomy-infinite-scroll`, instead of re-implementing cursor accumulati
 
 ## Out of Scope
 - Any change to the wire contract, the gateways, or the scroller UI.
-- A combined fetch-and-render component (rejected — ADR-0049 option B).
+- A combined fetch-and-render component (rejected — ADR-0071 option B).
 
 ## Review & Acceptance Checklist
 - [ ] `cursorList` helper added with unit tests covering scenarios 1–7

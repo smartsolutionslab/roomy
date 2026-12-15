@@ -1,8 +1,10 @@
-# 0049. Shared cursorList paging helper for keyset lists
+# 0071. Shared cursorList paging helper for keyset lists
 
 - **Status:** Accepted
 - **Date:** 2026-06-10
 - **Deciders:** Heiko Weiß
+
+Renumbered from 0049 on 2026-12-15, because the number was used twice.
 
 ## Context and problem statement
 
