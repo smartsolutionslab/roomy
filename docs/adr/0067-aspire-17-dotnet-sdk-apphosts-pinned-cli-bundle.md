@@ -81,6 +81,7 @@ machine.
   central version into NU1109. The instrumentation packages stay on 1.16.0.
 - **Scalar.Aspire stays on 0.11.6.** Its declared range admits Aspire 17, and every Aspire member it references
   still resolves in 17.0.1.
+  - **Note (2026-12-15):** PR #304 has since moved Scalar.Aspire to 1.6.0; see the follow-ups.
 
 ## Consequences
 
@@ -113,6 +114,8 @@ machine.
 - The Keycloak integration is still a preview package.
 
 **Follow-ups**
-- Scalar.Aspire 1.x, which targets Aspire 17, as a separate bump.
+- ~~Scalar.Aspire 1.x, which targets Aspire 17, as a separate bump.~~ Done on 2026-12-15 in PR #304:
+  Scalar.Aspire 0.11.6 → 1.6.0. In the dev AppHost the `scalarapi/aspire-api-reference:1.6.0` container
+  served the reference, and all three APIs' OpenAPI documents loaded through its `/scalar-proxy`.
 - Aspire 17.1 (or a 17.0.x release that carries microsoft/aspire#21459). Then remove the
   `~/.aspire/dashboard` backup warning from the READMEs and `CONTRIBUTING.md`.
