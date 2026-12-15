@@ -133,4 +133,4 @@ am never offered a link that would only send me to a "not authorized" page.
 - [ ] The links shown per role, their order, labels, icons, and dashboard descriptions match the
       pre-refactor screens exactly.
 - [ ] DE + EN render correctly; no hardcoded strings; no a11y regressions.
-- [ ] ADR-0056 recorded; all quality gates green; no suppressions.
+- [ ] ADR-0072 recorded; all quality gates green; no suppressions.
