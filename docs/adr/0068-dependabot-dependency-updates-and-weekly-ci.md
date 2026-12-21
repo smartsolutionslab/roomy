@@ -85,10 +85,12 @@ commit?
   and `ci(deps): …` for actions. The NuGet updater builds its header from the prefix alone and ignores
   `include: scope`, so its prefix is the literal `build(deps)`. It also always capitalises the verb
   (`build(deps): Bump …`), which commitlint's `subject-case` rule rejects, and no option changes that.
+  The npm and Actions updaters copy the capitalisation they find in recent history, so once the NuGet
+  commits landed they wrote `Bump …` too (update below).
   `commitlint.config.mjs` therefore ignores exactly the commits that carry Dependabot's `Signed-off-by` trailer
-  *and* a `build(deps): Bump …` header of at most 100 characters. This is a gate exception under golden
-  rule 3. Every other commit, human or bot, is linted in full. The other ecosystems' commits pass unchanged,
-  because commitlint already exempts long lines that contain a URL.
+  *and* a `build(deps): Bump …`, `build(deps-dev): Bump …` or `ci(deps): Bump …` header of at most 100
+  characters. This is a gate exception under golden rule 3. Every other commit, human or bot, is linted in
+  full. Long body lines pass, because commitlint already exempts long lines that contain a URL.
 - **A weekly CI run on `main`.** `ci.yml` also runs on a schedule (Mondays at 03:23 UTC, before the Dependabot
   run) and on `workflow_dispatch`, for an on-demand check. On those runs:
   - the .NET jobs restore (with NuGet audit), build and test in full;
@@ -125,4 +127,13 @@ commit?
   whether to turn them on.
 - Remove each ignore rule when its block lifts: ~~Wolverine 7 GA (EF Core, Npgsql)~~ (done, ADR-0069), the
   ESLint 10 slice, and an Angular release that admits a newer TypeScript.
-- Remove the commitlint exception if Dependabot's NuGet updater starts writing a lower-case verb.
+- Remove the commitlint exception if Dependabot's updaters start writing a lower-case verb.
+
+## Update (2026-12-21): the exception covers every Dependabot header
+
+The exception first covered only `build(deps): Bump …`, because the npm and Actions updaters had written
+`bump …` in lower case (#292, #296, #306). Dependabot's npm and Actions updaters copy the capitalisation of
+recent commits, and once the NuGet `Bump …` commits were on `main`, the 2026-12-21 run wrote
+`build(deps-dev): Bump …` (#319, #320, #322). Those commits failed `subject-case`. The exception now accepts
+the same trailer with any of the three Dependabot headers, `build(deps)`, `build(deps-dev)` and `ci(deps)`,
+still within the 100-character header limit.

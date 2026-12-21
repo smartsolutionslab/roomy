@@ -11,20 +11,28 @@
 // (feat, fix, refactor, test, docs, chore, build, ci) plus `style`, `perf`, and
 // `revert` are all part of config-conventional, so no custom type list is needed.
 //
-// One gate exception (golden rule 3, ADR-0068): Dependabot's NuGet updater always writes
-// `build(deps): Bump …` with a capitalised verb, which `subject-case` rejects, and no
-// Dependabot option changes it. Only a commit that carries Dependabot's sign-off AND has
-// exactly that header shape within the 100-character header limit is skipped; every other
-// commit, human or bot, is linted in full.
+// One gate exception (golden rule 3, ADR-0068): Dependabot writes `Bump …` with a capitalised
+// verb, which `subject-case` rejects, and no Dependabot option changes it. Its NuGet updater
+// always does; the npm and Actions updaters copy the capitalisation they find in recent history.
+// Only a commit that carries Dependabot's sign-off AND has exactly one of its header shapes
+// (`build(deps)`, `build(deps-dev)` or `ci(deps)`, then `Bump …`) within the 100-character
+// header limit is skipped; every other commit, human or bot, is linted in full.
 
 const dependabotSignOff = /^Signed-off-by: dependabot\[bot\] <support@github\.com>$/m;
-const dependabotNuGetHeader = /^build\(deps\): Bump \S.{0,81}$/;
+const dependabotHeader = /^(?:build\(deps(?:-dev)?\)|ci\(deps\)): Bump \S/;
+const headerMaxLength = 100;
 
-const isDependabotNuGetCommit = (message) =>
-  dependabotSignOff.test(message) && dependabotNuGetHeader.test(message.split('\n', 1)[0]);
+const isDependabotCommit = (message) => {
+  const header = message.split('\n', 1)[0];
+  return (
+    dependabotSignOff.test(message) &&
+    header.length <= headerMaxLength &&
+    dependabotHeader.test(header)
+  );
+};
 
 /** @type {import('@commitlint/types').UserConfig} */
 export default {
   extends: ['@commitlint/config-conventional'],
-  ignores: [isDependabotNuGetCommit],
+  ignores: [isDependabotCommit],
 };
