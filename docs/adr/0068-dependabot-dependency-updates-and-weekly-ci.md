@@ -79,8 +79,9 @@ commit?
     `latest` tag (ADR-0065).
   - ESLint majors. ESLint 10 needs a replacement for `eslint-plugin-import`, a tracked follow-up (ADR-0065).
   - `@types/node` majors. The types follow Node 24 LTS (ADR-0065).
-  - xunit majors. xunit.v3 4.x is a migration of its own; Dependabot proposed only part of the xunit set (#303),
-    which fails restore with NU1608.
+  - ~~xunit majors. xunit.v3 4.x is a migration of its own; Dependabot proposed only part of the xunit set (#303),
+    which fails restore with NU1608.~~ Lifted by ADR-0074, which moved the set to xunit.v3 4. Its majors now
+    arrive in the test-tooling group.
 - **Commit messages.** Headers read `build(deps): …`, `build(deps-dev): …` for npm development dependencies,
   and `ci(deps): …` for actions. The NuGet updater builds its header from the prefix alone and ignores
   `include: scope`, so its prefix is the literal `build(deps)`. It also always capitalises the verb
@@ -126,7 +127,8 @@ commit?
 - Dependabot alerts are on for the repository, but Dependabot security updates are off. An admin decides
   whether to turn them on.
 - Remove each ignore rule when its block lifts: ~~Wolverine 7 GA (EF Core, Npgsql)~~ (done, ADR-0069), the
-  ESLint 10 slice, and an Angular release that admits a newer TypeScript.
+  ESLint 10 slice, and an Angular release that admits a newer TypeScript. ~~The xunit.v3 4 migration~~ (done,
+  ADR-0074).
 - Remove the commitlint exception if Dependabot's updaters start writing a lower-case verb.
 
 ## Update (2026-12-21): the exception covers every Dependabot header
