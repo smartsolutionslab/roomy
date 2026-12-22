@@ -55,3 +55,8 @@ framework migration, not a version bump (golden rule 5, single-purpose).
 
 **Follow-ups**
 - None beyond keeping the version current. ADR-0022 (testing strategy) is unaffected.
+
+## Update (2026-12-22): xunit.v3 4
+
+ADR-0074 moves the suite to xunit.v3 4 as one set. It uses the `xunit.v3.mtp-off` package, so the tests
+keep running under VSTest. The 3.2.2 version above is history.
