@@ -29,6 +29,11 @@ specific conventions (test naming, AAA, builders, runners) live in
 Contract tests are what let the e2e layer stay thin: they catch integration breakage
 cheaply at the seams, so e2e is reserved for genuine end-to-end journeys.
 
+**Test framework and runner.** .NET test projects reference **xunit.v3 4** in its `xunit.v3.mtp-off` package,
+with `xunit.runner.visualstudio` and `Microsoft.NET.Test.Sdk`, and run under VSTest with `dotnet test`
+(ADR-0074). Do not reference `xunit.v3` itself. It brings Microsoft.Testing.Platform v2, and `dotnet test` in
+VSTest mode then fails on the .NET 10+ SDK.
+
 **Assertions.** .NET tests assert with **Shouldly** (free, MIT) — `actual.ShouldBe(expected)`,
 `Should.Throw<T>(...)` — for readable failures, not raw xUnit `Assert.*`. FluentAssertions v8
 is a paid commercial license and is **not** used. TS/Angular tests use Vitest's built-in `expect`.
