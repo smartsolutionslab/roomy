@@ -1,6 +1,6 @@
 # 0075. Check the coverage floor per assembly in CI, on the unit shard
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 - **Deciders:** Heiko Weiß
 
