@@ -103,3 +103,4 @@ ADRs are written **before** the implementing code, not after.
 | [0072](0072-router-config-driven-navigation.md) | Navigation derived from the router config, with role inferred from the route guard | Accepted |
 | [0073](0073-provisioning-failure-retry-policy.md) | Retry transient provisioning failures instead of swallowing them | Accepted |
 | [0074](0074-xunit-v3-4-on-vstest.md) | Move to xunit.v3 4 as one set, and keep running it under VSTest | Accepted |
+| [0075](0075-coverage-floor-checked-per-assembly-in-ci.md) | Check the coverage floor per assembly in CI, on the unit shard | Proposed |
