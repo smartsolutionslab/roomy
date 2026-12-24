@@ -34,6 +34,18 @@ public sealed class EmployeeValueObjectTests
     }
 
     [Fact]
+    public void EncryptedCredential_rejects_blank()
+    {
+        Should.Throw<ArgumentException>(() => EncryptedCredential.From("   "));
+    }
+
+    [Fact]
+    public void EncryptedCredential_never_reveals_its_value_as_text()
+    {
+        EncryptedCredential.From("ciphertext").ToString().ShouldNotContain("ciphertext");
+    }
+
+    [Fact]
     public void WorkEmail_normalizes_to_trimmed_lowercase()
     {
         WorkEmail.From("  Ada@Example.COM ").Value.ShouldBe("ada@example.com");

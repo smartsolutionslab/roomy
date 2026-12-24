@@ -51,6 +51,12 @@ public sealed class NameValueObjectTests
     }
 
     [Fact]
+    public void RoomName_rejects_blank()
+    {
+        Should.Throw<ArgumentException>(() => RoomName.From("   "));
+    }
+
+    [Fact]
     public void RoomName_equality_is_by_value()
     {
         RoomName.From("Aurora").ShouldBe(RoomName.From("Aurora"));

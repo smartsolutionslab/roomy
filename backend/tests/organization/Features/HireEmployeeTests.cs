@@ -77,6 +77,7 @@ public sealed class HireEmployeeTests
         result.IsSuccess.ShouldBeTrue();
         employee.State.ShouldBe(ProvisioningState.Failed);
         employee.FailureReason.ShouldBe(ProvisioningFailureReason.EmailTaken);
+        await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -91,6 +92,89 @@ public sealed class HireEmployeeTests
 
         result.IsFailure.ShouldBeTrue();
         result.Error.Type.ShouldBe(ErrorType.NotFound);
+    }
+
+    [Fact]
+    public async Task Hiring_before_a_company_is_seeded_fails_and_nothing_is_persisted()
+    {
+        var companies = Substitute.For<ICompanyRepository>();
+        companies.GetSeededAsync(Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Company>(Error.NotFound("company.not_seeded", "No company has been seeded yet.")));
+        var employees = Substitute.For<IEmployeeRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new HireEmployeeHandler(companies, employees, EncryptingTo("encrypted-pw"), unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new HireEmployee(
+                EmployeeName.From("Ada"),
+                WorkEmail.From("ada@example.com"),
+                EmployeeRole.Employee, "pw"),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("company.not_seeded");
+        await employees.DidNotReceive().AddAsync(Arg.Any<Employee>(), Arg.Any<CancellationToken>());
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A_late_user_registered_ack_does_not_activate_a_failed_employee()
+    {
+        var employee = Hire();
+        employee.FailProvisioning(ProvisioningFailureReason.EmailTaken);
+        var employees = Substitute.For<IEmployeeRepository>();
+        employees.GetByIdentifierAsync(employee.Identifier, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(employee));
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new CompleteEmployeeProvisioningHandler(employees, unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new CompleteEmployeeProvisioning(employee.Identifier),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.terminal");
+        employee.State.ShouldBe(ProvisioningState.Failed);
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A_late_provisioning_failed_ack_does_not_fail_an_active_employee()
+    {
+        var employee = Hire();
+        employee.CompleteProvisioning();
+        var employees = Substitute.For<IEmployeeRepository>();
+        employees.GetByIdentifierAsync(employee.Identifier, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(employee));
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new FailEmployeeProvisioningHandler(employees, unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new FailEmployeeProvisioning(employee.Identifier, ProvisioningFailureReason.EmailTaken),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.terminal");
+        employee.State.ShouldBe(ProvisioningState.Active);
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A_provisioning_failed_ack_for_an_unknown_employee_is_not_found_and_nothing_is_committed()
+    {
+        var employees = Substitute.For<IEmployeeRepository>();
+        employees.GetByIdentifierAsync(Arg.Any<EmployeeIdentifier>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Employee>(Error.NotFound("employee.not_found", "No employee has that identifier.")));
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new FailEmployeeProvisioningHandler(employees, unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new FailEmployeeProvisioning(EmployeeIdentifier.New(), ProvisioningFailureReason.EmailTaken),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.not_found");
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     private static Employee Hire() =>
