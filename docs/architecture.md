@@ -1,0 +1,138 @@
+# Architecture overview
+
+How Roomy fits together at runtime: which service owns what, and how a request or an event travels
+through the system. The *why* is in the [ADRs](adr/README.md). The domain model and the component diagram
+are in the [README](../README.md) (sections 2 and 3), and the rules for changing the code are in
+[`CLAUDE.md`](../CLAUDE.md).
+
+Update this file in the same change that alters a service, an integration event or one of the flows below.
+
+## The system in short
+
+- **Three services, one per bounded context:** identity, organization and attendance. Each has its own
+  PostgreSQL database and can be deployed on its own (ADR-0014).
+- **One public entry point:** the YARP gateway, which is also the backend for the frontend (BFF). The
+  context APIs are internal (ADR-0013).
+- **Services integrate only through integration events**, over RabbitMQ with a transactional outbox and
+  inbox (ADR-0005, ADR-0015). They do not call each other over HTTP and do not read each other's data.
+- **One Angular app** that talks only to the gateway (ADR-0016, ADR-0030).
+
+## Who owns what
+
+| Context | Owns | Persistence | Copies from other contexts |
+|---|---|---|---|
+| `identity` | `User`: email, role, link to the Keycloak subject | State-based (EF Core). Passwords are only in Keycloak | None |
+| `organization` | `Company`, `Office` with its `Room`s, `Employee` with its provisioning state | State-based (EF Core) | None |
+| `attendance` | `AttendanceDay` with its `Reservation`s | Event-sourced: append-only event table (ADR-0012), plus read models | `Offices`, `Rooms` and `Employees` read models, from organization's events |
+
+Occupancy is not a service. It is a query over attendance's `Reservations`, `Rooms` and `Offices` read
+models (ADR-0038).
+
+Inside a service, dependencies point inward: host → infrastructure → application → domain. Architecture
+tests enforce this (`backend/tests/architecture`).
+
+## Integration events
+
+Each publishing context owns its events in `backend/libs/<context>/contracts` (ADR-0031).
+
+| Event | Published by | Consumed by | Effect |
+|---|---|---|---|
+| `OfficeOpened` | organization | attendance | Adds the office to the `Offices` read model |
+| `RoomAdded` | organization | attendance | Adds the room and its capacity to the `Rooms` read model |
+| `EmployeeHired` | organization | identity | Provisions the Keycloak account and the `User` |
+| `EmployeeHired` | organization | attendance | Adds the employee to the `Employees` read model |
+| `UserRegistered` | identity | organization | Marks the employee as provisioned |
+| `UserProvisioningFailed` | identity | organization | Marks the provisioning as failed, with the reason |
+| `AdministratorGranted` | identity | Nobody yet | – |
+
+Attendance publishes no integration events.
+
+**Delivery.** An event is written to the outbox in the same database transaction as the change that caused
+it. Every consuming service has its own queue per event, so two services that consume the same event each
+get a copy (ADR-0061). A failing consumer is retried five times over about two minutes and then
+dead-lettered (ADR-0073). Dead letters do not expire.
+
+## Key flows
+
+### A request from the browser
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant G as Gateway (BFF)
+    participant K as Keycloak
+    participant A as Context API
+
+    B->>G: GET /bff/login
+    G->>K: OIDC authorization code flow with PKCE
+    K-->>G: Tokens
+    G-->>B: Session cookie (HTTP-only)
+    B->>G: GET /occupancy with the cookie
+    G->>A: GET /occupancy with the access token
+    A->>A: Validate the token, authorize, run the use case
+    A-->>G: JSON
+    G-->>B: JSON
+```
+
+Tokens never reach the browser. The gateway routes by path:
+
+| Path | Service |
+|---|---|
+| `/account`, `/admin` | identity |
+| `/offices`, `/employees` | organization |
+| `/reservations`, `/occupancy`, `/rooms` | attendance |
+
+### Hiring an employee
+
+```mermaid
+sequenceDiagram
+    participant O as organization
+    participant Q as RabbitMQ
+    participant I as identity
+    participant K as Keycloak
+
+    O->>O: Save the Employee as provisioning, encrypt the initial password
+    O->>Q: EmployeeHired
+    Q->>I: EmployeeHired
+    I->>K: Create the account
+    alt Account created
+        I->>Q: UserRegistered
+        Q->>O: Employee becomes active
+    else Email taken or password rejected
+        I->>Q: UserProvisioningFailed
+        Q->>O: Provisioning is marked as failed
+    else Any other error
+        I->>I: Retry, then dead-letter
+    end
+```
+
+The employee can sign in once this has finished, not when the hire request returns (ADR-0025). The initial
+password crosses the broker only in encrypted form (ADR-0063).
+
+### Reserving a place
+
+1. The handler loads the `AttendanceDay` for the company and date by replaying its events.
+2. The aggregate checks the rules: the room is not full, and the employee has no other reservation that day.
+   Both hold because the whole company's day is one consistency boundary (ADR-0026).
+3. The new event and the `Reservations` read model are saved in one transaction, so the next read already
+   shows the reservation (ADR-0038).
+4. If someone else changed the same day in the meantime, the event store rejects the write. The repository
+   reloads and decides again, at most three times in total (ADR-0055).
+
+## Running it
+
+The Aspire AppHost (`backend/apps/apphost`) starts everything locally. `db-migrator` applies the EF Core
+migrations of all three databases and exits; the APIs wait for it (ADR-0033). Wolverine creates and migrates
+its own message tables when an API starts. When upgrading Wolverine, read the deployment constraint in
+ADR-0069.
+
+## Known limits
+
+- **Renames do not reach attendance.** Renaming an office or a room, or moving an office, raises no event.
+  Attendance keeps showing the old office and room names. Spec 036 records the missing office events as a
+  follow-up.
+- **The gateway keeps sessions in memory.** A restart signs everyone out, and several gateway instances
+  would not share sessions.
+- **Serving the built Angular app in production is not solved yet.** The gateway only proxies to the
+  development server (ADR-0030).
+- **RabbitMQ is the only transport implemented.** Azure Service Bus and Amazon SQS are planned (ADR-0015).
