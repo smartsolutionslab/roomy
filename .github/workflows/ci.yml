@@ -2,8 +2,7 @@ name: CI
 
 # Runs the documented gate suite (CLAUDE.md "Quality gates") on every PR into
 # `main` and on every push to `main`. These checks are what branch protection (#16)
-# will require. Coverage thresholds (#14) and the NetArchTest architecture project
-# (#13) are out of scope here and land in their own issues.
+# will require.
 #
 # It also runs weekly on `main` and on demand (ADR-0068), so a change outside the repo, such as
 # a new NuGet advisory that fails the restore, turns the run red without waiting for a commit.
@@ -181,8 +180,8 @@ jobs:
   # .NET gate suite, part 2 of 2: run every test project, sharded so the slow integration
   # suites (each boots its own Aspire AppHost + Postgres) run on their own runners in
   # parallel instead of serially behind one another. Each shard reuses the dotnet-build
-  # output with --no-build and collects coverage; CoverageGate.props still enforces the 85%
-  # domain+application floor inside the gated projects (ADR-0022), wherever they run here.
+  # output with --no-build and collects coverage; the coverage job checks the 85%
+  # domain+application floor on what the unit shard collected (ADR-0022, ADR-0075).
   dotnet-test:
     name: .NET tests (${{ matrix.shard }})
     needs: dotnet-build
@@ -191,8 +190,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # All fast (non-integration) assemblies on one runner. Includes the gated
-          # domain+application unit suites, so the coverage floor is enforced here.
+          # All fast (non-integration) assemblies on one runner. The coverage floor counts this
+          # shard only, so the domain+application unit suites must stay in it.
           - shard: unit
             projects: >-
               backend/tests/architecture/Roomy.ArchitectureTests/Roomy.ArchitectureTests.csproj
@@ -265,8 +264,7 @@ jobs:
 
       # Run each project in the shard against the prebuilt output. `--collect "XPlat Code
       # Coverage"` with coverlet.runsettings reports coverage per project (policy exclusions
-      # applied); the merge-blocking floor is enforced by CoverageGate.props inside the gated
-      # projects, not here.
+      # applied); the floor is checked in the coverage job, not here.
       - name: Test (with coverage)
         run: |
           for project in ${{ matrix.projects }}; do
@@ -289,10 +287,11 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Human-readable coverage summary merged across all shards, in the job log + step summary.
-  # Reporting only — the merge-blocking floor is CoverageGate.props inside the test step above.
+  # Human-readable coverage summary merged across all shards, in the job log + step summary, then
+  # the coverage floor: 85% line and branch for each domain and application assembly, counting the
+  # unit shard only (ADR-0075). This job fails below the floor.
   coverage:
-    name: Coverage report
+    name: Coverage report & floor
     needs: dotnet-test
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -314,12 +313,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
+      # Each shard lands in its own coverage-<shard> directory, so the floor can read the unit one.
       - name: Download coverage from all shards
         uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/coverage
           pattern: coverage-*
-          merge-multiple: true
 
       - name: Restore tools
         run: dotnet tool restore
@@ -332,6 +331,9 @@ jobs:
             "-reporttypes:TextSummary;MarkdownSummaryGithub"
           cat "${{ runner.temp }}/coverage-report/Summary.txt"
           cat "${{ runner.temp }}/coverage-report/SummaryGithub.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce the coverage floor
+        run: backend/tests/coverage/check-coverage-floor.sh "${{ runner.temp }}/coverage/coverage-unit"
 
   # JS/TS gate suite via Nx. nx-set-shas computes the affected base/head; on PRs
   # that is the merge base with the PR's base branch, on push to main it is the
