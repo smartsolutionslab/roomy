@@ -58,6 +58,28 @@ public sealed class CreateOfficeTests
         await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Creating_an_office_before_a_company_is_seeded_fails_and_nothing_is_persisted()
+    {
+        var companies = Substitute.For<ICompanyRepository>();
+        companies.GetSeededAsync(Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Company>(Error.NotFound("company.not_seeded", "No company has been seeded yet.")));
+        var offices = Substitute.For<IOfficeRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new CreateOfficeHandler(companies, offices, unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new CreateOffice(
+                OfficeName.From("HQ"),
+                Location.From("Berlin")),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("company.not_seeded");
+        await offices.DidNotReceive().AddAsync(Arg.Any<Office>(), Arg.Any<CancellationToken>());
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
     private static ICompanyRepository SeededCompany(Company company)
     {
         var companies = Substitute.For<ICompanyRepository>();

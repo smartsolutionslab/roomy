@@ -13,9 +13,21 @@ public sealed class IdentifierTests
     }
 
     [Fact]
+    public void From_rejects_an_empty_company_identifier()
+    {
+        Should.Throw<ArgumentException>(() => CompanyIdentifier.From(Guid.Empty));
+    }
+
+    [Fact]
     public void From_rejects_an_empty_office_identifier()
     {
         Should.Throw<ArgumentException>(() => OfficeIdentifier.From(Guid.Empty));
+    }
+
+    [Fact]
+    public void From_rejects_an_empty_room_identifier()
+    {
+        Should.Throw<ArgumentException>(() => RoomIdentifier.From(Guid.Empty));
     }
 
     [Fact]
