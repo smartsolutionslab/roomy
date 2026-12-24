@@ -67,17 +67,23 @@ tests run against the real Aspire-composed stack and do **not** mock.
   UI (cover logic, not template rendering).
 - **Exclude** the OpenAPI-generated client, EF migrations, the composition root / Aspire
   app host, and DTOs/records without behaviour.
-- Measured **per service** via `nx affected`. Tools: Coverlet (.NET), Vitest coverage (TS).
+- Measured **per assembly**, so a strong assembly cannot hide a weak one. Tools: Coverlet (.NET),
+  Vitest coverage (TS).
 
-### Enforcement (issue #14)
+### Enforcement (issue #14, ADR-0075)
 
-- **.NET** — the floor is a build-failing Coverlet MSBuild threshold (`Threshold=85`,
-  `ThresholdType=line,branch`). A domain/application test project opts in by importing
-  `backend/tests/coverage/CoverageGate.props` and setting `CoverageInclude` to its
-  assembly-under-test; from then on `dotnet test` fails below the floor. CI collects and
-  reports coverage for **all** test projects via `coverlet.runsettings` (same policy
-  exclusions); only the gated projects block the merge. Shared-kernel primitives,
-  infrastructure and UI test projects are reported but do **not** import the gate.
+- **.NET** — every test project collects coverage with `coverlet.collector` and
+  `coverlet.runsettings` (the policy exclusions). The CI job *Coverage report & floor* reports it
+  for all shards, then runs `backend/tests/coverage/check-coverage-floor.sh` on the **unit** shard's
+  files. The script fails when one of the six domain and application assemblies is below
+  85% line or 85% branch, is missing from the report, or has nothing to cover.
+  - **Integration tests do not count.** The floor asks for unit tests of domain and application
+    logic; an endpoint test that passes through a handler must not stand in for them.
+  - **A new context** adds its domain and application assembly names to the list in the script, and
+    its unit test project to the unit shard in `ci.yml`.
+  - **Run it locally** after `dotnet tool restore`: run the unit shard's `dotnet test` command from
+    `ci.yml` for each of its projects into an empty results directory, then pass that directory to
+    the script. It needs `jq`.
 - **TS/Vitest** — deferred until the first JS runtime logic and tests exist (frontend
   app shell, feature libs). The only JS library today (`@roomy/util`) is type-only and
   erased at runtime, so it has no executable lines to cover; a Vitest coverage gate
