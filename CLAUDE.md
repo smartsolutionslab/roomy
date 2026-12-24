@@ -95,7 +95,7 @@ roomy/
 ├─ CLAUDE.md                      # this file
 ├─ docs/
 │  ├─ adr/                        # architecture decision records
-│  └─ architecture.md             # living high-level overview  (FILL IN)
+│  └─ architecture.md             # living high-level overview
 ├─ specs/                         # Spec Kit specs, plans, tasks
 ├─ backend/                       # ALL .NET projects live here (ADR-0057)
 │  ├─ apps/                       # .NET hosts only
