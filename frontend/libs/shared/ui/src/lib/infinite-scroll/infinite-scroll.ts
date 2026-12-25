@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { Button } from '../button/button';
 import { Message } from '../message/message';
 
 // The endless-list primitive: the parent projects the loaded items and owns the accumulation; this
@@ -22,7 +23,7 @@ import { Message } from '../message/message';
 @Component({
   selector: 'roomy-infinite-scroll',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Message],
+  imports: [TranslocoDirective, Button, Message],
   templateUrl: './infinite-scroll.html',
   styleUrl: './infinite-scroll.css',
 })
@@ -39,12 +40,15 @@ export class InfiniteScroll {
   constructor() {
     effect(() => {
       const sentinel = this.sentinel();
+      const awaitsNextPage = this.hasMore() && !this.loading() && !this.failed();
       this.observer?.disconnect();
       this.observer = null;
 
-      if (sentinel && typeof IntersectionObserver !== 'undefined') {
+      // Observing anew after each load makes the browser report the sentinel again even when it never left
+      // the viewport, and only once the new items are laid out.
+      if (sentinel && awaitsNextPage && typeof IntersectionObserver !== 'undefined') {
         this.observer = new IntersectionObserver((entries) => {
-          if (!this.failed() && entries.some((entry) => entry.isIntersecting)) {
+          if (entries.some((entry) => entry.isIntersecting)) {
             this.requestMore();
           }
         });
