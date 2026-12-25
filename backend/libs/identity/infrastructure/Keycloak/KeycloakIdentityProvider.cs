@@ -3,13 +3,14 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging;
 using SmartSolutionsLab.Roomy.Identity.Application;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
 namespace SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
 
-public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdminOptions options)
+public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdminOptions options, ILogger<KeycloakIdentityProvider> logger)
     : IIdentityProviderPort
 {
     public async Task<Result<KeycloakSubjectIdentifier>> ProvisionUserAsync(
@@ -158,8 +159,24 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
     {
         var requestUrl = $"admin/realms/{options.Realm}/users/{subject.Value}";
         using var request = AdminRequest(HttpMethod.Delete, requestUrl, token, content: null);
-        using var response = await httpClient.SendAsync(request, cancellationToken);
-        _ = response;
+
+        try
+        {
+            using var response = await httpClient.SendAsync(request, cancellationToken);
+            if (response.IsSuccessStatusCode) return;
+
+            logger.LogWarning(
+                "Keycloak account {SubjectId} was left without its roles: removing it was answered with status {StatusCode}.",
+                subject.Value,
+                (int)response.StatusCode);
+        }
+        catch (Exception)
+        {
+            logger.LogWarning(
+                "Keycloak account {SubjectId} may be left without its roles: the request to remove it got no answer.",
+                subject.Value);
+            throw;
+        }
     }
 
     private static HttpRequestMessage AdminRequest(HttpMethod method, string requestUri, string token, JsonNode? content)

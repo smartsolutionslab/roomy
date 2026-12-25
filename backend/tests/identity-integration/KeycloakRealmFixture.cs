@@ -5,6 +5,7 @@ using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
 
@@ -43,7 +44,8 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
                 Realm = Realm,
                 AdminUsername = AdminUsername,
                 AdminPassword = AdminPassword,
-            });
+            },
+            NullLogger<KeycloakIdentityProvider>.Instance);
 
     public async Task<IReadOnlyList<string>> GetRealmRoleNamesAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken)
     {
