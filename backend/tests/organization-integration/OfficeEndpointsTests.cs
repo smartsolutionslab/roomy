@@ -297,14 +297,114 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
         body.ShouldNotBeNull().Code.ShouldBe("concurrent_change");
     }
 
+    [Fact]
+    public async Task Of_two_simultaneous_offices_with_the_same_name_the_second_is_rejected_as_taken()
+    {
+        var name = $"Simultaneous-{Guid.NewGuid():N}";
+        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        var administrator = ClientWithRoles(simultaneous, "administrator");
+
+        var responses = await Task.WhenAll(
+            administrator.PostAsJsonAsync("/offices", OfficeNamed(name), TestContext.Current.CancellationToken),
+            administrator.PostAsJsonAsync("/offices", OfficeNamed(name), TestContext.Current.CancellationToken));
+
+        await OneShouldSucceedAndTheOtherBeRejectedAsync(
+            responses, HttpStatusCode.Created, new ErrorDto("office.name_taken", $"An office named '{name}' already exists."));
+        (await ListOfficesAsync(administrator)).Count(office => office.Name == name).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Of_two_simultaneous_office_renames_to_the_same_name_the_second_is_rejected_as_taken()
+    {
+        var name = $"Simultaneous-{Guid.NewGuid():N}";
+        var first = await CreateOfficeAsync(ClientWithRoles("administrator"), $"First-{Guid.NewGuid():N}");
+        var second = await CreateOfficeAsync(ClientWithRoles("administrator"), $"Second-{Guid.NewGuid():N}");
+        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        var administrator = ClientWithRoles(simultaneous, "administrator");
+
+        var responses = await Task.WhenAll(
+            administrator.PatchAsJsonAsync($"/offices/{first.Id}/name", new Request.RenameOffice(name), TestContext.Current.CancellationToken),
+            administrator.PatchAsJsonAsync($"/offices/{second.Id}/name", new Request.RenameOffice(name), TestContext.Current.CancellationToken));
+
+        await OneShouldSucceedAndTheOtherBeRejectedAsync(
+            responses, HttpStatusCode.OK, new ErrorDto("office.name_taken", $"An office named '{name}' already exists."));
+        (await ListOfficesAsync(administrator)).Count(office => office.Name == name).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Of_two_simultaneous_rooms_with_the_same_name_the_second_is_rejected_as_taken()
+    {
+        var office = await CreateOfficeAsync(ClientWithRoles("administrator"), $"Rooms-{Guid.NewGuid():N}");
+        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        var administrator = ClientWithRoles(simultaneous, "administrator");
+
+        var responses = await Task.WhenAll(
+            administrator.PostAsJsonAsync($"/offices/{office.Id}/rooms", new Request.AddRoom("Aurora", 8), TestContext.Current.CancellationToken),
+            administrator.PostAsJsonAsync($"/offices/{office.Id}/rooms", new Request.AddRoom("Aurora", 4), TestContext.Current.CancellationToken));
+
+        await OneShouldSucceedAndTheOtherBeRejectedAsync(
+            responses, HttpStatusCode.Created, new ErrorDto("office.room_name_taken", "A room named 'Aurora' already exists in this office."));
+        (await RoomNamesAsync(administrator, office.Id)).ShouldBe(["Aurora"]);
+    }
+
+    [Fact]
+    public async Task Of_two_simultaneous_room_renames_to_the_same_name_the_second_is_rejected_as_taken()
+    {
+        var setup = ClientWithRoles("administrator");
+        var office = await CreateOfficeAsync(setup, $"Rooms-{Guid.NewGuid():N}");
+        var aurora = await AddRoomAsync(setup, office.Id, "Aurora");
+        var borealis = await AddRoomAsync(setup, office.Id, "Borealis");
+        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        var administrator = ClientWithRoles(simultaneous, "administrator");
+
+        var responses = await Task.WhenAll(
+            administrator.PatchAsJsonAsync($"/offices/{office.Id}/rooms/{aurora.Id}/name", new Request.RenameRoom("Polaris"), TestContext.Current.CancellationToken),
+            administrator.PatchAsJsonAsync($"/offices/{office.Id}/rooms/{borealis.Id}/name", new Request.RenameRoom("Polaris"), TestContext.Current.CancellationToken));
+
+        await OneShouldSucceedAndTheOtherBeRejectedAsync(
+            responses, HttpStatusCode.OK, new ErrorDto("office.room_name_taken", "A room named 'Polaris' already exists in this office."));
+        (await RoomNamesAsync(administrator, office.Id)).Count(roomName => roomName == "Polaris").ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_violation_of_another_unique_constraint_is_not_reported_as_a_taken_name()
+    {
+        using var contested = AppWithOutbox<OfficeIdentifierUsedMeanwhileOutbox>();
+
+        var response = await ClientWithRoles(contested, "administrator")
+            .PostAsJsonAsync("/offices", OfficeNamed($"Unique-{Guid.NewGuid():N}"), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+    }
+
     public void Dispose() => app.Dispose();
+
+    private static async Task OneShouldSucceedAndTheOtherBeRejectedAsync(HttpResponseMessage[] responses, HttpStatusCode success, ErrorDto error)
+    {
+        responses.Select(response => response.StatusCode).ShouldBe([success, HttpStatusCode.Conflict], ignoreOrder: true);
+        var rejected = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
+        (await rejected.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken)).ShouldBe(error);
+    }
+
+    private static async Task<IReadOnlyList<Response.Office>> ListOfficesAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<IReadOnlyList<Response.Office>>("/offices", TestContext.Current.CancellationToken)).ShouldNotBeNull();
+
+    private static async Task<IEnumerable<string>> RoomNamesAsync(HttpClient client, Guid officeId) =>
+        (await client.GetFromJsonAsync<Response.Office>($"/offices/{officeId}", TestContext.Current.CancellationToken))
+            .ShouldNotBeNull().Rooms.Select(room => room.Name);
+
+    private static async Task<Response.Room> AddRoomAsync(HttpClient client, Guid officeId, string name)
+    {
+        var response = await client.PostAsJsonAsync($"/offices/{officeId}/rooms", new Request.AddRoom(name, 8), TestContext.Current.CancellationToken);
+        return (await response.Content.ReadFromJsonAsync<Response.Room>(TestContext.Current.CancellationToken)).ShouldNotBeNull();
+    }
 
     private WebApplicationFactory<OrganizationApiHost> AppWithOutbox<TOutbox>()
         where TOutbox : class, IIntegrationEventOutbox =>
         app.WithWebHostBuilder(webHost => webHost.ConfigureTestServices(services =>
         {
             services.RemoveAll<IIntegrationEventOutbox>();
-            services.AddScoped<IIntegrationEventOutbox, TOutbox>();
+            services.AddSingleton<IIntegrationEventOutbox, TOutbox>();
         }));
 
     private sealed class OfficeRenamedMeanwhileOutbox : IIntegrationEventOutbox
@@ -314,6 +414,31 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
             var office = integrationEvents.OfType<OfficeRenamed>().Single();
             await context.Database.ExecuteSqlAsync(
                 $"UPDATE offices SET name = {office.OfficeId.ToString()}, name_version = name_version + 1 WHERE identifier = {office.OfficeId}",
+                cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private sealed class BothPastTheNameCheckOutbox : IIntegrationEventOutbox
+    {
+        private readonly TaskCompletionSource bothArrived = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int arrived;
+
+        public async Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
+        {
+            if (Interlocked.Increment(ref arrived) == 2) bothArrived.SetResult();
+            await bothArrived.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private sealed class OfficeIdentifierUsedMeanwhileOutbox : IIntegrationEventOutbox
+    {
+        public async Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
+        {
+            var office = integrationEvents.OfType<OfficeOpened>().Single();
+            await context.Database.ExecuteSqlAsync(
+                $"INSERT INTO offices (identifier, company_identifier, name, name_version, location) VALUES ({office.OfficeId}, {office.CompanyId}, {office.OfficeId.ToString()}, 0, 'Berlin')",
                 cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
         }

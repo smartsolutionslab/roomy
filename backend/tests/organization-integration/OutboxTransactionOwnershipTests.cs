@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
+using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
+using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.Postgresql;
@@ -42,6 +45,28 @@ public sealed class OutboxTransactionOwnershipTests(PostgresDatabaseFixture fixt
 
         session.Sent.SingleMessage<ProbeEvent>().ShouldBe(integrationEvent);
         context.Database.CurrentTransaction.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_save_that_violates_the_name_index_stores_and_publishes_nothing()
+    {
+        using var host = await StartWolverineAsync();
+        var company = CompanyIdentifier.New();
+        var name = OfficeName.From("Taken meanwhile");
+        await using var winner = fixture.CreateContext();
+        winner.Add(Office.Create(company, name, Location.From("Berlin")));
+        await winner.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await using var loser = fixture.CreateContext();
+        loser.Add(Office.Create(company, name, Location.From("Munich")));
+
+        var session = await host.TrackActivity().ExecuteAndWaitAsync(_ =>
+            Should.ThrowAsync<DbUpdateException>(() =>
+                OutboxFor(host).SaveAndPublishAsync(loser, [new ProbeEvent(Guid.NewGuid())], TestContext.Current.CancellationToken)));
+
+        session.Sent.MessagesOf<ProbeEvent>().ShouldBeEmpty();
+        await using var stored = fixture.CreateContext();
+        (await stored.Offices.Where(office => office.CompanyIdentifier == company).ToListAsync(TestContext.Current.CancellationToken))
+            .ShouldHaveSingleItem().Location.ShouldBe(Location.From("Berlin"));
     }
 
     private async Task<IHost> StartWolverineAsync() =>
