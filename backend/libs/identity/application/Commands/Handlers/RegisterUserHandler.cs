@@ -6,8 +6,12 @@ using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
 namespace SmartSolutionsLab.Roomy.Identity.Application.Commands.Handlers;
 
-public sealed class RegisterUserHandler(IUserRepository users, IIdentityProviderPort identityProvider, IIntegrationEventPublisher publisher, TimeProvider timeProvider)
-    : ICommandHandler<RegisterUser>
+public sealed class RegisterUserHandler(
+    IUserRepository users,
+    IIdentityProviderPort identityProvider,
+    IUnitOfWork unitOfWork,
+    IIntegrationEventPublisher publisher,
+    TimeProvider timeProvider) : ICommandHandler<RegisterUser>
 {
     public async Task<Result> HandleAsync(RegisterUser command, CancellationToken cancellationToken)
     {
@@ -40,6 +44,7 @@ public sealed class RegisterUserHandler(IUserRepository users, IIdentityProvider
         user.Activate(subject);
 
         await users.AddAsync(user, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var @event = new UserRegistered(
             userIdentifier.Value,
