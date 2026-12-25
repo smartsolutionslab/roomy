@@ -165,7 +165,9 @@ feature libs live at `frontend/libs/<context>/<type>` and follow `@roomy/<contex
   events it **publishes** in a `backend/libs/<context>/contracts` library (its *published
   language*); consumers reference the producer's contracts library only. Contracts live
   under the neutral `SmartSolutionsLab.Roomy.Contracts.<OwningContext>` namespace
-  (`context:shared`) and carry IDs/primitives, never domain value objects (ADR-0031). The
+  (`context:shared`) and carry IDs/primitives, never domain value objects (ADR-0031). An event
+  about state that can change again carries a version of that state, and its consumers ignore a
+  lower version (ADR-0076). The
   wire event is mapped to an internal command at the infrastructure edge, so `application`
   never references another context's contracts.
 - **Each context is an independently deployable service with its own database**

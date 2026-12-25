@@ -38,7 +38,9 @@ Each publishing context owns its events in `backend/libs/<context>/contracts` (A
 | Event | Published by | Consumed by | Effect |
 |---|---|---|---|
 | `OfficeOpened` | organization | attendance | Adds the office to the `Offices` read model |
+| `OfficeRenamed` | organization | attendance | Updates the name in the `Offices` read model |
 | `RoomAdded` | organization | attendance | Adds the room and its capacity to the `Rooms` read model |
+| `RoomRenamed` | organization | attendance | Updates the name in the `Rooms` read model |
 | `EmployeeHired` | organization | identity | Provisions the Keycloak account and the `User` |
 | `EmployeeHired` | organization | attendance | Adds the employee to the `Employees` read model |
 | `UserRegistered` | identity | organization | Marks the employee as provisioned |
@@ -51,6 +53,13 @@ Attendance publishes no integration events.
 it. Every consuming service has its own queue per event, so two services that consume the same event each
 get a copy (ADR-0061). A failing consumer is retried five times over about two minutes and then
 dead-lettered (ADR-0073). Dead letters do not expire.
+
+**Order.** Events can arrive late, twice or in the wrong order. `OfficeRenamed` and `RoomRenamed` therefore
+carry a version, and attendance ignores a name with a lower version than the one it has. A rename that arrives
+before `OfficeOpened` or `RoomAdded` creates the row (ADR-0076).
+
+**Deploying a new event.** Deploy the consuming service first and let it start. It declares its queue at
+startup, and RabbitMQ drops an event that no queue is bound for.
 
 ## Key flows
 
@@ -128,9 +137,10 @@ ADR-0069.
 
 ## Known limits
 
-- **Renames do not reach attendance.** Renaming an office or a room, or moving an office, raises no event.
-  Attendance keeps showing the old office and room names. Spec 036 records the missing office events as a
-  follow-up.
+- **Old renames do not reach attendance.** Offices and rooms renamed before attendance consumed
+  `OfficeRenamed` and `RoomRenamed` (spec 039) keep their old name there until the next rename. There is no
+  backfill.
+- **Moving an office raises no event.** Attendance does not store the location, so nothing is out of date.
 - **The gateway keeps sessions in memory.** A restart signs everyone out, and several gateway instances
   would not share sessions.
 - **Serving the built Angular app in production is not solved yet.** The gateway only proxies to the

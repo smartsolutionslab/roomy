@@ -133,15 +133,21 @@ flowchart TB
         direction LR
         aAdmin2["Admin"]:::actor
         cOpen["OpenOffice"]:::command
+        cRename["RenameOffice"]:::command
         cAddRoom["AddRoom (with seats)"]:::command
+        cRenRoom["RenameRoom"]:::command
         cHire["HireEmployee"]:::command
         agOffice["Office (with Rooms)"]:::aggregate
         agEmp["Employee"]:::aggregate
         eOpened["OfficeOpened"]:::event
+        eRenamed["OfficeRenamed"]:::event
         eRoomAdded["RoomAdded"]:::event
+        eRoomRenamed["RoomRenamed"]:::event
         eHired["EmployeeHired"]:::event
         aAdmin2 --> cOpen --> agOffice --> eOpened
+        aAdmin2 --> cRename --> agOffice --> eRenamed
         aAdmin2 --> cAddRoom --> agOffice --> eRoomAdded
+        aAdmin2 --> cRenRoom --> agOffice --> eRoomRenamed
         aAdmin2 --> cHire --> agEmp --> eHired
     end
 
@@ -165,6 +171,8 @@ flowchart TB
     eCancelled -.-> rmOcc
     eRoomAdded -.-> rmOcc
     eOpened -.-> rmOcc
+    eRenamed -.-> rmOcc
+    eRoomRenamed -.-> rmOcc
 
     classDef actor fill:#FFF2CC,stroke:#BF9000,color:#000
     classDef command fill:#5B9BD5,stroke:#2E5E8C,color:#fff
@@ -180,8 +188,8 @@ flowchart TB
   Identity reacts by registering the `User` and provisioning the Keycloak account, with the
   1:1 link reconciled by eventual consistency (ADR-0025).
 - **Occupancy** is *not* a fourth service. It is a read model inside Attendance, fed
-  `OfficeOpened`/`RoomAdded` (for capacity) from Organization and projected from the
-  reservation stream (ADR-0038).
+  `OfficeOpened`/`RoomAdded` (for capacity) and `OfficeRenamed`/`RoomRenamed` (for names)
+  from Organization and projected from the reservation stream (ADR-0038, ADR-0076).
 - **AttendanceDay is event-sourced** (`ReservationPlaced` / `ReservationCancelled`), with
   optimistic-concurrency retry owned by its repository (ADR-0039, ADR-0055).
 
@@ -481,8 +489,8 @@ direkt auf GitHub (Mermaid) und gelten unverändert — hier die Kernpunkte:
   Keycloak-Provisionierung; die 1:1-Verknüpfung wird über *eventual consistency* hergestellt
   (ADR-0025).
 - **Occupancy** ist *kein* vierter Service, sondern ein Read Model innerhalb von Attendance,
-  gespeist aus `OfficeOpened`/`RoomAdded` (Kapazität) und projiziert aus dem
-  Reservierungs-Stream (ADR-0038).
+  gespeist aus `OfficeOpened`/`RoomAdded` (Kapazität) sowie `OfficeRenamed`/`RoomRenamed`
+  (Namen) und projiziert aus dem Reservierungs-Stream (ADR-0038, ADR-0076).
 - **AttendanceDay ist event-sourced** (`ReservationPlaced` / `ReservationCancelled`); das
   Optimistic-Concurrency-Retry liegt im Repository (ADR-0039, ADR-0055).
 
@@ -491,13 +499,14 @@ und [`docs/roomy-context-map.mermaid`](docs/roomy-context-map.mermaid).
 
 ```mermaid
 flowchart LR
-    Org["Organization<br/>EmployeeHired / OfficeOpened / RoomAdded"]:::ev
+    Org["Organization<br/>EmployeeHired / OfficeOpened / RoomAdded<br/>OfficeRenamed / RoomRenamed"]:::ev
     Id["Identity<br/>UserRegistered"]:::ev
     Att["Attendance<br/>ReservationPlaced / ReservationCancelled"]:::ev
     Occ["Occupancy (Read Model)"]:::rm
 
     Org -->|"EmployeeHired → Saga"| Id
     Org -->|"OfficeOpened / RoomAdded (Kapazität)"| Occ
+    Org -->|"OfficeRenamed / RoomRenamed (Namen)"| Occ
     Att -->|"Reservierungs-Stream"| Occ
 
     classDef ev fill:#ED7D31,stroke:#B5651D,color:#fff

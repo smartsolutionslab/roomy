@@ -213,7 +213,9 @@ written and verified in any order.
 ## Out of scope
 - `OfficeRenamed` / `OfficeRelocated` integration events and the attendance consumer / read-model
   updates that would keep the projected office name and location fresh (item 3 follow-up — a contracts
-  change, its own spec).
+  change, its own spec). **Update 2026-12-25:** `specs/039-propagate-renames` adds `OfficeRenamed`, and
+  `RoomRenamed` for rooms. `OfficeRelocated` stays open: attendance does not store the location, so no
+  consumer needs it.
 - Any change to repository method signatures, error codes, or the `Result`/`Error` types.
 - Reworking `CompanyRepository.GetSeededAsync` semantics beyond the optional sibling overload in
   FR-004c.
