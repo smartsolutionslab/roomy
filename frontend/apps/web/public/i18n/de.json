@@ -245,6 +245,11 @@
       "title": "Nicht berechtigt",
       "message": "Sie haben keine Berechtigung, diese Seite anzuzeigen."
     },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "message": "Unter dieser Adresse gibt es keine Seite.",
+      "home": "Zur Startseite"
+    },
     "list": {
       "loadMore": "Mehr laden",
       "loading": "Wird geladen…",
