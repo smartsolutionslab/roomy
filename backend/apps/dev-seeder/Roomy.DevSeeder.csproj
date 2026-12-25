@@ -18,4 +18,8 @@
     <ProjectReference Include="../../libs/attendance/infrastructure/Roomy.Attendance.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SmartSolutionsLab.Roomy.Identity.IntegrationTests" />
+  </ItemGroup>
+
 </Project>
