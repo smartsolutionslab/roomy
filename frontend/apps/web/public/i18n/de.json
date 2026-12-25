@@ -226,6 +226,7 @@
       "upcomingHeading": "Bevorstehend",
       "pastHeading": "Vergangen",
       "noReservations": "Dieser Mitarbeiter hat keine Reservierungen.",
+      "reservationsLoadError": "Die Reservierungen konnten nicht geladen werden.",
       "cancel": "Stornieren",
       "cancelReservation": "Reservierung für {{room}} am {{date}} stornieren",
       "cancelled": "Reservierung storniert.",
@@ -243,7 +244,9 @@
     "list": {
       "loadMore": "Mehr laden",
       "loading": "Wird geladen…",
-      "endOfList": "Ende der Liste"
+      "endOfList": "Ende der Liste",
+      "loadMoreError": "Weitere Einträge konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
     },
     "theme": {
       "toLight": "Zu hellem Design wechseln",

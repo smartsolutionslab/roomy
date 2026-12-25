@@ -128,6 +128,38 @@ describe('cursorList', () => {
     expect(list.items()).toEqual(['a']);
   });
 
+  it('leaves items at null when the first page fails, so it is not mistaken for an empty list', () => {
+    const list = create<string>(() => throwError(() => new Error('boom')));
+
+    expect(list.failed()).toBe(true);
+    expect(list.items()).toBeNull();
+  });
+
+  it('keeps the loaded items when a further page fails and retries it with the same cursor', () => {
+    const responses = [
+      of(page(['a'], 'cursor-2')),
+      throwError(() => new Error('boom')),
+      of(page(['b'], null)),
+    ];
+    const cursors: (string | undefined)[] = [];
+    const list = create<string>((cursor) => {
+      cursors.push(cursor);
+      return responses[cursors.length - 1];
+    });
+
+    list.loadMore();
+
+    expect(list.failed()).toBe(true);
+    expect(list.items()).toEqual(['a']);
+    expect(list.hasMore()).toBe(true);
+
+    list.loadMore();
+
+    expect(list.failed()).toBe(false);
+    expect(list.items()).toEqual(['a', 'b']);
+    expect(cursors).toEqual([undefined, 'cursor-2', 'cursor-2']);
+  });
+
   it('does not fetch until asked when autoLoad is false', () => {
     const fetch = vi.fn<PageFetch<string>>(() => of(page(['a'], null)));
     const list = create(fetch, { autoLoad: false });

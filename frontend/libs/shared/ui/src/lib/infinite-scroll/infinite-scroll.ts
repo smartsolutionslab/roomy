@@ -11,21 +11,25 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { Message } from '../message/message';
+
 // The endless-list primitive: the parent projects the loaded items and owns the accumulation; this
 // component signals when to fetch the next page. An IntersectionObserver auto-loads
 // when the sentinel scrolls into view (progressive enhancement), and an always-present "Load more"
 // button is the keyboard / screen-reader / no-JS path (WCAG 2.2 AA). When no further page exists it
-// announces the end of the list. The parent passes hasMore (nextCursor !== null) and loading.
+// announces the end of the list. The parent passes hasMore (nextCursor !== null), loading and failed; after
+// a failed page only the button, now "Try again", loads, so a broken backend is not hammered.
 @Component({
   selector: 'roomy-infinite-scroll',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, Message],
   templateUrl: './infinite-scroll.html',
   styleUrl: './infinite-scroll.css',
 })
 export class InfiniteScroll {
   readonly hasMore = input.required<boolean>();
   readonly loading = input<boolean>(false);
+  readonly failed = input<boolean>(false);
   readonly loadMore = output<void>();
 
   private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
@@ -40,7 +44,7 @@ export class InfiniteScroll {
 
       if (sentinel && typeof IntersectionObserver !== 'undefined') {
         this.observer = new IntersectionObserver((entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
+          if (!this.failed() && entries.some((entry) => entry.isIntersecting)) {
             this.requestMore();
           }
         });

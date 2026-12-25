@@ -138,4 +138,41 @@ describe('AdminUsersPage', () => {
     expect(screen.getByText('End of list')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   });
+
+  it('keeps the loaded accounts when the next page fails and resumes on Try again', async () => {
+    const user = userEvent.setup();
+    const nextPages = [throwError(() => new Error('offline')), of(page([administrator], null))];
+    await renderPage(
+      [],
+      () => of(undefined),
+      (cursor) =>
+        cursor === undefined
+          ? of(page([employee], 'cursor-2'))
+          : (nextPages.shift() ?? of(page([]))),
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByText('We could not load more entries.')).toBeTruthy();
+    expect(screen.getByText('Grace Hopper')).toBeTruthy();
+    expect(screen.queryByText('We could not load the accounts.')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('Ada Lovelace')).toBeTruthy();
+    expect(screen.getByText('Grace Hopper')).toBeTruthy();
+    expect(screen.queryByText('We could not load more entries.')).toBeNull();
+  });
+
+  it('shows the full error when the first page fails', async () => {
+    await renderPage(
+      [],
+      () => of(undefined),
+      () => throwError(() => new Error('offline')),
+    );
+
+    expect(await screen.findByText('We could not load the accounts.')).toBeTruthy();
+    expect(screen.queryByText('No accounts yet.')).toBeNull();
+    expect(screen.queryByText('Loading accounts…')).toBeNull();
+  });
 });

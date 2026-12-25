@@ -164,4 +164,36 @@ describe('MyReservationsPage', () => {
     expect(screen.getByText('End of list')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   });
+
+  it('keeps the loaded reservations when the next page fails and resumes on Try again', async () => {
+    const user = userEvent.setup();
+    const second = reservation('res-up-2', '2026-06-12', 'C1');
+    const nextPages = [throwError(() => new Error('offline')), of(page([second], null))];
+    renderPage([], {
+      list: (cursor) =>
+        cursor === undefined
+          ? of(page([upcoming], 'cursor-2'))
+          : (nextPages.shift() ?? of(page([]))),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByText('We could not load more entries.')).toBeTruthy();
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.queryByText('We could not load your reservations.')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('C1')).toBeTruthy();
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.queryByText('We could not load more entries.')).toBeNull();
+  });
+
+  it('shows the full error when the first page fails', async () => {
+    renderPage([], { list: () => throwError(() => new Error('offline')) });
+
+    expect(await screen.findByText('We could not load your reservations.')).toBeTruthy();
+    expect(screen.queryByText('You have no reservations yet.')).toBeNull();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
 });

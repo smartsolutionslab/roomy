@@ -1,5 +1,10 @@
 <ng-container *transloco="let translate">
-  <roomy-infinite-scroll [hasMore]="hasMore()" [loading]="loading()" (loadMore)="loadMore.emit()">
+  <roomy-infinite-scroll
+    [hasMore]="hasMore()"
+    [loading]="loading()"
+    [failed]="failed()"
+    (loadMore)="loadMore.emit()"
+  >
     <section class="reservation-history__group">
       @if (headingLevel() === 3) {
       <h3>{{ translate(namespace() + '.upcomingHeading') }}</h3>

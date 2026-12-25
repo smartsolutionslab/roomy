@@ -7,9 +7,7 @@
     </roomy-message>
     @if (errorKey(); as key) {
     <roomy-message variant="error">{{ translate(key) }}</roomy-message>
-    } @if (employeesList.failed()) {
-    <roomy-message variant="error">{{ translate('attendance.onBehalf.loadError') }}</roomy-message>
-    } @else if (employeesList.items(); as items) {
+    } @if (employeesList.items(); as items) {
     <roomy-combobox
       [label]="translate('attendance.onBehalf.employeeLabel')"
       [placeholder]="translate('attendance.onBehalf.searchPlaceholder')"
@@ -37,16 +35,23 @@
         [headingLevel]="3"
         [hasMore]="reservationsList.hasMore()"
         [loading]="reservationsList.loading()"
+        [failed]="reservationsList.failed()"
         (loadMore)="reservationsList.loadMore()"
         (cancelRequested)="cancel($event)"
       />
-      } } @else {
+      } } @else if (reservationsList.failed()) {
+      <roomy-message variant="error"
+        >{{ translate('attendance.onBehalf.reservationsLoadError') }}</roomy-message
+      >
+      } @else {
       <p>{{ translate('attendance.onBehalf.loading') }}</p>
       }
     </section>
     } @else {
     <p>{{ translate('attendance.onBehalf.prompt') }}</p>
-    } } @else {
+    } } @else if (employeesList.failed()) {
+    <roomy-message variant="error">{{ translate('attendance.onBehalf.loadError') }}</roomy-message>
+    } @else {
     <p>{{ translate('attendance.onBehalf.loading') }}</p>
     }
   </section>

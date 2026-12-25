@@ -13,7 +13,7 @@ import {
 import type { Page } from '@roomy/shared-data-access';
 import { render, screen } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
@@ -167,6 +167,52 @@ describe('OnBehalfPage', () => {
     await user.click(screen.getByRole('button', { name: 'Load more' }));
 
     expect(await screen.findByText('C1')).toBeTruthy();
+  });
+
+  it("keeps the chosen employee's reservations when their next page fails and resumes on Try again", async () => {
+    const user = userEvent.setup();
+    const later: MyReservation = {
+      ...adasUpcoming,
+      id: reservationId('res2'),
+      roomName: 'C1',
+      date: '2026-06-12',
+    };
+    const nextPages = [throwError(() => new Error('offline')), of(page([later], null))];
+    await renderPage({
+      reservationsFor: (_employee, cursor) =>
+        cursor === undefined
+          ? of(page([adasUpcoming], 'cursor-2'))
+          : (nextPages.shift() ?? of(page([]))),
+    });
+
+    await pickEmployee(user, 'Ada');
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+
+    expect(await screen.findByText('We could not load more entries.')).toBeTruthy();
+    expect(screen.getByText('A1')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('C1')).toBeTruthy();
+    expect(screen.queryByText('We could not load more entries.')).toBeNull();
+  });
+
+  it("shows an error, not an empty list, when the chosen employee's reservations fail to load", async () => {
+    const user = userEvent.setup();
+    await renderPage({ reservationsFor: () => throwError(() => new Error('offline')) });
+
+    await pickEmployee(user, 'Ada');
+
+    expect(await screen.findByText('We could not load the reservations.')).toBeTruthy();
+    expect(screen.queryByText('This employee has no reservations.')).toBeNull();
+  });
+
+  it('shows the full error when the directory fails to load', async () => {
+    await renderPage({ employees: () => throwError(() => new Error('offline')) });
+
+    expect(await screen.findByText('We could not load the employees.')).toBeTruthy();
+    expect(screen.queryByText('There are no employees yet.')).toBeNull();
+    expect(screen.queryByText('Loading…')).toBeNull();
   });
 
   it('offers a labelled search combobox for the employee directory', async () => {
