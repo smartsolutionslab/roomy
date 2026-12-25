@@ -13,6 +13,8 @@
     <!-- The shared migration runner (ADR-0033); identity is its only target today, so its runner is
          verified here against the same real Postgres. Moves to a dedicated suite when more contexts join. -->
     <ProjectReference Include="../../apps/db-migrator/Roomy.DbMigrator.csproj" />
+    <!-- The dev seeder writes identity users too, so its host is verified next to the migration runner. -->
+    <ProjectReference Include="../../apps/dev-seeder/Roomy.DevSeeder.csproj" />
     <!-- The minimal test app hosts the Aspire testing builder boots as entry points: Postgres for the
          persistence tests, Keycloak for the admin-adapter tests. -->
     <ProjectReference Include="../identity-integration-apphost/Roomy.Identity.TestAppHost.csproj" />
