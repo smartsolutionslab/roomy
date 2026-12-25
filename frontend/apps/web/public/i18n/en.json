@@ -17,7 +17,12 @@
     "occupancyLink": "Occupancy",
     "calendarLink": "Calendar",
     "onBehalfLink": "On behalf",
-    "hireLink": "Hire colleague"
+    "hireLink": "Hire colleague",
+    "session": {
+      "checking": "Checking your session…",
+      "failed": "We could not check your session. Please try again.",
+      "retry": "Try again"
+    }
   },
   "home": {
     "title": "Welcome to Roomy",

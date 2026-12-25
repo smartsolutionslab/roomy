@@ -21,6 +21,7 @@ describe('SessionService', () => {
 
   it('starts unloaded with no current user', () => {
     expect(session.loaded()).toBe(false);
+    expect(session.failed()).toBe(false);
     expect(session.currentUser()).toBeNull();
   });
 
@@ -40,6 +41,55 @@ describe('SessionService', () => {
 
     expect(session.currentUser()).toBeNull();
     expect(session.loaded()).toBe(true);
+    expect(session.failed()).toBe(false);
+  });
+
+  it('reports a server error as a failed check, not as signed out', () => {
+    session.load();
+    httpController.expectOne('/bff/user').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(session.failed()).toBe(true);
+    expect(session.loaded()).toBe(false);
+  });
+
+  it('reports a network failure as a failed check, not as signed out', () => {
+    session.load();
+    httpController.expectOne('/bff/user').error(new ProgressEvent('error'));
+
+    expect(session.failed()).toBe(true);
+    expect(session.loaded()).toBe(false);
+  });
+
+  it('recovers from a failed check when loading again succeeds', () => {
+    session.load();
+    httpController.expectOne('/bff/user').flush(null, { status: 502, statusText: 'Bad Gateway' });
+
+    session.load();
+    expect(session.failed()).toBe(false);
+    httpController.expectOne('/bff/user').flush({ name: 'Ada', roles: [] });
+
+    expect(session.loaded()).toBe(true);
+    expect(session.failed()).toBe(false);
+    expect(session.currentUser()?.name).toBe('Ada');
+  });
+
+  it('does not ask again once the session is decided', () => {
+    session.load();
+    httpController.expectOne('/bff/user').flush({ name: 'Ada', roles: [] });
+
+    session.load();
+
+    httpController.expectNone('/bff/user');
+  });
+
+  it('keeps ensureLoaded waiting through a failed check until a retry decides the session', async () => {
+    const userWhenSettled = session.ensureLoaded().then(() => session.currentUser()?.name);
+    httpController.expectOne('/bff/user').flush(null, { status: 500, statusText: 'Server Error' });
+
+    session.load();
+    httpController.expectOne('/bff/user').flush({ name: 'Ada', roles: [] });
+
+    expect(await userWhenSettled).toBe('Ada');
   });
 
   it('resolves ensureLoaded once the session has settled', async () => {

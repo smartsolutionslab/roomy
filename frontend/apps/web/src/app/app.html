@@ -1,7 +1,13 @@
 <ng-container *transloco="let translate">
   <a class="shell__skip-link" href="#main-content">{{ translate('shell.skipToContent') }}</a>
 
-  @if (currentUser()) {
+  <ng-template #routedPage><router-outlet /></ng-template>
+
+  @if (!sessionLoaded()) {
+  <main id="main-content" tabindex="-1">
+    <roomy-session-gate />
+  </main>
+  } @else if (currentUser()) {
   <roomy-app-layout>
     <a
       roomy-brand
@@ -60,13 +66,13 @@
 
     <small roomy-footer>{{ translate('shell.appName') }} - {{ translate('shell.tagline') }}</small>
 
-    <router-outlet />
+    <ng-container [ngTemplateOutlet]="routedPage" />
   </roomy-app-layout>
   } @else {
   <div class="public">
     <roomy-topbar />
     <main id="main-content" class="public__main" tabindex="-1">
-      <router-outlet />
+      <ng-container [ngTemplateOutlet]="routedPage" />
     </main>
     <footer class="public__footer">
       <small>{{ translate('shell.appName') }}</small>

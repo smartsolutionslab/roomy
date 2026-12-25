@@ -1,0 +1,12 @@
+<div class="gate" *transloco="let translate">
+  <roomy-logo class="gate__mark" />
+  @if (failed()) {
+  <roomy-message variant="error">{{ translate('shell.session.failed') }}</roomy-message>
+  } @else {
+  <roomy-message>{{ translate('shell.session.checking') }}</roomy-message>
+  } @if (failed() || retried()) {
+  <button roomyButton variant="accent" type="button" (click)="retry()">
+    {{ translate('shell.session.retry') }}
+  </button>
+  }
+</div>

@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { provideRouter, Router, Routes, withDisabledInitialNavigation } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { CurrentUser } from '@roomy/shared-data-access';
+import { authGuard } from '@roomy/shared-feature';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -37,6 +38,120 @@ async function renderShell(session: CurrentUser | null = null) {
 
   return view;
 }
+
+const ada: CurrentUser = { name: 'Ada Lovelace', roles: ['employee', 'administrator'] };
+
+let createdPages: number;
+
+@Component({ template: '<h1>Test page</h1>' })
+class TestPage {
+  constructor() {
+    createdPages += 1;
+  }
+}
+
+async function renderUndecidedShell() {
+  createdPages = 0;
+  const routes: Routes = [
+    { path: 'open', component: TestPage },
+    { path: 'guarded', component: TestPage, canActivate: [authGuard] },
+  ];
+  await render(App, {
+    imports: [importTestTransloco()],
+    providers: [
+      provideZonelessChangeDetection(),
+      provideRouter(routes, withDisabledInitialNavigation()),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+    ],
+  });
+  const http = TestBed.inject(HttpTestingController);
+
+  return {
+    router: TestBed.inject(Router),
+    answerWithUser: (user: CurrentUser) => http.expectOne('/bff/user').flush(user),
+    answerWithStatus: (status: number) =>
+      http.expectOne('/bff/user').flush(null, { status, statusText: 'Failed' }),
+  };
+}
+
+function expectNoShellAndNoPage() {
+  expect(screen.queryByRole('link', { name: 'Anmelden' })).toBeNull();
+  expect(screen.queryByRole('navigation')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Test page' })).toBeNull();
+}
+
+describe('App shell before the session is decided', () => {
+  it('shows only a loading screen while the session request is pending', async () => {
+    const { router } = await renderUndecidedShell();
+    await router.navigateByUrl('/open');
+
+    expect(await screen.findByText('Anmeldung wird geprüft…')).toBeTruthy();
+    expectNoShellAndNoPage();
+  });
+
+  it('creates the routed page exactly once when the session resolves', async () => {
+    const { router, answerWithUser } = await renderUndecidedShell();
+    await router.navigateByUrl('/open');
+    expect(createdPages).toBe(0);
+
+    answerWithUser(ada);
+
+    expect(await screen.findByRole('heading', { name: 'Test page' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Roomy' })).toBeTruthy();
+    expect(createdPages).toBe(1);
+  });
+
+  it('offers a retry, and neither sign-in nor navigation, when the session check fails', async () => {
+    const { router, answerWithStatus } = await renderUndecidedShell();
+    void router.navigateByUrl('/guarded');
+
+    answerWithStatus(500);
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Ihre Anmeldung konnte nicht geprüft werden.',
+    );
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeTruthy();
+    expectNoShellAndNoPage();
+  });
+
+  it('opens the requested page once a retry succeeds', async () => {
+    const { router, answerWithStatus, answerWithUser } = await renderUndecidedShell();
+    void router.navigateByUrl('/guarded');
+    answerWithStatus(500);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Erneut versuchen' }));
+    answerWithUser(ada);
+
+    expect(await screen.findByRole('heading', { name: 'Test page' })).toBeTruthy();
+    expect(router.url).toBe('/guarded');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('announces a second failure and keeps the focus on the retry button', async () => {
+    const { answerWithStatus } = await renderUndecidedShell();
+    answerWithStatus(500);
+
+    const retry = await screen.findByRole('button', { name: 'Erneut versuchen' });
+    await userEvent.click(retry);
+    expect(await screen.findByText('Anmeldung wird geprüft…')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    answerWithStatus(500);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(document.activeElement).toBe(retry);
+  });
+
+  it('has no detectable accessibility violations while the session check has failed', async () => {
+    const { answerWithStatus } = await renderUndecidedShell();
+    answerWithStatus(500);
+    await screen.findByRole('alert');
+
+    const results = await axe.run(document.body);
+
+    expect(results.violations).toEqual([]);
+  });
+});
 
 describe('App shell', () => {
   it('renders the branding and a skip link', async () => {

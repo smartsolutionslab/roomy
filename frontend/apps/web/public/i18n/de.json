@@ -17,7 +17,12 @@
     "occupancyLink": "Belegung",
     "calendarLink": "Kalender",
     "onBehalfLink": "Im Namen",
-    "hireLink": "Kollegen einstellen"
+    "hireLink": "Kollegen einstellen",
+    "session": {
+      "checking": "Anmeldung wird geprüft…",
+      "failed": "Ihre Anmeldung konnte nicht geprüft werden. Bitte erneut versuchen.",
+      "retry": "Erneut versuchen"
+    }
   },
   "home": {
     "title": "Willkommen bei Roomy",
