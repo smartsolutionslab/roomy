@@ -92,3 +92,11 @@ machines; `roomy-infinite-scroll` and `Page<T>` are unchanged.
 ## Follow-ups
 - Future paged lists compose `cursorList` + `roomy-infinite-scroll` rather than re-deriving
   the machine. Extends ADR-0044; no taxonomy change.
+
+## Amendment (2026-12-26): `reload()` and a failed first page
+
+`cursorList` also offers `reload()`: like `reset()` it cancels the request in flight and loads the first page
+again, but it keeps the items until that page replaces them. A search field over the list needs this, because it
+must not disappear between two queries. `reset()` is unchanged. `items` now also stays null when the first page
+fails, so a page can tell a failed start from a failed further page. `roomy-infinite-scroll` takes a `failed`
+input and does not load automatically while it is set (spec 044).
