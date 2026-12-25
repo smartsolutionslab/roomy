@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <!--
-      Unit tests over the gateway's token-free projection helpers (realm-role flattening, the SPA
-      CurrentUser mapping) plus in-process BFF endpoint tests that boot the host with a stubbed OIDC
+      Unit tests over the gateway's token-free projection helpers (the SPA CurrentUser mapping)
+      and the OIDC handler options (including the realm-role flattening) plus in-process BFF endpoint tests that boot the host with a stubbed OIDC
       discovery document. The genuine end-to-end OIDC login/logout round-trip needs a real Keycloak,
       which the Docker-less CI cannot provide; that round-trip is deferred to a Testcontainers/Aspire
       test (follow-up to #21, tracked by #73).

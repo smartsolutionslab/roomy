@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 using SmartSolutionsLab.Roomy.SharedKernel.Guards;
 
 namespace SmartSolutionsLab.Roomy.Gateway.Authentication;
@@ -12,10 +13,6 @@ public static class BffAuthenticationExtensions
 {
     public const string CookieScheme = "RoomyBff";
     public const string OidcScheme = OpenIdConnectDefaults.AuthenticationScheme;
-
-    // Keycloak emits realm roles under realm_access.roles; mapping them to ClaimTypes.Role
-    // lets the gateway and downstream policies use the standard role machinery.
-    private const string RealmAccessClaim = "realm_access";
 
     public static IServiceCollection AddBffAuthentication(this IServiceCollection services)
     {
@@ -82,7 +79,11 @@ public static class BffAuthenticationExtensions
         options.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.PreferredUsername;
         options.TokenValidationParameters.RoleClaimType = ClaimTypes.Role;
 
-        options.Events.OnTokenValidated = FlattenRealmRoles;
+        options.Events.OnTokenValidated = context =>
+        {
+            KeycloakRealmRoles.AddRoleClaims(context.Principal);
+            return Task.CompletedTask;
+        };
     }
 
     private static void ApplyKeycloakOptions(OpenIdConnectOptions options, IOptions<KeycloakOidcOptions> keycloakOptions)
@@ -93,26 +94,6 @@ public static class BffAuthenticationExtensions
         options.ClientId = keycloak.ClientId;
         options.ClientSecret = keycloak.ClientSecret;
         options.RequireHttpsMetadata = keycloak.RequireHttpsMetadata;
-    }
-
-    // Keycloak nests realm roles inside the realm_access JSON claim. Promote each to a flat
-    // role claim so authorization policies and the whoami endpoint can read them directly.
-    private static Task FlattenRealmRoles(TokenValidatedContext context)
-    {
-        if (context.Principal?.Identity is not ClaimsIdentity identity) return Task.CompletedTask;
-
-        var realmAccess = identity.FindFirst(RealmAccessClaim);
-        if (realmAccess is null) return Task.CompletedTask;
-
-        foreach (var role in RealmRoleReader.ReadRoles(realmAccess.Value))
-        {
-            if (!identity.HasClaim(ClaimTypes.Role, role))
-            {
-                identity.AddClaim(new Claim(ClaimTypes.Role, role));
-            }
-        }
-
-        return Task.CompletedTask;
     }
 
     private static Task ReplyWithStatus(Microsoft.AspNetCore.Authentication.RedirectContext<CookieAuthenticationOptions> context, int statusCode)

@@ -204,6 +204,7 @@ jobs:
               backend/tests/apphost/Roomy.AppHost.Tests.csproj
               backend/apps/gateway/tests/Roomy.Gateway.Tests.csproj
               backend/libs/shared-kernel/tests/Roomy.SharedKernel.Tests.csproj
+              backend/libs/infrastructure-authentication/tests/Roomy.Infrastructure.Authentication.Tests.csproj
               backend/libs/infrastructure-messaging/tests/Roomy.Infrastructure.Messaging.Tests.csproj
               backend/libs/infrastructure-persistence/tests/Roomy.Infrastructure.Persistence.Tests.csproj
               backend/libs/infrastructure-cryptography/tests/Roomy.Infrastructure.Cryptography.Tests.csproj
