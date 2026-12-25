@@ -11,6 +11,8 @@ const english = {
       loadMore: 'Load more',
       loading: 'Loading…',
       endOfList: 'End of list',
+      loadMoreError: 'We could not load more entries.',
+      retry: 'Try again',
     },
   },
   attendance: {
@@ -98,6 +100,7 @@ const english = {
       upcomingHeading: 'Upcoming',
       pastHeading: 'Past',
       noReservations: 'This employee has no reservations.',
+      reservationsLoadError: 'We could not load the reservations.',
       cancel: 'Cancel',
       cancelReservation: 'Cancel the reservation for {{room}} on {{date}}',
       cancelled: 'Reservation cancelled.',
@@ -115,6 +118,8 @@ const german = {
       loadMore: 'Mehr laden',
       loading: 'Wird geladen…',
       endOfList: 'Ende der Liste',
+      loadMoreError: 'Weitere Einträge konnten nicht geladen werden.',
+      retry: 'Erneut versuchen',
     },
   },
   attendance: {
@@ -202,6 +207,7 @@ const german = {
       upcomingHeading: 'Bevorstehend',
       pastHeading: 'Vergangen',
       noReservations: 'Dieser Mitarbeiter hat keine Reservierungen.',
+      reservationsLoadError: 'Die Reservierungen konnten nicht geladen werden.',
       cancel: 'Stornieren',
       cancelReservation: 'Reservierung für {{room}} am {{date}} stornieren',
       cancelled: 'Reservierung storniert.',

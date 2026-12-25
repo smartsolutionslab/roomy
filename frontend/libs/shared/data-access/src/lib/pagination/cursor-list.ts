@@ -11,7 +11,8 @@ export type PageFetch<T> = (cursor: string | undefined) => Observable<Page<T>>;
 // Reusable cursor-paging state container: owns accumulation, the cursor, and the loading/failed flags
 // so a paged page declares only its fetch. Pair it with `roomy-infinite-scroll`.
 export interface CursorList<T> {
-  // Accumulated items; null until the first page resolves, so views can show a loading placeholder.
+  // Accumulated items; null until the first page resolves, so views can show a loading placeholder. Still
+  // null when that page fails: `failed` with items means a further page failed.
   readonly items: Signal<T[] | null>;
   readonly hasMore: Signal<boolean>;
   readonly loading: Signal<boolean>;
@@ -67,7 +68,6 @@ export function cursorList<T>(
         },
         error: () => {
           failed.set(true);
-          items.update((current) => current ?? []);
           loading.set(false);
           inFlight = null;
         },

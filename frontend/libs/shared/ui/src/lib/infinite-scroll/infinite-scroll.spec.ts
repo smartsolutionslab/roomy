@@ -11,6 +11,7 @@ import { InfiniteScroll } from './infinite-scroll';
   template: `<roomy-infinite-scroll
     [hasMore]="hasMore"
     [loading]="loading"
+    [failed]="failed"
     (loadMore)="loads = loads + 1"
   >
     <p>projected item</p>
@@ -19,7 +20,41 @@ import { InfiniteScroll } from './infinite-scroll';
 class HostComponent {
   hasMore = true;
   loading = false;
+  failed = false;
   loads = 0;
+}
+
+// Behaves like the browser: an observer reports its target once after observe(), and after that only when
+// the visibility changes.
+class FakeIntersectionObserver {
+  static readonly active = new Set<FakeIntersectionObserver>();
+  private lastReported: boolean | null = null;
+
+  constructor(private readonly callback: IntersectionObserverCallback) {}
+
+  observe(): void {
+    FakeIntersectionObserver.active.add(this);
+  }
+
+  disconnect(): void {
+    FakeIntersectionObserver.active.delete(this);
+  }
+
+  report(isIntersecting: boolean): void {
+    if (this.lastReported === isIntersecting) return;
+
+    this.lastReported = isIntersecting;
+    this.callback(
+      [{ isIntersecting } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+
+function layOut({ sentinelVisible }: { sentinelVisible: boolean }): void {
+  for (const observer of [...FakeIntersectionObserver.active]) {
+    observer.report(sentinelVisible);
+  }
 }
 
 function renderHost(properties: Partial<HostComponent> = {}) {
@@ -60,37 +95,40 @@ describe('InfiniteScroll', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   });
 
-  it('auto-loads the next page when the sentinel scrolls into view', async () => {
-    let capturedCallback: IntersectionObserverCallback | null = null;
-    class MockIntersectionObserver {
-      constructor(callback: IntersectionObserverCallback) {
-        capturedCallback = callback;
-      }
-      observe(): void {}
-      disconnect(): void {}
-      unobserve(): void {}
-      takeRecords(): IntersectionObserverEntry[] {
-        return [];
-      }
-    }
-    const original = globalThis.IntersectionObserver;
-    globalThis.IntersectionObserver =
-      MockIntersectionObserver as unknown as typeof IntersectionObserver;
+  it('announces a failed page and offers to try again, keeping the list', async () => {
+    const { fixture } = await renderHost({ failed: true });
 
-    try {
+    expect(screen.getByText('projected item')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('We could not load more entries.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(fixture.componentInstance.loads).toBe(1);
+  });
+
+  describe('automatic loading', () => {
+    beforeEach(() => {
+      FakeIntersectionObserver.active.clear();
+      vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('loads the next page when the sentinel scrolls into view', async () => {
       const { fixture } = await renderHost({ hasMore: true });
-      if (capturedCallback === null) {
-        throw new Error('the component did not register an IntersectionObserver');
-      }
 
-      capturedCallback(
-        [{ isIntersecting: true } as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      );
+      layOut({ sentinelVisible: false });
+      expect(fixture.componentInstance.loads).toBe(0);
 
+      layOut({ sentinelVisible: true });
       expect(fixture.componentInstance.loads).toBe(1);
-    } finally {
-      globalThis.IntersectionObserver = original;
-    }
+    });
+
+    it('waits for an explicit retry after a failed page', async () => {
+      const { fixture } = await renderHost({ failed: true });
+
+      layOut({ sentinelVisible: true });
+
+      expect(fixture.componentInstance.loads).toBe(0);
+    });
   });
 });

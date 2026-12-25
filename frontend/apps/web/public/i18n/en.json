@@ -226,6 +226,7 @@
       "upcomingHeading": "Upcoming",
       "pastHeading": "Past",
       "noReservations": "This employee has no reservations.",
+      "reservationsLoadError": "We could not load the reservations.",
       "cancel": "Cancel",
       "cancelReservation": "Cancel the reservation for {{room}} on {{date}}",
       "cancelled": "Reservation cancelled.",
@@ -243,7 +244,9 @@
     "list": {
       "loadMore": "Load more",
       "loading": "Loading…",
-      "endOfList": "End of list"
+      "endOfList": "End of list",
+      "loadMoreError": "We could not load more entries.",
+      "retry": "Try again"
     },
     "theme": {
       "toLight": "Switch to light theme",

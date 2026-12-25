@@ -8,9 +8,7 @@
 
     @if (errorKey(); as key) {
     <roomy-message variant="error">{{ translate(key) }}</roomy-message>
-    } @if (list.failed()) {
-    <roomy-message variant="error">{{ translate('attendance.mine.loadError') }}</roomy-message>
-    } @else if (list.items(); as items) { @if (items.length === 0) {
+    } @if (list.items(); as items) { @if (items.length === 0) {
     <p>{{ translate('attendance.mine.empty') }}</p>
     <button roomyButton type="button" (click)="goToReserve()">
       {{ translate('attendance.mine.reserveLink') }}
@@ -23,11 +21,14 @@
       [showChange]="true"
       [hasMore]="list.hasMore()"
       [loading]="list.loading()"
+      [failed]="list.failed()"
       (loadMore)="list.loadMore()"
       (cancelRequested)="cancel($event)"
       (changeRequested)="change($event)"
     />
-    } } @else {
+    } } @else if (list.failed()) {
+    <roomy-message variant="error">{{ translate('attendance.mine.loadError') }}</roomy-message>
+    } @else {
     <p>{{ translate('attendance.mine.loading') }}</p>
     }
   </section>

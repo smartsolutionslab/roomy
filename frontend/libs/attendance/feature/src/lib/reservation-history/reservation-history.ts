@@ -23,6 +23,7 @@ export class ReservationHistory {
   readonly showChange = input(false);
   readonly hasMore = input(false);
   readonly loading = input(false);
+  readonly failed = input(false);
   readonly headingLevel = input<2 | 3>(2);
 
   readonly loadMore = output<void>();

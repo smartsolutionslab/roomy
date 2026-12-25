@@ -10,6 +10,8 @@ const english = {
       loadMore: 'Load more',
       loading: 'Loading…',
       endOfList: 'End of list',
+      loadMoreError: 'We could not load more entries.',
+      retry: 'Try again',
     },
   },
   account: {
@@ -54,6 +56,8 @@ const german = {
       loadMore: 'Mehr laden',
       loading: 'Wird geladen…',
       endOfList: 'Ende der Liste',
+      loadMoreError: 'Weitere Einträge konnten nicht geladen werden.',
+      retry: 'Erneut versuchen',
     },
   },
   account: {

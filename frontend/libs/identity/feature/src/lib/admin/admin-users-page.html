@@ -8,14 +8,13 @@
     >
     } @if (grantFailed()) {
     <roomy-message variant="error">{{ translate('admin.users.grantError') }}</roomy-message>
-    } @if (list.failed()) {
-    <roomy-message variant="error">{{ translate('admin.users.loadError') }}</roomy-message>
-    } @else if (list.items(); as accounts) { @if (accounts.length === 0) {
+    } @if (list.items(); as accounts) { @if (accounts.length === 0) {
     <p>{{ translate('admin.users.empty') }}</p>
     } @else {
     <roomy-infinite-scroll
       [hasMore]="list.hasMore()"
       [loading]="list.loading()"
+      [failed]="list.failed()"
       (loadMore)="list.loadMore()"
     >
       <table class="roomy-table admin-users__table">
@@ -54,7 +53,9 @@
         </tbody>
       </table>
     </roomy-infinite-scroll>
-    } } @else {
+    } } @else if (list.failed()) {
+    <roomy-message variant="error">{{ translate('admin.users.loadError') }}</roomy-message>
+    } @else {
     <p>{{ translate('admin.users.loading') }}</p>
     }
   </section>
