@@ -35,7 +35,8 @@ public static class OfficeEndpoints
             .WithName("ChangeOfficeLocation")
             .Produces<Response.Office>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
         endpoints.MapPost("/offices/{officeId:guid}/rooms", AddRoomAsync)
             .RequireAdministrator()
             .WithName("AddRoom")
