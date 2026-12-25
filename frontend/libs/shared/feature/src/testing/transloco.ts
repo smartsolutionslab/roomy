@@ -10,6 +10,11 @@ const english = {
       title: 'Not authorized',
       message: 'You do not have permission to view this page.',
     },
+    notFound: {
+      title: 'Page not found',
+      message: 'There is no page at this address.',
+      home: 'Go to the start page',
+    },
     theme: {
       toLight: 'Switch to light theme',
       toDark: 'Switch to dark theme',
@@ -28,6 +33,11 @@ const german = {
     notAuthorized: {
       title: 'Nicht berechtigt',
       message: 'Sie haben keine Berechtigung, diese Seite anzuzeigen.',
+    },
+    notFound: {
+      title: 'Seite nicht gefunden',
+      message: 'Unter dieser Adresse gibt es keine Seite.',
+      home: 'Zur Startseite',
     },
     theme: {
       toLight: 'Zu hellem Design wechseln',

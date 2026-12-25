@@ -246,6 +246,11 @@
       "title": "Not authorized",
       "message": "You do not have permission to view this page."
     },
+    "notFound": {
+      "title": "Page not found",
+      "message": "There is no page at this address.",
+      "home": "Go to the start page"
+    },
     "list": {
       "loadMore": "Load more",
       "loading": "Loading…",

@@ -3,13 +3,16 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { SessionService } from '@roomy/shared-data-access';
 import { NavigationService } from '@roomy/shared-feature';
 
 import { appRoutes } from './app.routes';
+import { importTestTransloco } from './i18n/transloco-testing';
 
 function setupRouterForAdministrator(): Router {
   TestBed.configureTestingModule({
+    imports: [importTestTransloco()],
     providers: [
       provideZonelessChangeDetection(),
       provideRouter(appRoutes),
@@ -56,4 +59,17 @@ describe('App routes', () => {
 
     expect(router.url).toBe(opened);
   });
+
+  it.each(['/unknown', '/organization/unknown', '/unknown/deeper'])(
+    'shows the localized not-found page for %s',
+    async (url) => {
+      setupRouterForAdministrator();
+
+      const harness = await RouterTestingHarness.create(url);
+
+      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(
+        'Seite nicht gefunden',
+      );
+    },
+  );
 });
