@@ -12,7 +12,8 @@ All dates are **Europe/Berlin** calendar dates (`yyyy-MM-dd`).
 Reserve a place in a room for a day (FR-001, scenarios 1–2, 10).
 
 - **Auth:** any authenticated employee (admins are employees too).
-- **Body:** `{ officeId, roomId, date, onBehalfOf? }`.
+- **Body:** `{ roomId, date, onBehalfOf? }`. The office is the room's own office; a client cannot choose it
+  (`024-room-authoritative-office-on-reserve`).
   - `onBehalfOf` (GUID employeeId) is **administrator-only** (FR-011); omitted ⇒ the action is
     for the caller. A non-admin supplying `onBehalfOf` for anyone but themselves ⇒ **403**.
 - **201:** `{ reservationId, officeId, roomId, date, employeeId }` — place guaranteed (FR-003).

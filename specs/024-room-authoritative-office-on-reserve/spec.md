@@ -1,10 +1,13 @@
 # Feature Specification: Room-authoritative office on reserve
 
-**Feature Branch**: `024-room-authoritative-office-on-reserve`
+**Feature Branch**: `fix/authoritative-office`
 
 **Created**: 2026-06-27
 
-**Status**: Draft
+**Updated**: 2026-12-26
+
+**Status**: Implemented, except User Story 4 (FR-008, FR-009, SC-005), which waits for an event-versioning
+decision; see *Decisions*
 
 **Bounded context**: attendance (Core)
 
@@ -26,9 +29,8 @@ invariant catches it.
 This feature makes the **room the single authority for its owning office**. The room directory returns
 the room's authoritative office alongside its capacity; the reservation's office is derived from that
 authoritative value; and the client-supplied office is **removed from the reserve request and command
-entirely**. The capacity guarantee is unchanged. As a closely-related, clearly-scoped follow-on, it also
-makes the reservation events **symmetric** on office — the cancellation event carries the authoritative
-office too, so the occupancy projection never has to re-derive office-from-room on cancel. This is a
+entirely**. The capacity guarantee is unchanged. A closely-related follow-on, making the reservation events
+**symmetric** on office (the cancellation event carries it too), is specified here but deferred. This is a
 **backend change with a wire-contract impact** (the reserve request DTO loses `officeId`), so it also
 requires the OpenAPI spec re-emit and Angular client regeneration (ADR-0036).
 
@@ -63,6 +65,8 @@ authoritative office is recorded.
 4. **Given** a request for a room that does not exist in the directory, **When** it is processed, **Then**
    the reservation is rejected as not found (the existing missing-room behaviour is preserved), and no
    office is invented.
+5. **Given** a client from before this change that still sends an office, **When** it reserves, **Then** the
+   request succeeds, the sent office is ignored, and the room's authoritative office is recorded.
 
 ---
 
@@ -112,7 +116,10 @@ sourced authoritatively.
 
 ---
 
-### User Story 4 - Cancellation carries the authoritative office too (Priority: P2)
+### User Story 4 - Cancellation carries the authoritative office too (Priority: P2, deferred)
+
+> **Deferred.** This changes the shape of a stored event for the first time. ADR-0012 and ADR-0039 require
+> the event versioning approach to be decided before that. No behaviour depends on it today; see *Decisions*.
 
 Make the reservation events symmetric on office. The placement event carries the office; the cancellation
 event must carry it as well, so the occupancy read side can attribute a cancellation to its office
@@ -143,10 +150,9 @@ using only the event's data (no room→office lookup on cancel).
   removed from the contract (US2) there is no supplied office to honour at all.
 - **Missing room:** a room absent from the directory is still rejected as not found; no office is fabricated
   (US1.4).
-- **Office unknown for an existing room:** if the directory cannot resolve an owning office for a room it
-  otherwise knows, reserving is rejected rather than recorded with a null/placeholder office. (Within a
-  context whose directory is fed by `OfficeOpened`/`RoomAdded`, a known room implies a known office;
-  this guards the inconsistent-feed case.)
+- **Office unknown for an existing room:** cannot occur. A directory entry is written from `RoomAdded`, which
+  always names the office, and the column is mandatory. A room whose `OfficeOpened` has not arrived yet still
+  has its office id; only the office name is missing.
 - **Existing reservations:** this slice changes how *new* reservations source their office; it does not
   rewrite already-stored reservations. Historical events keep the office they were written with.
 
@@ -160,8 +166,8 @@ using only the event's data (no room→office lookup on cancel).
 - **FR-002**: Reserving a place MUST derive the reservation's office from the room directory's
   authoritative result, and MUST NOT take the office from the request body or any caller-supplied value.
 - **FR-003**: A reserve request that names an office which does not own the room MUST NOT produce a
-  reservation against that office; the room's authoritative office MUST be recorded instead (mismatch is
-  rejected or ignored in favour of the authoritative office).
+  reservation against that office; the supplied office MUST be ignored and the room's authoritative office
+  recorded instead.
 - **FR-004**: The reserve request DTO MUST NOT include an office field, and the reserve command MUST NOT
   include an office field; the office exists only as a derived, authoritative value inside the handler.
 - **FR-005**: When the room is not found in the directory, reserving MUST fail as not found (unchanged
@@ -170,9 +176,9 @@ using only the event's data (no room→office lookup on cancel).
   one-reservation-per-employee-per-day rule, with the office now sourced authoritatively.
 - **FR-007**: The per-office occupancy rollup MUST attribute a placed reservation to the room's
   authoritative office; a mismatched-office request MUST NOT shift any count to an unrelated office.
-- **FR-008**: The reservation **cancellation** event MUST carry the same authoritative office recorded at
+- **FR-008** *(deferred)*: The reservation **cancellation** event MUST carry the same authoritative office recorded at
   placement, making the placement and cancellation events symmetric on office.
-- **FR-009**: The occupancy projection MUST attribute a cancellation to its office using the office carried
+- **FR-009** *(deferred)*: The occupancy projection MUST attribute a cancellation to its office using the office carried
   on the cancellation event, without re-deriving the office from the room.
 - **FR-010**: The reserve **response** MUST report the room's authoritative office (so the caller still
   learns which office the booking landed in, now that the caller no longer supplies it).
@@ -180,8 +186,10 @@ using only the event's data (no room→office lookup on cancel).
   being authoritative) MUST be reflected in the emitted OpenAPI spec and the regenerated Angular client,
   with no drift (ADR-0036).
 
+- **FR-012**: A request that still carries the removed office field MUST NOT be rejected because of it.
+
 > Each FR is covered by an acceptance scenario above: FR-001/002/003 ↔ US1.1–1.3; FR-004 ↔ US2.1–2.2;
-> FR-005 ↔ US1.4; FR-006 ↔ US3.1–3.2; FR-007 ↔ US1.2; FR-008/009 ↔ US4.1–4.2; FR-010 ↔ US2.3; FR-011 is
+> FR-005 ↔ US1.4; FR-012 ↔ US1.5; FR-006 ↔ US3.1–3.2; FR-007 ↔ US1.2; FR-008/009 ↔ US4.1–4.2; FR-010 ↔ US2.3; FR-011 is
 > verified by the drift gate over the regenerated client.
 
 ### Key Entities *(include if feature involves data)*
@@ -190,7 +198,7 @@ using only the event's data (no room→office lookup on cancel).
   authoritative owning office. Fed by `RoomAdded`/`OfficeOpened` from organization (ADR-0038); this slice
   relies on the office it already carries rather than introducing a new feed.
 - **Reservation (fact)**: a placed reservation records employee, room, date, and the **room's authoritative
-  office**. Placement and cancellation events both carry that office after this change.
+  office**.
 
 ## Success Criteria *(mandatory)*
 
@@ -204,7 +212,7 @@ using only the event's data (no room→office lookup on cancel).
   the authoritative one derived from the room.
 - **SC-004**: Capacity and per-employee-per-day rejections behave identically to before the change (no
   regression), verified by the existing reserve tests passing with the office sourced authoritatively.
-- **SC-005**: Cancellation events carry the authoritative office, and the occupancy projection updates the
+- **SC-005** *(deferred)*: Cancellation events carry the authoritative office, and the occupancy projection updates the
   correct office on cancel using only event data — **no** room→office lookup on the cancel path.
 - **SC-006**: The generated Angular client and emitted OpenAPI spec are in sync (drift gate green) after
   the reserve contract change.
@@ -212,12 +220,23 @@ using only the event's data (no room→office lookup on cancel).
 ## Assumptions
 
 - **Room implies office in the directory**: a room known to the attendance directory has a known owning
-  office, because both arrive from organization's `RoomAdded`/`OfficeOpened` feeds (ADR-0038). The
-  unknown-office-for-known-room case is guarded (edge cases) but is not the expected state.
+  office, because `RoomAdded` carries both (ADR-0038).
 - **Single authoritative source**: the room directory is the authority for room→office within attendance;
   no other component should supply a room's office on the write path.
 - **No historical rewrite**: already-stored reservation events are not migrated; the change governs new
-  reservations and cancellations.
+  reservations.
+
+## Decisions
+
+- **A wrong office is ignored, not rejected** (FR-003, FR-012). The field is gone from the contract, and JSON
+  binding ignores unknown fields, so a client from before this change keeps working.
+- **Deploy the attendance API before the web app.** The reverse order breaks reserving: the old API requires
+  the office that the new web app no longer sends.
+- **User Story 4 is deferred.** The occupancy projection removes the cancelled reservation's own row by its
+  id. That row holds the office recorded at placement, so the right office is decremented and no room→office
+  lookup exists on the cancel path. The change would only make the event self-describing, and it needs the
+  versioning decision first: an optional field on the existing event, a new event version with an upcaster,
+  or leaving the event as it is.
 
 ## Out of Scope
 
@@ -236,8 +255,8 @@ using only the event's data (no room→office lookup on cancel).
   spec re-emit and `ng-openapi-gen` client regeneration, gated by the CI drift check (FR-011, SC-006).
 - **Application port**: the room directory's capacity lookup becomes a capacity-**and**-office lookup
   (FR-001); the reserve handler derives the office from it instead of from the command (FR-002, FR-004).
-- **Domain events**: `ReservationCancelled` gains the authoritative office to match `ReservationPlaced`
-  (FR-008); the occupancy projection's cancel path reads the office from the event (FR-009).
+- **Domain events**: unchanged, so every stored event replays as before. `ReservationCancelled` gaining the
+  office (FR-008, FR-009) is deferred.
 
 ## Review & Acceptance Checklist
 

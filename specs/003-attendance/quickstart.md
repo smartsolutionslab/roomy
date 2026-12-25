@@ -50,13 +50,13 @@ and "no framework in domain/application" hold for `Roomy.Attendance.*`.
 
 ```
 # as the seeded admin, after an office+room exist (capacity 2):
-POST /reservations { officeId, roomId, date: <next weekday> }        -> 201
-POST /reservations { officeId, roomId, date: <same>, onBehalfOf: B } -> 201   (admin, room now full)
-POST /reservations { officeId, roomId, date: <same> } as employee C  -> 409 room_full
+POST /reservations { roomId, date: <next weekday> }        -> 201
+POST /reservations { roomId, date: <same>, onBehalfOf: B } -> 201   (admin, room now full)
+POST /reservations { roomId, date: <same> } as employee C  -> 409 room_full
 GET  /reservations?date=<same>                                       -> 2 rows
 DELETE /reservations/{first}                                         -> 204
-POST /reservations { officeId, roomId, date: <same> } as employee C  -> 201   (place freed)
-POST /reservations { officeId, roomId, date: <last Saturday> }       -> 422 not_bookable
+POST /reservations { roomId, date: <same> } as employee C  -> 201   (place freed)
+POST /reservations { roomId, date: <last Saturday> }       -> 422 not_bookable
 ```
 
 ## Definition of done for the slice
