@@ -113,3 +113,12 @@ independent cadences (Option B remains the documented escape hatch).
 - Production rollout (running `db-migrator` as a pre-deploy job/init step on the target
   platform, ADR-0017) is wired when deployment is set up; this ADR covers the composition
   and the dev/Aspire gate.
+
+## Amendment (2026-12-25): the runner registers only the `DbContext`s
+
+The runner no longer calls each context's persistence extension (`AddIdentityPersistence` and its
+counterparts). It registers each `DbContext` with `AddRoomyDbContext`, the shared helper those extensions
+use themselves, so the database configuration is the same. The extensions also register units of work that
+need the integration-event outbox, which only the API hosts have, so the runner failed service validation in
+Development (spec 040). Adding a context is still one registration in the runner and a `WaitForCompletion` on
+its API.
