@@ -30,6 +30,8 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- WebApplicationFactory, to boot the identity host in-process for the GET /account/me test. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <!-- The broker-less Wolverine runtime behind the RegisterUser persistence test compiles at runtime. -->
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
   </ItemGroup>
 
   <ItemGroup>
