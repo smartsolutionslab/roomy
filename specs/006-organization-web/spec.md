@@ -3,7 +3,7 @@
 **Feature Branch:** `feat/006-organization-web`
 **Status:** Draft
 **Created:** 2026-06-09
-**Updated:** 2026-06-09
+**Updated:** 2026-12-25 (scenarios 11–13, FR-007, FR-012, FR-013: 409 is told apart by its error code)
 **Realizes (frontend of):** `002-office-management` stories OR-1 (create office), OR-2 (edit office),
 OR-3 (add room), OR-4 (rename room)
 
@@ -83,12 +83,35 @@ employees can plan attendance against rooms that actually have places.
     - THEN all office/room labels, headings, actions, and validation messages render in the chosen
       language (DE or EN)
 
+11. **Someone else changed it at the same time**
+    - GIVEN an administrator creating, renaming or relocating an office, or adding or renaming a room
+    - WHEN the request is rejected with a 409 whose error code is `concurrent_change`
+    - THEN a localized alert says that someone else changed this at the same time and asks to reload the
+      page or try again, the "name already taken" message is not shown, the form stays open with the
+      typed value, and the list is unchanged
+
+12. **A taken name keeps its message**
+    - GIVEN the same actions, except relocating an office
+    - WHEN the request is rejected with a 409 whose error code is `office.name_taken` or
+      `office.room_name_taken`
+    - THEN the "name already taken" message is shown, as in scenario 3
+
+13. **A 409 for any other reason**
+    - GIVEN the same actions as in scenario 11
+    - WHEN the request is rejected with a 409 that has another error code or none
+    - THEN the general error message of that action is shown, and neither of the two messages above
+
 ### Edge Cases
 - The offices list is empty → show an empty-state message, not a blank table.
 - A create/rename/add request fails (network/5xx) → show a non-blocking error and leave the list
   unchanged.
-- A name-conflict response (409) on create-office, add-room, or rename → surface a localized
-  "name already taken" message tied to the offending field, not a generic error.
+- A name-conflict response (409 with code `office.name_taken` or `office.room_name_taken`) on
+  create-office, add-room, or rename → surface a localized "name already taken" message tied to the
+  offending field, not a generic error.
+- An overlapping change (409 with code `concurrent_change`, ADR-0076) → say so. The name is not the
+  problem, so repeating the same request can succeed.
+- A 409 with an unknown code or no code → show the general error message of the action. It is true for
+  every failure, while a guessed cause sends the administrator the wrong way.
 - A not-found response (404) on a mutation (office/room deleted out from under the view) → surface a
   localized "no longer exists" message and refresh the list.
 - The session/offices request returns 401 mid-session → treat as signed out (offer sign-in), no error
@@ -112,7 +135,7 @@ employees can plan attendance against rooms that actually have places.
 - **FR-006:** The add-room form MUST reject a capacity below 1 and a blank name client-side (no
   request sent) with a localized validation message; room capacity is set at creation and is not
   editable (per `002` FR-006, deferred post-MVP).
-- **FR-007:** A name-conflict (409) from create-office, add-room, or rename MUST be surfaced as a
+- **FR-007:** A name-conflict (409 with code `office.name_taken` or `office.room_name_taken`) from create-office, add-room, or rename MUST be surfaced as a
   localized, field-level "name already taken" message; the list MUST be left unchanged.
 - **FR-008:** The organization admin route MUST require the Administrator role; a non-administrator
   MUST be redirected to the not-authorized view and MUST NOT be offered its navigation entry. An
@@ -125,6 +148,11 @@ employees can plan attendance against rooms that actually have places.
 - **FR-011:** No access token or refresh token is ever read, stored, or handled by the SPA
   (ADR-0013); all backend calls are same-origin relative URLs through the gateway (ADR-0030), via a
   client generated from the organization OpenAPI spec and drift-gated in CI (ADR-0036).
+- **FR-012:** A 409 with code `concurrent_change` from any create, rename, relocate or add-room request
+  MUST be surfaced as a localized alert in the open form, which says that someone else made a change at
+  the same time and asks to reload the page or try again. The list MUST be left unchanged.
+- **FR-013:** A 409 with any other code, or without one, MUST be surfaced as the general error message of
+  the action.
 
 ### Key Entities (view models)
 - **Office** — id, name, location, derived capacity, rooms. A card/row on the offices page.
