@@ -105,6 +105,8 @@ externally observable behaviour.
 - (Item 5) `db-migrator` and `dev-seeder` register only the persistence extensions; moving the single
   registration MUST keep their behaviour identical (they either continue to resolve `TimeProvider` or
   never needed it — no composition that resolves it today may stop resolving it).
+  Since specs 040 and 041 both hosts register the `DbContext`s of identity and organization with
+  `AddRoomyDbContext` instead (`db-migrator` also that of attendance), which still registers `TimeProvider`.
 
 ## Requirements
 
