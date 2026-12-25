@@ -21,7 +21,7 @@ public sealed class RoomAddedConsumer(AttendanceDbContext context)
             room =>
             {
                 room.Capacity = message.Capacity;
-                room.Name = message.Name;
+                room.ApplyName(message.Name, Room.InitialNameVersion);
             },
             cancellationToken);
 }

@@ -16,6 +16,6 @@ public sealed class OfficeOpenedConsumer(AttendanceDbContext context)
                 CompanyId = message.CompanyId,
                 Name = message.Name,
             },
-            office => office.Name = message.Name,
+            office => office.ApplyName(message.Name, Office.InitialNameVersion),
             cancellationToken);
 }

@@ -11,5 +11,6 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.HasKey(room => room.RoomId);
         builder.Property(room => room.RoomId).ValueGeneratedNever();
         builder.Property(room => room.Name).IsRequired();
+        builder.Property(room => room.NameVersion).IsConcurrencyToken();
     }
 }

@@ -11,5 +11,6 @@ internal sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
         builder.HasKey(office => office.OfficeId);
         builder.Property(office => office.OfficeId).ValueGeneratedNever();
         builder.Property(office => office.Name).IsRequired();
+        builder.Property(office => office.NameVersion).IsConcurrencyToken();
     }
 }
