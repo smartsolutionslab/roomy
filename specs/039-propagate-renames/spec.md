@@ -125,8 +125,8 @@ Two renames of one office or one room that overlap cannot both claim to be the l
 
 - An office or room renamed before this feature is deployed keeps its old name in attendance until its next
   rename.
-- After an overlapping change, the offices page shows its message for a taken name, because it shows that
-  message for every 409.
+- After an overlapping change, the offices page showed its message for a taken name, because it showed that
+  message for every 409. Closed by scenarios 11–13 of `006-organization-web`.
 
 ## Assumptions
 
