@@ -44,6 +44,13 @@ can't see is owned by persistence, with a friendly pre-check for the expected-co
 index as the race-safe backstop. Room-name uniqueness is intra-aggregate, so the aggregate owns it,
 with the index as defence-in-depth.
 
+**Amendment (2026-12-25).** The check does not see a simultaneous request that is not stored yet, so
+the index rejects the second one. This applies to rooms too: adding a room does not update the office
+row, and two renames of different rooms update different rows, so no concurrency token (ADR-0076)
+catches them. `organization-api` translates a violation of exactly these two indexes into the
+`office.name_taken` / `office.room_name_taken` conflict, in an exception handler next to the one for
+`concurrent_change`. Every other constraint violation stays an unexpected error.
+
 ## D4 — No integration events, no Wolverine, this slice
 
 **Decision.** `organization-api` wires **no** messaging. No `OfficeOpened`/`RoomAdded` events are

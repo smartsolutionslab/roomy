@@ -3,7 +3,7 @@
 **Feature Branch:** `002-office-management`
 **Status:** Draft
 **Created:** 2026-06-05
-**Updated:** 2026-06-05
+**Updated:** 2026-12-25 (scenarios 8–9, FR-011, FR-012: simultaneous requests for one name)
 **Covers backlog stories:** US2 (create office), US3 (edit office); plus room management (rooms carry capacity)
 
 ## Summary
@@ -48,9 +48,23 @@ As an administrator, I want to create offices and the rooms inside them, so that
    - WHEN they attempt to create or edit an office or a room
    - THEN the action is rejected as not authorized
 
+8. **Two simultaneous requests for the same office name**
+   - GIVEN two requests that create an office with, or rename an office to, the same new name
+   - AND both have found the name free before either is stored
+   - WHEN both are stored
+   - THEN one succeeds and the other is rejected with a 409 and the error code `office.name_taken`
+
+9. **Two simultaneous requests for the same room name**
+   - GIVEN two requests that add a room with, or rename different rooms to, the same new name in one office
+   - AND both have found the name free before either is stored
+   - WHEN both are stored
+   - THEN one succeeds and the other is rejected with a 409 and the error code `office.room_name_taken`
+
 ### Edge Cases
 - Two offices MUST NOT share the same name within the company.
 - Two rooms MUST NOT share the same name within the same office.
+- Two simultaneous renames of the *same* office or room are an overlapping change, not a taken name:
+  the second is rejected with `concurrent_change` (`039-propagate-renames`).
 
 ## Requirements
 
@@ -65,6 +79,8 @@ As an administrator, I want to create offices and the rooms inside them, so that
 - **FR-008:** An office's capacity is the sum of its rooms' capacities (derived; never set directly on the office).
 - **FR-009:** A user without the Administrator role MUST NOT be able to create or change offices or rooms.
 - **FR-010:** Office names MUST be unique within the company; room names MUST be unique within their office.
+- **FR-011:** A request that loses a simultaneous race for a name MUST get the same 409 error body as an ordinary duplicate, and MUST store and publish nothing.
+- **FR-012:** Only a violation of FR-010 may be reported as a taken name. A violation of any other database constraint MUST NOT be.
 
 ### Key Entities (conceptual)
 - **Office** — has a name and a location; contains one or more rooms. Belongs to the seeded company.
