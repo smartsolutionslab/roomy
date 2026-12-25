@@ -24,6 +24,7 @@ public sealed class Office : Aggregate
     public OfficeIdentifier Identifier { get; }
     public CompanyIdentifier CompanyIdentifier { get; }
     public OfficeName Name { get; private set; }
+    public NameVersion NameVersion { get; private set; } = NameVersion.Initial;
     public Location Location { get; private set; }
     public IReadOnlyList<Room> Rooms => rooms;
     public int Capacity => rooms.Sum(room => room.Capacity.Value);
@@ -40,6 +41,8 @@ public sealed class Office : Aggregate
         if (name == Name) return;
 
         Name = name;
+        NameVersion = NameVersion.Next();
+        RaiseDomainEvent(new OfficeRenamed(Identifier, CompanyIdentifier, name, NameVersion));
     }
 
     public void RelocateTo(Location location)
@@ -67,12 +70,15 @@ public sealed class Office : Aggregate
         var room = rooms.SingleOrDefault(candidate => candidate.Identifier == roomIdentifier);
         if (room is null) return Error.NotFound("office.room_not_found", $"No room with identifier '{roomIdentifier}' exists in this office.");
 
+        if (name == room.Name) return Result.Success();
+
         if (IsRoomNameTakenByAnother(roomIdentifier, name))
         {
             return OfficeErrors.RoomNameTaken(name);
         }
 
         room.Rename(name);
+        RaiseDomainEvent(new RoomRenamed(room.Identifier, Identifier, CompanyIdentifier, name, room.Capacity, room.NameVersion));
         return Result.Success();
     }
 

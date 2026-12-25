@@ -19,12 +19,28 @@ internal static class OrganizationIntegrationEventMap
                 opened.Location.Value,
                 occurredAt),
 
+            DomainEvents.OfficeRenamed renamed => new IntegrationContracts.OfficeRenamed(
+                renamed.Office.Value,
+                renamed.Company.Value,
+                renamed.Name.Value,
+                renamed.NameVersion.Value,
+                occurredAt),
+
             DomainEvents.RoomAdded added => new IntegrationContracts.RoomAdded(
                 added.Room.Value,
                 added.Office.Value,
                 added.Company.Value,
                 added.Name.Value,
                 added.Capacity.Value,
+                occurredAt),
+
+            DomainEvents.RoomRenamed renamed => new IntegrationContracts.RoomRenamed(
+                renamed.Room.Value,
+                renamed.Office.Value,
+                renamed.Company.Value,
+                renamed.Name.Value,
+                renamed.Capacity.Value,
+                renamed.NameVersion.Value,
                 occurredAt),
 
             EmployeeHired hired => new IntegrationContracts.EmployeeHired(
