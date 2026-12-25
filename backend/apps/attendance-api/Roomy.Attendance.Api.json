@@ -719,16 +719,11 @@
       },
       "ReserveRequest": {
         "required": [
-          "officeId",
           "roomId",
           "date"
         ],
         "type": "object",
         "properties": {
-          "officeId": {
-            "type": "string",
-            "format": "uuid"
-          },
           "roomId": {
             "type": "string",
             "format": "uuid"

@@ -11,18 +11,20 @@ public sealed class RoomCapacityFeedTests(PostgresEventStoreFixture fixture) : I
     private static readonly DateTimeOffset occurredAt = new(2026, 6, 9, 9, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task A_room_added_event_is_mirrored_and_queryable_by_capacity()
+    public async Task A_room_added_event_is_mirrored_with_its_capacity_and_owning_office()
     {
         var roomId = Guid.CreateVersion7();
-        await ConsumeAsync(new RoomAdded(roomId, Guid.CreateVersion7(), Guid.CreateVersion7(), "A1", 8, occurredAt));
+        var office = Guid.CreateVersion7();
+        await ConsumeAsync(new RoomAdded(roomId, office, Guid.CreateVersion7(), "A1", 8, occurredAt));
 
         await using var query = fixture.CreateDbContext();
-        var capacity = await new RoomDirectory(query).FindCapacityAsync(
+        var entry = await new RoomDirectory(query).FindAsync(
             RoomIdentifier.From(roomId),
             TestContext.Current.CancellationToken);
 
-        capacity.IsSuccess.ShouldBeTrue();
-        capacity.Value.Value.ShouldBe(8);
+        entry.IsSuccess.ShouldBeTrue();
+        entry.Value.Capacity.ShouldBe(RoomCapacity.From(8));
+        entry.Value.Room.ShouldBe(RoomReference.From(OfficeIdentifier.From(office), RoomIdentifier.From(roomId)));
     }
 
     [Fact]
@@ -31,7 +33,7 @@ public sealed class RoomCapacityFeedTests(PostgresEventStoreFixture fixture) : I
         await using var query = fixture.CreateDbContext();
 
         var result = await new RoomDirectory(query)
-            .FindCapacityAsync(RoomIdentifier.New(), TestContext.Current.CancellationToken);
+            .FindAsync(RoomIdentifier.New(), TestContext.Current.CancellationToken);
 
         result.IsFailure.ShouldBeTrue();
         result.Error.Code.ShouldBe("unknown_room");
@@ -47,11 +49,11 @@ public sealed class RoomCapacityFeedTests(PostgresEventStoreFixture fixture) : I
         await ConsumeAsync(new RoomAdded(roomId, office, company, "A1", 5, occurredAt));
 
         await using var query = fixture.CreateDbContext();
-        var capacity = await new RoomDirectory(query).FindCapacityAsync(
+        var entry = await new RoomDirectory(query).FindAsync(
             RoomIdentifier.From(roomId),
             TestContext.Current.CancellationToken);
 
-        capacity.Value.Value.ShouldBe(5);
+        entry.Value.Capacity.ShouldBe(RoomCapacity.From(5));
     }
 
     private async Task ConsumeAsync(RoomAdded message)

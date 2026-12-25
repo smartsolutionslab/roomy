@@ -7,7 +7,6 @@ public sealed record ReservePlace(
     CompanyIdentifier Company,
     EmployeeIdentifier Employee,
     EmployeeIdentifier Actor,
-    OfficeIdentifier Office,
     RoomIdentifier Room,
     BookingDate Date,
-    bool ActorIsAdmin) : ICommand<ReservationIdentifier>;
+    bool ActorIsAdmin) : ICommand<ReservedPlace>;

@@ -5,5 +5,5 @@ namespace SmartSolutionsLab.Roomy.Attendance.Application.Ports;
 
 public interface IRoomDirectory
 {
-    Task<Result<RoomCapacity>> FindCapacityAsync(RoomIdentifier room, CancellationToken cancellationToken);
+    Task<Result<RoomDirectoryEntry>> FindAsync(RoomIdentifier room, CancellationToken cancellationToken);
 }

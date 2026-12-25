@@ -37,7 +37,7 @@ const allFree: RoomAvailability[] = [
 interface Stub {
   list?: () => Observable<BookableOffice[]>;
   occupancy?: (office: OfficeId, day: string) => Observable<RoomAvailability[]>;
-  reserve?: (office: OfficeId, room: RoomId, date: string) => Observable<ReservationId>;
+  reserve?: (room: RoomId, date: string) => Observable<ReservationId>;
 }
 
 function renderPage(offices: BookableOffice[], stub: Stub = {}) {
@@ -119,11 +119,11 @@ describe('ReservePage', () => {
 
   it('reserves the chosen room for the chosen day and announces success', async () => {
     const user = userEvent.setup();
-    let reservedWith: { office: string; room: string; date: string } | undefined;
+    let reservedWith: { room: string; date: string } | undefined;
     await renderPage([munich], {
       occupancy: () => of(allFree),
-      reserve: (office, room, date) => {
-        reservedWith = { office, room, date };
+      reserve: (room, date) => {
+        reservedWith = { room, date };
         return of(reservationId('res1'));
       },
     });
@@ -133,7 +133,7 @@ describe('ReservePage', () => {
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
 
-    expect(reservedWith).toEqual({ office: 'o1', room: 'r1', date: '2026-06-08' });
+    expect(reservedWith).toEqual({ room: 'r1', date: '2026-06-08' });
     expect(await screen.findByText('Reserved A1 for 2026-06-08.')).toBeTruthy();
   });
 
@@ -191,6 +191,6 @@ describe('ReservePage', () => {
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
 
-    expect(received).toEqual(['o1', 'r1', '2026-06-08', 'e9']);
+    expect(received).toEqual(['r1', '2026-06-08', 'e9']);
   });
 });

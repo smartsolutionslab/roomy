@@ -15,6 +15,7 @@ public class ReservePlaceHandlerTests
     private static readonly DateTimeOffset now = new(mondayDate.Year, mondayDate.Month, mondayDate.Day, 8, 0, 0, TimeSpan.Zero);
     private static readonly BookingDate bookingDate = BookingDate.From(mondayDate);
     private static readonly CompanyIdentifier company = CompanyIdentifier.New();
+    private static readonly OfficeIdentifier owningOffice = OfficeIdentifier.New();
 
     [Fact]
     public async Task Reserving_an_available_room_applies_the_reservation_and_returns_its_id()
@@ -25,10 +26,40 @@ public class ReservePlaceHandlerTests
         var result = await handler.HandleAsync(NewCommand(), TestContext.Current.CancellationToken);
 
         result.IsSuccess.ShouldBeTrue();
-        result.Value.Value.ShouldNotBe(Guid.Empty);
+        result.Value.Reservation.Value.ShouldNotBe(Guid.Empty);
         await repository.Received(1).MutateAsync(
             Arg.Any<CompanyIdentifier>(), Arg.Any<BookingDate>(),
             Arg.Any<Func<AttendanceDay, Result<ReservationIdentifier>>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task The_reservation_is_booked_in_the_office_the_directory_names_for_the_room()
+    {
+        var day = AttendanceDay.For(company, bookingDate);
+        var command = NewCommand();
+        var handler = new ReservePlaceHandler(RepositoryThatAppliesTo(day), RoomDirectoryWith(capacity: 8), ClockAt(now, bookingDate));
+
+        var result = await handler.HandleAsync(command, TestContext.Current.CancellationToken);
+
+        result.Value.Office.ShouldBe(owningOffice);
+        var reservation = day.Reservations.ShouldHaveSingleItem();
+        reservation.Identifier.ShouldBe(result.Value.Reservation);
+        reservation.Office.ShouldBe(owningOffice);
+        reservation.Room.ShouldBe(command.Room);
+    }
+
+    [Fact]
+    public async Task A_room_at_the_capacity_the_directory_names_is_full()
+    {
+        var day = AttendanceDay.For(company, bookingDate);
+        var handler = new ReservePlaceHandler(RepositoryThatAppliesTo(day), RoomDirectoryWith(capacity: 1), ClockAt(now, bookingDate));
+        var first = NewCommand();
+        var second = NewCommand() with { Room = first.Room };
+        await handler.HandleAsync(first, TestContext.Current.CancellationToken);
+
+        var result = await handler.HandleAsync(second, TestContext.Current.CancellationToken);
+
+        result.Error.Code.ShouldBe("room_full");
     }
 
     [Fact]
@@ -80,17 +111,20 @@ public class ReservePlaceHandlerTests
     private static ReservePlace NewCommand()
     {
         var employee = EmployeeIdentifier.New();
-        return new(company, employee, employee, OfficeIdentifier.New(), RoomIdentifier.New(), bookingDate, ActorIsAdmin: false);
+        return new(company, employee, employee, RoomIdentifier.New(), bookingDate, ActorIsAdmin: false);
     }
 
-    private static IAttendanceDayRepository RepositoryThatApplies()
+    private static IAttendanceDayRepository RepositoryThatApplies() =>
+        RepositoryThatAppliesTo(AttendanceDay.For(company, bookingDate));
+
+    private static IAttendanceDayRepository RepositoryThatAppliesTo(AttendanceDay day)
     {
         var repository = Substitute.For<IAttendanceDayRepository>();
         repository.MutateAsync(
             Arg.Any<CompanyIdentifier>(), Arg.Any<BookingDate>(),
             Arg.Any<Func<AttendanceDay, Result<ReservationIdentifier>>>(), Arg.Any<CancellationToken>())
             .Returns(call => Task.FromResult(
-                call.Arg<Func<AttendanceDay, Result<ReservationIdentifier>>>()(AttendanceDay.For(company, bookingDate))));
+                call.Arg<Func<AttendanceDay, Result<ReservationIdentifier>>>()(day)));
         return repository;
     }
 
@@ -105,10 +139,12 @@ public class ReservePlaceHandlerTests
     private static IRoomDirectory RoomDirectoryWith(int? capacity)
     {
         var rooms = Substitute.For<IRoomDirectory>();
-        rooms.FindCapacityAsync(Arg.Any<RoomIdentifier>(), Arg.Any<CancellationToken>())
-            .Returns(capacity is null
-                ? Result.Failure<RoomCapacity>(Error.NotFound("unknown_room", "The room is not known."))
-                : Result.Success(RoomCapacity.From(capacity.Value)));
+        rooms.FindAsync(Arg.Any<RoomIdentifier>(), Arg.Any<CancellationToken>())
+            .Returns(call => capacity is null
+                ? Result.Failure<RoomDirectoryEntry>(Error.NotFound("unknown_room", "The room is not known."))
+                : Result.Success(new RoomDirectoryEntry(
+                    RoomReference.From(owningOffice, call.Arg<RoomIdentifier>()),
+                    RoomCapacity.From(capacity.Value))));
         return rooms;
     }
 }

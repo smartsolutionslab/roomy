@@ -73,11 +73,11 @@ describe('AttendanceGateway', () => {
   it('reserves a place and maps the new reservation id back', () => {
     let received: string | undefined;
 
-    gateway.reserve(officeId('o1'), roomId('r1'), '2026-06-08').subscribe((id) => (received = id));
+    gateway.reserve(roomId('r1'), '2026-06-08').subscribe((id) => (received = id));
 
     const request = httpController.expectOne((req) => req.url === '/reservations');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ officeId: 'o1', roomId: 'r1', date: '2026-06-08' });
+    expect(request.request.body).toEqual({ roomId: 'r1', date: '2026-06-08' });
     request.flush({
       reservationId: 'res1',
       officeId: 'o1',

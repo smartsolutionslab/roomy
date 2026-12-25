@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import type { Page } from '@roomy/shared-data-access';
 
 import { AttendanceGateway } from './attendance-gateway';
-import { employeeId, officeId, roomId } from './booking';
+import { employeeId, roomId } from './booking';
 import type { MyReservation } from './booking';
 import type { Employee } from './employee';
 
@@ -92,12 +92,11 @@ describe('AttendanceGateway on-behalf', () => {
   });
 
   it('reserves on behalf of an employee, sending onBehalfOf in the body', () => {
-    gateway.reserve(officeId('o1'), roomId('r1'), '2026-06-10', employeeId('e1')).subscribe();
+    gateway.reserve(roomId('r1'), '2026-06-10', employeeId('e1')).subscribe();
 
     const request = httpController.expectOne((req) => req.url === '/reservations');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      officeId: 'o1',
       roomId: 'r1',
       date: '2026-06-10',
       onBehalfOf: 'e1',

@@ -16,7 +16,6 @@ import {
   BookableOffice,
   BookableRoom,
   EmployeeId,
-  OfficeId,
   RoomAvailability,
   RoomId,
   bookableDaysFrom,
@@ -154,7 +153,7 @@ export class ReservePage {
     const roomName = office.rooms.find((candidate) => candidate.id === room)?.name ?? '';
 
     this.gateway
-      .reserve(office.id as OfficeId, room, day, this.onBehalfOf() ?? undefined)
+      .reserve(room, day, this.onBehalfOf() ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

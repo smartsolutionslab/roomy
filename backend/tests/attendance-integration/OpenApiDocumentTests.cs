@@ -62,6 +62,16 @@ public sealed class OpenApiDocumentTests : IDisposable
             .TryGetProperty("content", out _).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task Declares_no_office_on_the_reserve_request()
+    {
+        using var document = await GetDocumentAsync();
+
+        document.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("ReserveRequest")
+            .GetProperty("properties").EnumerateObject().Select(property => property.Name)
+            .ShouldBe(["roomId", "date", "onBehalfOf"], ignoreOrder: true);
+    }
+
     private static string? ErrorSchemaReference(JsonDocument document, string path, string method, string status) =>
         Response(document, path, method, status)
             .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString();
