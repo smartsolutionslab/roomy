@@ -11,6 +11,8 @@
     <!-- Use-case tests (RegisterUser) and the events it publishes (ADR-0031). -->
     <ProjectReference Include="../../libs/identity/application/Roomy.Identity.Application.csproj" />
     <ProjectReference Include="../../libs/identity/contracts/Roomy.Contracts.Identity.csproj" />
+    <!-- The Keycloak adapter's failure paths, against a stubbed HTTP handler. -->
+    <ProjectReference Include="../../libs/identity/infrastructure/Roomy.Identity.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
