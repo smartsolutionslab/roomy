@@ -49,3 +49,12 @@ the port over its own DbContext.
 ## Notes
 Introduced together with the implementing refactor (PR for ADR-0045). Part of the backend de-duplication pass;
 follows PR for the test-utility consolidation and precedes the error→HTTP standardization.
+
+## Update (042, the gateway uses the shared realm-role flattening)
+
+The gateway had its own reader for `realm_access.roles`, and the two copies had drifted: the shared one threw
+on a claim that is not valid JSON. ADR-0053 noted the duplicate as a follow-up. There is now one implementation,
+`KeycloakRealmRoles`, and the gateway references `infrastructure-authentication` for it. This replaces "referenced
+by the API hosts only" above: the library is referenced by the API hosts and the gateway. The gateway does not
+call `AddKeycloakJwtBearer`; it keeps its own cookie and OIDC setup. The library still has no messaging or EF
+dependency. Its role tests moved from the identity integration suite into its own test project.
