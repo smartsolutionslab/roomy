@@ -11,8 +11,7 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./home/home').then((module) => module.Home),
   },
   notAuthorizedRoute,
-  ...identityRoutes,
-  ...organizationRoutes,
-  // The attendance section is mounted under /attendance (self-service, any signed-in employee).
+  { path: 'identity', children: identityRoutes },
+  { path: 'organization', children: organizationRoutes },
   { path: 'attendance', children: attendanceRoutes },
 ];

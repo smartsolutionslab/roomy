@@ -91,6 +91,9 @@ Tokens never reach the browser. The gateway routes by path:
 | `/offices`, `/employees` | organization |
 | `/reservations`, `/occupancy`, `/rooms` | attendance |
 
+These are API paths. The pages of the Angular app live under the path of their context instead, for example
+`/organization/offices`, so a reload reaches the app and not an API (spec 043).
+
 ### Hiring an employee
 
 ```mermaid
