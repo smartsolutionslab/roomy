@@ -7,12 +7,7 @@
     @if (failed()) {
     <roomy-message variant="error">{{ translate('shared.list.loadMoreError') }}</roomy-message>
     }
-    <button
-      type="button"
-      class="infinite-scroll__more"
-      [disabled]="loading()"
-      (click)="requestMore()"
-    >
+    <button roomyButton type="button" [disabled]="loading()" (click)="requestMore()">
       @if (loading()) { {{ translate('shared.list.loading') }} } @else if (failed()) { {{
       translate('shared.list.retry') }} } @else { {{ translate('shared.list.loadMore') }} }
     </button>

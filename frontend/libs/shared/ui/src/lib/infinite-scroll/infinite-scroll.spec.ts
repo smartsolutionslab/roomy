@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
@@ -22,6 +22,34 @@ class HostComponent {
   loading = false;
   failed = false;
   loads = 0;
+}
+
+@Component({
+  imports: [InfiniteScroll],
+  template: `<roomy-infinite-scroll
+    [hasMore]="hasMore()"
+    [loading]="loading()"
+    [failed]="failed()"
+    (loadMore)="startLoading()"
+  />`,
+})
+class PagingHostComponent {
+  readonly hasMore = signal(true);
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  requests = 0;
+
+  startLoading(): void {
+    this.requests += 1;
+    this.failed.set(false);
+    this.loading.set(true);
+  }
+
+  finishLoading(outcome: { hasMore?: boolean; failed?: boolean } = {}): void {
+    this.hasMore.set(outcome.hasMore ?? true);
+    this.failed.set(outcome.failed ?? false);
+    this.loading.set(false);
+  }
 }
 
 // Behaves like the browser: an observer reports its target once after observe(), and after that only when
@@ -71,6 +99,12 @@ describe('InfiniteScroll', () => {
 
     expect(screen.getByText('projected item')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Load more' })).toBeTruthy();
+  });
+
+  it('styles the Load more control as a design-system button', async () => {
+    await renderHost({ hasMore: true });
+
+    expect(screen.getByRole('button', { name: 'Load more' }).classList).toContain('roomy-button');
   });
 
   it('emits loadMore when the Load more button is activated', async () => {
@@ -129,6 +163,76 @@ describe('InfiniteScroll', () => {
       layOut({ sentinelVisible: true });
 
       expect(fixture.componentInstance.loads).toBe(0);
+    });
+
+    async function renderPagingHost() {
+      const { fixture } = await render(PagingHostComponent, {
+        imports: [importSharedUiTestTransloco()],
+        providers: [provideZonelessChangeDetection()],
+      });
+      const host = fixture.componentInstance;
+
+      return {
+        host,
+        settle: async (visibility: { sentinelVisible: boolean }) => {
+          await fixture.whenStable();
+          layOut(visibility);
+          await fixture.whenStable();
+        },
+      };
+    }
+
+    it('keeps loading while the sentinel stays in view, until no pages remain', async () => {
+      const { host, settle } = await renderPagingHost();
+
+      await settle({ sentinelVisible: true });
+      expect(host.requests).toBe(1);
+
+      host.finishLoading();
+      await settle({ sentinelVisible: true });
+      expect(host.requests).toBe(2);
+
+      host.finishLoading({ hasMore: false });
+      await settle({ sentinelVisible: true });
+      expect(host.requests).toBe(2);
+    });
+
+    it('requests nothing more while a page is in flight', async () => {
+      const { host, settle } = await renderPagingHost();
+
+      await settle({ sentinelVisible: true });
+      await settle({ sentinelVisible: false });
+      await settle({ sentinelVisible: true });
+
+      expect(host.requests).toBe(1);
+    });
+
+    it('stops once the loaded items push the sentinel out of view', async () => {
+      const { host, settle } = await renderPagingHost();
+
+      await settle({ sentinelVisible: true });
+      host.finishLoading();
+      await settle({ sentinelVisible: false });
+
+      expect(host.requests).toBe(1);
+    });
+
+    it('stops at a failed page and continues automatically after a successful retry', async () => {
+      const { host, settle } = await renderPagingHost();
+
+      await settle({ sentinelVisible: true });
+      host.finishLoading({ failed: true });
+      await settle({ sentinelVisible: true });
+      await settle({ sentinelVisible: false });
+      await settle({ sentinelVisible: true });
+      expect(host.requests).toBe(1);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(host.requests).toBe(2);
+
+      host.finishLoading();
+      await settle({ sentinelVisible: true });
+      expect(host.requests).toBe(3);
     });
   });
 });
