@@ -17,6 +17,7 @@ export type CreateOfficeFormGroup = FormGroup<{
 export class CreateOfficeForm {
   readonly form = input.required<CreateOfficeFormGroup>();
   readonly conflict = input(false);
+  readonly concurrentChange = input(false);
   readonly failed = input(false);
   readonly submitted = output();
 }

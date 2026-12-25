@@ -31,6 +31,7 @@ export class OfficeCard {
   readonly roomForm = input.required<RoomFormGroup>();
   readonly roomAttempted = input(false);
   readonly editConflict = input(false);
+  readonly editConcurrentChange = input(false);
   readonly editFailed = input(false);
 
   readonly renameOpen = output();

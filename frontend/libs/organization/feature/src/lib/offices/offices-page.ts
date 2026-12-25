@@ -3,13 +3,19 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Office, OfficeId, OfficesGateway, Room, RoomId } from '@roomy/organization-api';
+import { Office, OfficeId, OfficesGateway, Room, RoomId, errorCode } from '@roomy/organization-api';
 import { type ResultMessage } from '@roomy/shared-data-access';
 import { Card, Message, Page } from '@roomy/shared-ui';
 import { Observable, catchError, of } from 'rxjs';
 
 import { CreateOfficeForm } from './create-office-form';
 import { ActiveEditor, OfficeCard } from './office-card';
+
+const concurrentChangeCode = 'concurrent_change';
+const nameTakenCodes: readonly (string | undefined)[] = [
+  'office.name_taken',
+  'office.room_name_taken',
+];
 
 @Component({
   selector: 'roomy-offices-page',
@@ -30,6 +36,7 @@ export class OfficesPage {
     location: ['', Validators.required],
   });
   protected readonly createConflict = signal(false);
+  protected readonly createConcurrentChange = signal(false);
   protected readonly createFailed = signal(false);
 
   // One inline editor is open at a time (rename/relocate an office, add a room, rename a room).
@@ -43,6 +50,7 @@ export class OfficesPage {
   });
   protected readonly roomAttempted = signal(false);
   protected readonly editConflict = signal(false);
+  protected readonly editConcurrentChange = signal(false);
   protected readonly editNotFound = signal(false);
   protected readonly editFailed = signal(false);
 
@@ -71,6 +79,7 @@ export class OfficesPage {
     }
 
     this.createConflict.set(false);
+    this.createConcurrentChange.set(false);
     this.createFailed.set(false);
     const { name, location } = this.createForm.getRawValue();
 
@@ -84,8 +93,11 @@ export class OfficesPage {
           this.createForm.reset();
         },
         error: (error: HttpErrorResponse) => {
-          if (error.status === 409) {
+          const code = errorCode(error);
+          if (nameTakenCodes.includes(code)) {
             this.createConflict.set(true);
+          } else if (code === concurrentChangeCode) {
+            this.createConcurrentChange.set(true);
           } else {
             this.createFailed.set(true);
           }
@@ -120,6 +132,7 @@ export class OfficesPage {
 
   private beginEdit(editor: ActiveEditor): void {
     this.editConflict.set(false);
+    this.editConcurrentChange.set(false);
     this.editNotFound.set(false);
     this.editFailed.set(false);
     this.activeEditor.set(editor);
@@ -208,13 +221,17 @@ export class OfficesPage {
 
   private clearEditFeedback(): void {
     this.editConflict.set(false);
+    this.editConcurrentChange.set(false);
     this.editNotFound.set(false);
     this.editFailed.set(false);
   }
 
   private handleEditError(error: HttpErrorResponse): void {
-    if (error.status === 409) {
+    const code = errorCode(error);
+    if (nameTakenCodes.includes(code)) {
       this.editConflict.set(true);
+    } else if (code === concurrentChangeCode) {
+      this.editConcurrentChange.set(true);
     } else if (error.status === 404) {
       this.editNotFound.set(true);
       this.activeEditor.set(null);

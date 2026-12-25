@@ -5,6 +5,7 @@
     <roomy-create-office-form
       [form]="createForm"
       [conflict]="createConflict()"
+      [concurrentChange]="createConcurrentChange()"
       [failed]="createFailed()"
       (submitted)="createOffice()"
     />
@@ -30,6 +31,7 @@
           [roomForm]="roomForm"
           [roomAttempted]="roomAttempted()"
           [editConflict]="editConflict()"
+          [editConcurrentChange]="editConcurrentChange()"
           [editFailed]="editFailed()"
           (renameOpen)="openRenameOffice(office)"
           (relocateOpen)="openRelocateOffice(office)"

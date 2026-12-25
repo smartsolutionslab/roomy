@@ -1,4 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   Office,
   OfficeId,
@@ -61,6 +64,86 @@ function renderPage(offices: Office[], stub: GatewayStub = {}) {
   });
 }
 
+function rejectedAs(code: string | undefined): Observable<never> {
+  const error = code === undefined ? null : { code, message: 'Raw backend text.' };
+  return throwError(() => new HttpErrorResponse({ status: 409, error }));
+}
+
+const concurrentChange =
+  'Someone else changed this at the same time. Please reload the page or try again.';
+const officeNameTaken = 'An office with that name already exists.';
+const roomNameTaken = 'A room with that name already exists in this office.';
+const changeNotSaved = 'We could not save the change. Please try again.';
+
+interface RejectableAction {
+  action: string;
+  reject: (code: string | undefined) => GatewayStub;
+  submit: () => Promise<void>;
+  typedInto: string;
+  generalError: string;
+}
+
+const createOffice: RejectableAction = {
+  action: 'creating an office',
+  reject: (code) => ({ create: () => rejectedAs(code) }),
+  submit: async () => {
+    await userEvent.type(screen.getByLabelText('Name'), 'Typed');
+    await userEvent.type(screen.getByLabelText('Location'), 'Munich, DE');
+    await userEvent.click(screen.getByRole('button', { name: 'Create office' }));
+  },
+  typedInto: 'Name',
+  generalError: 'We could not create the office. Please try again.',
+};
+
+const renameOffice: RejectableAction = {
+  action: 'renaming an office',
+  reject: (code) => ({ rename: () => rejectedAs(code) }),
+  submit: () => saveInEditor('Rename', 'New name'),
+  typedInto: 'New name',
+  generalError: changeNotSaved,
+};
+
+const relocateOffice: RejectableAction = {
+  action: 'relocating an office',
+  reject: (code) => ({ relocate: () => rejectedAs(code) }),
+  submit: () => saveInEditor('Change location', 'New location'),
+  typedInto: 'New location',
+  generalError: changeNotSaved,
+};
+
+const addRoom: RejectableAction = {
+  action: 'adding a room',
+  reject: (code) => ({ addRoom: () => rejectedAs(code) }),
+  submit: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Add room' }));
+    await userEvent.type(screen.getByLabelText('Room name'), 'Typed');
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  },
+  typedInto: 'Room name',
+  generalError: 'We could not save the room. Please try again.',
+};
+
+const renameRoom: RejectableAction = {
+  action: 'renaming a room',
+  reject: (code) => ({ renameRoom: () => rejectedAs(code) }),
+  submit: () => saveInEditor('Rename room Sky', 'New room name'),
+  typedInto: 'New room name',
+  generalError: changeNotSaved,
+};
+
+const rejectableActions = [createOffice, renameOffice, relocateOffice, addRoom, renameRoom];
+
+async function saveInEditor(openButton: string, field: string): Promise<void> {
+  await userEvent.click(screen.getByRole('button', { name: openButton }));
+  await userEvent.clear(screen.getByLabelText(field));
+  await userEvent.type(screen.getByLabelText(field), 'Typed');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+}
+
+function alertTexts(): (string | undefined)[] {
+  return screen.queryAllByRole('alert').map((alert) => alert.textContent?.trim());
+}
+
 describe('OfficesPage', () => {
   it('lists each office with its location, derived capacity and rooms', async () => {
     await renderPage([berlin]);
@@ -103,7 +186,7 @@ describe('OfficesPage', () => {
   });
 
   it('shows a field-level conflict and adds nothing when the name is taken', async () => {
-    await renderPage([berlin], { create: () => throwError(() => ({ status: 409 })) });
+    await renderPage([berlin], { create: () => rejectedAs('office.name_taken') });
 
     await userEvent.type(screen.getByLabelText('Name'), 'Berlin');
     await userEvent.type(screen.getByLabelText('Location'), 'Berlin, DE');
@@ -141,7 +224,7 @@ describe('OfficesPage', () => {
   });
 
   it('shows a field-level conflict when renaming to a taken name', async () => {
-    await renderPage([berlin], { rename: () => throwError(() => ({ status: 409 })) });
+    await renderPage([berlin], { rename: () => rejectedAs('office.name_taken') });
 
     await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
     await userEvent.clear(screen.getByLabelText('New name'));
@@ -228,7 +311,7 @@ describe('OfficesPage', () => {
   });
 
   it('shows a field-level conflict when a room name is taken', async () => {
-    await renderPage([berlin], { addRoom: () => throwError(() => ({ status: 409 })) });
+    await renderPage([berlin], { addRoom: () => rejectedAs('office.room_name_taken') });
 
     await userEvent.click(screen.getByRole('button', { name: 'Add room' }));
     await userEvent.type(screen.getByLabelText('Room name'), 'Sky');
@@ -277,5 +360,95 @@ describe('OfficesPage', () => {
 
     // The first editor closed when the second opened — still exactly one editor on the page.
     expect(screen.getAllByLabelText('New name')).toHaveLength(1);
+  });
+
+  // Why a change was rejected with a 409
+
+  it.each(rejectableActions)(
+    'says that someone else made a change at the same time when $action overlaps',
+    async ({ reject, submit, typedInto }) => {
+      await renderPage([berlin], reject('concurrent_change'));
+
+      await submit();
+
+      expect(alertTexts()).toEqual([concurrentChange]);
+      expect(screen.getByLabelText<HTMLInputElement>(typedInto).value).toBe('Typed');
+      expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    },
+  );
+
+  it.each([
+    { ...createOffice, code: 'office.name_taken', nameTaken: officeNameTaken },
+    { ...renameOffice, code: 'office.name_taken', nameTaken: officeNameTaken },
+    { ...addRoom, code: 'office.room_name_taken', nameTaken: roomNameTaken },
+    { ...renameRoom, code: 'office.room_name_taken', nameTaken: roomNameTaken },
+  ])(
+    'says only that the name is taken when $action hits a taken name',
+    async ({ reject, submit, code, nameTaken }) => {
+      await renderPage([berlin], reject(code));
+
+      await submit();
+
+      expect(alertTexts()).toEqual([nameTaken]);
+    },
+  );
+
+  it.each(
+    rejectableActions.flatMap((rejectable) => [
+      { ...rejectable, code: 'office.something_new' },
+      { ...rejectable, code: undefined },
+    ]),
+  )(
+    'shows the general error when $action is rejected with the 409 code $code',
+    async ({ reject, submit, code, generalError }) => {
+      await renderPage([berlin], reject(code));
+
+      await submit();
+
+      expect(alertTexts()).toEqual([generalError]);
+    },
+  );
+
+  it('explains an overlapping change in German', async () => {
+    await renderPage([berlin], renameOffice.reject('concurrent_change'));
+    await renameOffice.submit();
+
+    TestBed.inject(TranslocoService).setActiveLang('de');
+
+    expect(
+      await screen.findByText(
+        'Jemand anderes hat dies gleichzeitig geändert. Bitte die Seite neu laden oder erneut versuchen.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('removes the message about an overlapping change when repeating the rename succeeds', async () => {
+    const rename = vi
+      .fn()
+      .mockReturnValueOnce(rejectedAs('concurrent_change'))
+      .mockReturnValueOnce(of({ ...berlin, name: 'Typed' }));
+    await renderPage([berlin], { rename });
+    await renameOffice.submit();
+    expect(alertTexts()).toEqual([concurrentChange]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('heading', { name: 'Typed' })).toBeTruthy();
+    expect(alertTexts()).toEqual([]);
+  });
+
+  it('removes the message about an overlapping change when repeating the creation succeeds', async () => {
+    const create = vi
+      .fn()
+      .mockReturnValueOnce(rejectedAs('concurrent_change'))
+      .mockReturnValueOnce(of({ ...berlin, id: officeId('created'), name: 'Typed' }));
+    await renderPage([berlin], { create });
+    await createOffice.submit();
+    expect(alertTexts()).toEqual([concurrentChange]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create office' }));
+
+    expect(await screen.findByRole('heading', { name: 'Typed' })).toBeTruthy();
+    expect(alertTexts()).toEqual([]);
   });
 });
