@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeOpenedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomAddedConsumer) };
+            return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeOpenedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeRenamedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomAddedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomRenamedConsumer) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeOpenedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomAddedConsumer), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.OfficeOpened), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.RoomAdded) };
+            return new System.Type[] { typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeOpenedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeRenamedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomAddedConsumer), typeof(SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomRenamedConsumer), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.OfficeOpened), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.OfficeRenamed), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.RoomAdded), typeof(SmartSolutionsLab.Roomy.Contracts.Organization.RoomRenamed) };
         }
     }
 
@@ -35,13 +35,19 @@ namespace Internal.Generated.WolverineHandlers
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.EmployeeHiredHandler2091295710))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.OfficeOpenedHandler1198692181))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.OfficeRenamedHandler1915248954))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.RoomAddedHandler1922502089))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.RoomRenamedHandler1090902035))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.EmployeeHiredConsumer))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeOpenedConsumer))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.OfficeRenamedConsumer))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomAddedConsumer))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Attendance.Infrastructure.Messaging.RoomRenamedConsumer))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.OfficeOpened))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.OfficeRenamed))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.RoomAdded))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::SmartSolutionsLab.Roomy.Contracts.Organization.RoomRenamed))]
         public static void Pin()
         {
             // Intentionally empty. The [DynamicDependency] attributes above are the payload: they root the generated types for Native AOT, and [ModuleInitializer] guarantees this method is itself an ILC root.
