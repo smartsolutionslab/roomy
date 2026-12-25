@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
+using SmartSolutionsLab.Roomy.Contracts.Organization;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Api;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
@@ -62,9 +63,11 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
             => context.SaveChangesAsync(cancellationToken);
     }
 
-    private HttpClient ClientWithRoles(params string[] roles)
+    private HttpClient ClientWithRoles(params string[] roles) => ClientWithRoles(app, roles);
+
+    private static HttpClient ClientWithRoles(WebApplicationFactory<OrganizationApiHost> host, params string[] roles)
     {
-        var client = app.CreateClient();
+        var client = host.CreateClient();
         client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
         if (roles.Length > 0)
         {
@@ -281,7 +284,40 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
         body.ShouldNotBeNull().Code.ShouldNotBeNullOrEmpty();
     }
 
+    [Fact]
+    public async Task Renaming_an_office_that_is_renamed_meanwhile_is_rejected_as_a_conflict()
+    {
+        var office = await CreateOfficeAsync(ClientWithRoles("administrator"), $"Contested-{Guid.NewGuid():N}");
+        using var contested = AppWithOutbox<OfficeRenamedMeanwhileOutbox>();
+
+        var response = await ClientWithRoles(contested, "administrator").PatchAsJsonAsync($"/offices/{office.Id}/name", new Request.RenameOffice($"Late-{Guid.NewGuid():N}"), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        var body = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        body.ShouldNotBeNull().Code.ShouldBe("concurrent_change");
+    }
+
     public void Dispose() => app.Dispose();
+
+    private WebApplicationFactory<OrganizationApiHost> AppWithOutbox<TOutbox>()
+        where TOutbox : class, IIntegrationEventOutbox =>
+        app.WithWebHostBuilder(webHost => webHost.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IIntegrationEventOutbox>();
+            services.AddScoped<IIntegrationEventOutbox, TOutbox>();
+        }));
+
+    private sealed class OfficeRenamedMeanwhileOutbox : IIntegrationEventOutbox
+    {
+        public async Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
+        {
+            var office = integrationEvents.OfType<OfficeRenamed>().Single();
+            await context.Database.ExecuteSqlAsync(
+                $"UPDATE offices SET name = {office.OfficeId.ToString()}, name_version = name_version + 1 WHERE identifier = {office.OfficeId}",
+                cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
 
     private sealed record ErrorDto(string Code, string Message);
 }

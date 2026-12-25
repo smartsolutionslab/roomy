@@ -15,6 +15,7 @@ var connectionString = builder.Configuration.GetOrganizationConnectionString();
 builder.Services.AddOrganizationPersistence(connectionString)
     .AddOrganizationUseCases();
 builder.Services.AddCredentialEncryption(builder.Configuration);
+builder.Services.AddExceptionHandler<ConcurrentChangeExceptionHandler>();
 
 if (!builder.Configuration.IsEmittingOpenApiDocument())
 {
