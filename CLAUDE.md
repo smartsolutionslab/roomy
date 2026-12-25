@@ -363,7 +363,7 @@ When you change a convention or make an architectural call, update the relevant 
 the same change. Documentation drift is a defect.
 
 <!-- SPECKIT START -->
-Active feature plan: `specs/037-non-vacuous-architecture-tests/plan.md` (with `research.md`,
-`quickstart.md`). For technologies, project structure, and other important details for
-the current slice, read that plan and its design artifacts.
+Active feature plan: `specs/039-propagate-renames/plan.md`. For technologies, project
+structure, and other important details for the current slice, read that plan and its design
+artifacts.
 <!-- SPECKIT END -->

@@ -104,3 +104,4 @@ ADRs are written **before** the implementing code, not after.
 | [0073](0073-provisioning-failure-retry-policy.md) | Retry transient provisioning failures instead of swallowing them | Accepted |
 | [0074](0074-xunit-v3-4-on-vstest.md) | Move to xunit.v3 4 as one set, and keep running it under VSTest | Accepted |
 | [0075](0075-coverage-floor-checked-per-assembly-in-ci.md) | Check the coverage floor per assembly in CI, on the unit shard | Accepted |
+| [0076](0076-version-renames-to-order-integration-events.md) | Order events about changing state by a version from the publishing aggregate | Proposed |
