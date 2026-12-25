@@ -43,6 +43,29 @@ public sealed class OrganizationUnitOfWorkTests
     }
 
     [Fact]
+    public async Task Saving_drains_office_renamed_and_room_renamed_to_the_outbox_then_clears_them()
+    {
+        await using var context = NewContext();
+        var company = CompanyIdentifier.New();
+        var office = Office.Create(company, OfficeName.From("HQ"), Location.From("Berlin"));
+        var room = office.AddRoom(RoomName.From("A1"), Capacity.From(8)).Value;
+        office.ClearDomainEvents();
+        office.Rename(OfficeName.From("Headquarters"));
+        office.RenameRoom(room.Identifier, RoomName.From("Polaris"));
+        context.Add(office);
+        var outbox = new CapturingOutbox();
+
+        await new OrganizationUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        outbox.Published.ShouldBe(
+        [
+            new Contracts.Organization.OfficeRenamed(office.Identifier.Value, company.Value, "Headquarters", 1, occurredAt),
+            new Contracts.Organization.RoomRenamed(room.Identifier.Value, office.Identifier.Value, company.Value, "Polaris", 8, 1, occurredAt),
+        ]);
+        office.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Saving_drains_employee_hired_to_the_outbox_with_the_user_and_encrypted_credential()
     {
         await using var context = NewContext();

@@ -34,6 +34,11 @@ public sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
             .HasConversion(name => name.Value, value => OfficeName.From(value))
             .IsRequired();
 
+        builder.Property(office => office.NameVersion)
+            .HasConversion(version => version.Value, value => NameVersion.From(value))
+            .IsConcurrencyToken()
+            .IsRequired();
+
         builder.Property(office => office.Location)
             .HasConversion(location => location.Value, value => Location.From(value))
             .IsRequired();
@@ -55,6 +60,11 @@ public sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
 
             room.Property(entity => entity.Name)
                 .HasConversion(name => name.Value, value => RoomName.From(value))
+                .IsRequired();
+
+            room.Property(entity => entity.NameVersion)
+                .HasConversion(version => version.Value, value => NameVersion.From(value))
+                .IsConcurrencyToken()
                 .IsRequired();
 
             room.Property(entity => entity.Capacity)

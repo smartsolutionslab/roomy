@@ -12,6 +12,16 @@ public sealed class OfficePersistenceTests(PostgresDatabaseFixture fixture)
 {
     private static readonly CompanyIdentifier company = CompanyIdentifier.New();
 
+    private static async Task<Office> LoadAsync(OrganizationDbContext context, OfficeIdentifier identifier) =>
+        (await new OfficeRepository(context).GetByIdentifierAsync(identifier, TestContext.Current.CancellationToken)).Value;
+
+    private async Task RenameAsync(OfficeIdentifier identifier, Action<Office> rename)
+    {
+        await using var context = fixture.CreateContext();
+        rename(await LoadAsync(context, identifier));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
     private async Task PersistAsync(Office office)
     {
         await using var context = fixture.CreateContext();
@@ -35,6 +45,84 @@ public sealed class OfficePersistenceTests(PostgresDatabaseFixture fixture)
         found.Value.Location.ShouldBe(Location.From("Berlin"));
         found.Value.Rooms.Count.ShouldBe(2);
         found.Value.Capacity.ShouldBe(12);
+    }
+
+    [Fact]
+    public async Task Renames_are_stored_with_their_version()
+    {
+        var office = Office.Create(company, OfficeName.From("Renamed Office"), Location.From("Berlin"));
+        var room = office.AddRoom(RoomName.From("Aurora"), Capacity.From(8)).Value;
+        await PersistAsync(office);
+
+        await RenameAsync(office.Identifier, stored =>
+        {
+            stored.Rename(OfficeName.From("Twice Renamed Office"));
+            stored.RenameRoom(room.Identifier, RoomName.From("Polaris"));
+        });
+        await RenameAsync(office.Identifier, stored => stored.Rename(OfficeName.From("Renamed Office")));
+
+        await using var context = fixture.CreateContext();
+        var found = await LoadAsync(context, office.Identifier);
+        found.Name.ShouldBe(OfficeName.From("Renamed Office"));
+        found.NameVersion.ShouldBe(NameVersion.From(2));
+        found.Rooms.ShouldHaveSingleItem().NameVersion.ShouldBe(NameVersion.From(1));
+    }
+
+    [Fact]
+    public async Task The_later_of_two_overlapping_office_renames_is_rejected()
+    {
+        var office = Office.Create(company, OfficeName.From("Contested Office"), Location.From("Berlin"));
+        await PersistAsync(office);
+        await using var first = fixture.CreateContext();
+        await using var second = fixture.CreateContext();
+        (await LoadAsync(first, office.Identifier)).Rename(OfficeName.From("First Office Name"));
+        (await LoadAsync(second, office.Identifier)).Rename(OfficeName.From("Second Office Name"));
+
+        await first.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await Should.ThrowAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync(TestContext.Current.CancellationToken));
+
+        await using var context = fixture.CreateContext();
+        var stored = await LoadAsync(context, office.Identifier);
+        stored.Name.ShouldBe(OfficeName.From("First Office Name"));
+        stored.NameVersion.ShouldBe(NameVersion.From(1));
+    }
+
+    [Fact]
+    public async Task The_later_of_two_overlapping_room_renames_is_rejected()
+    {
+        var office = Office.Create(company, OfficeName.From("Contested Room Office"), Location.From("Berlin"));
+        var room = office.AddRoom(RoomName.From("Aurora"), Capacity.From(8)).Value;
+        await PersistAsync(office);
+        await using var first = fixture.CreateContext();
+        await using var second = fixture.CreateContext();
+        (await LoadAsync(first, office.Identifier)).RenameRoom(room.Identifier, RoomName.From("Polaris"));
+        (await LoadAsync(second, office.Identifier)).RenameRoom(room.Identifier, RoomName.From("Sirius"));
+
+        await first.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await Should.ThrowAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync(TestContext.Current.CancellationToken));
+
+        await using var context = fixture.CreateContext();
+        (await LoadAsync(context, office.Identifier)).Rooms.ShouldHaveSingleItem().Name.ShouldBe(RoomName.From("Polaris"));
+    }
+
+    [Fact]
+    public async Task Overlapping_renames_of_different_rooms_both_succeed()
+    {
+        var office = Office.Create(company, OfficeName.From("Shared Office"), Location.From("Berlin"));
+        var aurora = office.AddRoom(RoomName.From("Aurora"), Capacity.From(8)).Value;
+        var borealis = office.AddRoom(RoomName.From("Borealis"), Capacity.From(4)).Value;
+        await PersistAsync(office);
+        await using var first = fixture.CreateContext();
+        await using var second = fixture.CreateContext();
+        (await LoadAsync(first, office.Identifier)).RenameRoom(aurora.Identifier, RoomName.From("Polaris"));
+        (await LoadAsync(second, office.Identifier)).RenameRoom(borealis.Identifier, RoomName.From("Sirius"));
+
+        await first.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await second.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        await using var context = fixture.CreateContext();
+        (await LoadAsync(context, office.Identifier)).Rooms.Select(room => room.Name.Value)
+            .ShouldBe(["Polaris", "Sirius"], ignoreOrder: true);
     }
 
     [Fact]
