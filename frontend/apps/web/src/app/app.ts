@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -8,12 +8,14 @@ import { NavigationService, ThemeToggle, UserMenu } from '@roomy/shared-feature'
 import { AppLayout, Icon, RoomyLogo } from '@roomy/shared-ui';
 
 import { LanguageSwitcher } from './shell/language-switcher';
+import { SessionGate } from './shell/session-gate';
 import { Topbar } from './shell/topbar';
 
 @Component({
   selector: 'roomy-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -24,6 +26,7 @@ import { Topbar } from './shell/topbar';
     RoomyLogo,
     AppLayout,
     Icon,
+    SessionGate,
     Topbar,
   ],
   templateUrl: './app.html',
@@ -35,6 +38,7 @@ export class App {
   private readonly session = inject(SessionService);
   private readonly navigation = inject(NavigationService);
 
+  protected readonly sessionLoaded = this.session.loaded;
   protected readonly currentUser = this.session.currentUser;
   protected readonly mainNav = this.navigation.mainItems;
   protected readonly adminNav = this.navigation.adminItems;

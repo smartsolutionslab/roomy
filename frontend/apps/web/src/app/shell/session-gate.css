@@ -1,0 +1,14 @@
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--roomy-space-md);
+  align-items: center;
+  justify-content: center;
+  min-block-size: 100vh;
+  padding: var(--roomy-space-lg);
+  text-align: center;
+}
+
+.gate__mark {
+  --roomy-logo-size: 4rem;
+}
