@@ -29,4 +29,9 @@ export const organizationRoutes: Routes = [
     loadComponent: () =>
       import('./hire/hire-employee-page').then((module) => module.HireEmployeePage),
   },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'offices',
+  },
 ];

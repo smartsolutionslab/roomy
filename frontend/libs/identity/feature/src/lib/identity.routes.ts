@@ -21,4 +21,9 @@ export const identityRoutes: Routes = [
     },
     loadComponent: () => import('./admin/admin-users-page').then((module) => module.AdminUsersPage),
   },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'account',
+  },
 ];
