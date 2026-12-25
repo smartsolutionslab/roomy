@@ -17,6 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The one place that turns Keycloak's realm_access claim into role claims (ADR-0045). -->
+    <ProjectReference Include="../../libs/infrastructure-authentication/src/Roomy.Infrastructure.Authentication.csproj" />
     <ProjectReference Include="../../libs/service-defaults/Roomy.ServiceDefaults.csproj" />
     <ProjectReference Include="../../libs/shared-kernel/src/Roomy.SharedKernel.csproj" />
   </ItemGroup>

@@ -1,4 +1,7 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -25,6 +28,36 @@ public sealed class BffAuthenticationOptionsTests
         var options = ResolveOidcOptions();
 
         options.Authority.ShouldBe("http://localhost:8080/realms/roomy");
+    }
+
+    [Fact]
+    public async Task A_validated_token_carries_its_realm_roles_as_role_claims()
+    {
+        var principal = await ValidateAsync("""{"roles":["employee","administrator"]}""");
+
+        principal.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ShouldBe(["employee", "administrator"]);
+    }
+
+    [Theory]
+    [InlineData("not-json")]
+    [InlineData("""["administrator"]""")]
+    public async Task A_validated_token_with_a_malformed_realm_access_claim_carries_no_role(string realmAccess)
+    {
+        var principal = await ValidateAsync(realmAccess);
+
+        principal.FindAll(ClaimTypes.Role).ShouldBeEmpty();
+    }
+
+    private static async Task<ClaimsPrincipal> ValidateAsync(string realmAccess)
+    {
+        var options = ResolveOidcOptions();
+        var scheme = new AuthenticationScheme(BffAuthenticationExtensions.OidcScheme, displayName: null, typeof(OpenIdConnectHandler));
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim("realm_access", realmAccess)], "Test"));
+
+        await options.Events.TokenValidated(
+            new TokenValidatedContext(new DefaultHttpContext(), scheme, options, principal, new AuthenticationProperties()));
+
+        return principal;
     }
 
     private static OpenIdConnectOptions ResolveOidcOptions()

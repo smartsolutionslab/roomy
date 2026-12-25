@@ -3,10 +3,9 @@ using System.Text.Json;
 
 namespace SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 
-// Keycloak carries realm roles in a nested `realm_access.roles` array, which the JWT handler surfaces as a
+// Keycloak carries realm roles in a nested `realm_access.roles` array, which the token handlers surface as a
 // single JSON-valued claim rather than individual role claims. The admin authorization policy gates on
-// RequireRole, so the host flattens those roles to ClaimTypes.Role claims on the BFF-forwarded token
-// (ADR-0013). Login and session remain the BFF's concern; this only shapes claims for authorization.
+// RequireRole, so the gateway and the context APIs flatten those roles to ClaimTypes.Role claims (ADR-0013).
 public static class KeycloakRealmRoles
 {
     private const string RealmAccessClaim = "realm_access";
@@ -15,22 +14,39 @@ public static class KeycloakRealmRoles
     {
         if (principal?.Identity is not ClaimsIdentity identity) return;
 
-        var realmAccess = identity.FindFirst(RealmAccessClaim)?.Value;
-        if (string.IsNullOrEmpty(realmAccess)) return;
-
-        using var document = JsonDocument.Parse(realmAccess);
-        if (!document.RootElement.TryGetProperty("roles", out var roles) || roles.ValueKind != JsonValueKind.Array)
+        foreach (var role in ReadRoles(identity.FindFirst(RealmAccessClaim)?.Value))
         {
-            return;
-        }
-
-        foreach (var role in roles.EnumerateArray())
-        {
-            var name = role.GetString();
-            if (!string.IsNullOrEmpty(name) && !identity.HasClaim(ClaimTypes.Role, name))
+            if (!identity.HasClaim(ClaimTypes.Role, role))
             {
-                identity.AddClaim(new Claim(ClaimTypes.Role, name));
+                identity.AddClaim(new Claim(ClaimTypes.Role, role));
             }
+        }
+    }
+
+    private static string[] ReadRoles(string? realmAccess)
+    {
+        if (string.IsNullOrWhiteSpace(realmAccess)) return [];
+
+        try
+        {
+            using var document = JsonDocument.Parse(realmAccess);
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return [];
+            if (!document.RootElement.TryGetProperty("roles", out var roles) || roles.ValueKind != JsonValueKind.Array) return [];
+
+            return
+            [
+                .. roles.EnumerateArray()
+                    .Where(role => role.ValueKind == JsonValueKind.String)
+                    .Select(role => role.GetString())
+                    .OfType<string>()
+                    .Where(name => !string.IsNullOrWhiteSpace(name)),
+            ];
+        }
+        // Text that is not valid Unicode surfaces as ArgumentException from Parse and as
+        // InvalidOperationException from GetString, not as JsonException.
+        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException)
+        {
+            return [];
         }
     }
 }
