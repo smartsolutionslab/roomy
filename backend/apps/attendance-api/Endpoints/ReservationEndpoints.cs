@@ -120,7 +120,7 @@ public static class ReservationEndpoints
         ClaimsPrincipal principal,
         AttendanceApiOptions options,
         IEmployeeDirectory employees,
-        ICommandHandler<ReservePlace, ReservationIdentifier> commandHandler,
+        ICommandHandler<ReservePlace, ReservedPlace> commandHandler,
         CancellationToken cancellationToken)
     {
         var actor = await CurrentActorAsync(principal, employees, cancellationToken);
@@ -134,15 +134,14 @@ public static class ReservationEndpoints
             CompanyIdentifier.From(options.CompanyId),
             employee,
             actor.Value,
-            OfficeIdentifier.From(request.OfficeId),
             RoomIdentifier.From(request.RoomId),
             BookingDate.From(request.Date),
             principal.IsAdministrator());
         var result = await commandHandler.HandleAsync(command, cancellationToken);
 
         return result.ToCreated(
-            reservationId => $"/reservations/{reservationId.Value}",
-            reservationId => request.ToResponse(reservationId, employee));
+            reserved => $"/reservations/{reserved.Reservation.Value}",
+            reserved => request.ToResponse(reserved, employee));
     }
 
     private static async Task<IResult> CancelAsync(

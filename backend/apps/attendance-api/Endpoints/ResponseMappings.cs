@@ -1,3 +1,4 @@
+using SmartSolutionsLab.Roomy.Attendance.Application.Commands;
 using SmartSolutionsLab.Roomy.Attendance.Application.Queries;
 using SmartSolutionsLab.Roomy.Attendance.Domain.AttendanceDays;
 using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
@@ -24,8 +25,8 @@ internal static class ResponseMappings
 
     extension(Request.Reserve request)
     {
-        public Response.Reservation ToResponse(ReservationIdentifier reservation, EmployeeIdentifier employee) =>
-            new(reservation.Value, request.OfficeId, request.RoomId, request.Date, employee.Value);
+        public Response.Reservation ToResponse(ReservedPlace reserved, EmployeeIdentifier employee) =>
+            new(reserved.Reservation.Value, reserved.Office.Value, request.RoomId, request.Date, employee.Value);
     }
 
     extension(MyReservationView reservation)

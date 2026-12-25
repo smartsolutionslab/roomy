@@ -121,7 +121,7 @@ describe('OnBehalfPage', () => {
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
 
-    expect(received).toEqual(['o1', 'r1', '2026-06-08', 'e1']);
+    expect(received).toEqual(['r1', '2026-06-08', 'e1']);
   });
 
   it("cancels the employee's upcoming reservation and announces", async () => {

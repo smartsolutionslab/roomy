@@ -62,15 +62,9 @@ export class AttendanceGateway {
     }).pipe(map((response) => toOccupancyDays(response.body)));
   }
 
-  reserve(
-    office: OfficeId,
-    room: RoomId,
-    date: string,
-    onBehalfOf?: EmployeeId,
-  ): Observable<ReservationId> {
+  reserve(room: RoomId, date: string, onBehalfOf?: EmployeeId): Observable<ReservationId> {
     return reserve(this.http, this.config.rootUrl, {
       body: {
-        officeId: office,
         roomId: room,
         date,
         onBehalfOf,

@@ -48,7 +48,7 @@ public static class AttendanceInfrastructureServiceCollectionExtensions
 
     public static IServiceCollection AddAttendanceUseCases(this IServiceCollection services)
     {
-        services.AddScoped<ICommandHandler<ReservePlace, ReservationIdentifier>, ReservePlaceHandler>();
+        services.AddScoped<ICommandHandler<ReservePlace, ReservedPlace>, ReservePlaceHandler>();
         services.AddScoped<ICommandHandler<CancelReservation>, CancelReservationHandler>();
         services.AddScoped<IQueryHandler<ViewDayReservations, IReadOnlyList<ReservationView>>, ViewDayReservationsHandler>();
         services.AddScoped<IQueryHandler<ViewOccupancy, IReadOnlyList<OccupancyView>>, ViewOccupancyHandler>();

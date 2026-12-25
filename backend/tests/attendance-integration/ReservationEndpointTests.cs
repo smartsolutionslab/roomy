@@ -67,6 +67,32 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
         var created = await response.Content.ReadFromJsonAsync<ReservationDto>(TestContext.Current.CancellationToken);
         created.ShouldNotBeNull();
         created.ReservationId.ShouldNotBe(Guid.Empty);
+        created.OfficeId.ShouldBe(roomDirectory.Office);
+    }
+
+    [Fact]
+    public async Task An_office_sent_by_an_older_client_is_ignored_in_favour_of_the_rooms_own_office()
+    {
+        roomDirectory.Capacity = 8;
+        var date = monday.AddDays(9);
+        var subject = Guid.NewGuid();
+        var olderBody = new { OfficeId = Guid.NewGuid(), RoomId = Guid.NewGuid(), Date = date };
+
+        var response = await ClientForSubject(subject)
+            .PostAsJsonAsync("/reservations", olderBody, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var created = await response.Content.ReadFromJsonAsync<ReservationDto>(TestContext.Current.CancellationToken);
+        created!.OfficeId.ShouldBe(roomDirectory.Office);
+
+        var day = await ClientForSubject(subject)
+            .GetFromJsonAsync<PageDto<ReservationDto>>(ViewUrl(date), TestContext.Current.CancellationToken);
+        day!.Items.Single(reservation => reservation.ReservationId == created.ReservationId)
+            .OfficeId.ShouldBe(roomDirectory.Office);
+
+        var mine = await ClientForSubject(subject)
+            .GetFromJsonAsync<PageDto<MyReservationDto>>("/reservations/mine", TestContext.Current.CancellationToken);
+        mine!.Items.ShouldHaveSingleItem().OfficeId.ShouldBe(roomDirectory.Office);
     }
 
     [Fact]
@@ -75,14 +101,13 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
         roomDirectory.Capacity = 1;
         var date = monday.AddDays(1);
         var room = Guid.NewGuid();
-        var office = Guid.NewGuid();
 
         var first = await ClientForSubject(Guid.NewGuid())
-            .PostAsJsonAsync("/reservations", new ReserveBody(office, room, date), TestContext.Current.CancellationToken);
+            .PostAsJsonAsync("/reservations", new ReserveBody(room, date), TestContext.Current.CancellationToken);
         first.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var second = await ClientForSubject(Guid.NewGuid())
-            .PostAsJsonAsync("/reservations", new ReserveBody(office, room, date), TestContext.Current.CancellationToken);
+            .PostAsJsonAsync("/reservations", new ReserveBody(room, date), TestContext.Current.CancellationToken);
 
         second.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         var error = await second.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
@@ -167,7 +192,7 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
     public async Task Reserving_on_behalf_of_another_employee_as_a_non_admin_is_forbidden()
     {
         roomDirectory.Capacity = 8;
-        var body = new ReserveBody(Guid.NewGuid(), Guid.NewGuid(), monday.AddDays(8), OnBehalfOf: Guid.NewGuid());
+        var body = new ReserveBody(Guid.NewGuid(), monday.AddDays(8), OnBehalfOf: Guid.NewGuid());
 
         var response = await ClientForSubject(Guid.NewGuid())
             .PostAsJsonAsync("/reservations", body, TestContext.Current.CancellationToken);
@@ -182,7 +207,7 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
     {
         roomDirectory.Capacity = 8;
         var target = Guid.NewGuid();
-        var body = new ReserveBody(Guid.NewGuid(), Guid.NewGuid(), monday.AddDays(9), OnBehalfOf: target);
+        var body = new ReserveBody(Guid.NewGuid(), monday.AddDays(9), OnBehalfOf: target);
 
         var response = await AdminClientForSubject(Guid.NewGuid())
             .PostAsJsonAsync("/reservations", body, TestContext.Current.CancellationToken);
@@ -295,9 +320,9 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
         return client;
     }
 
-    private static ReserveBody Booking(DateOnly date) => new(Guid.NewGuid(), Guid.NewGuid(), date);
+    private static ReserveBody Booking(DateOnly date) => new(Guid.NewGuid(), date);
 
-    private sealed record ReserveBody(Guid OfficeId, Guid RoomId, DateOnly Date, Guid? OnBehalfOf = null);
+    private sealed record ReserveBody(Guid RoomId, DateOnly Date, Guid? OnBehalfOf = null);
 
     private sealed record ReservationDto(Guid ReservationId, Guid OfficeId, Guid RoomId, DateOnly Date, Guid EmployeeId);
 
@@ -317,9 +342,13 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
     {
         public int? Capacity { get; set; } = 8;
 
-        public Task<Result<RoomCapacity>> FindCapacityAsync(RoomIdentifier room, CancellationToken cancellationToken) =>
+        public Guid Office { get; } = Guid.CreateVersion7();
+
+        public Task<Result<RoomDirectoryEntry>> FindAsync(RoomIdentifier room, CancellationToken cancellationToken) =>
             Task.FromResult(Capacity is null
-                ? Result.Failure<RoomCapacity>(Error.NotFound("unknown_room", "The room is not known."))
-                : Result.Success(RoomCapacity.From(Capacity.Value)));
+                ? Result.Failure<RoomDirectoryEntry>(Error.NotFound("unknown_room", "The room is not known."))
+                : Result.Success(new RoomDirectoryEntry(
+                    RoomReference.From(OfficeIdentifier.From(Office), room),
+                    RoomCapacity.From(Capacity.Value))));
     }
 }

@@ -8,7 +8,7 @@ namespace SmartSolutionsLab.Roomy.Attendance.Infrastructure.ReadModels.Rooms;
 
 public sealed class RoomDirectory(AttendanceDbContext context) : IRoomDirectory
 {
-    public async Task<Result<RoomCapacity>> FindCapacityAsync(RoomIdentifier room, CancellationToken cancellationToken)
+    public async Task<Result<RoomDirectoryEntry>> FindAsync(RoomIdentifier room, CancellationToken cancellationToken)
     {
         var known = await context.Rooms
             .AsNoTracking()
@@ -17,6 +17,8 @@ public sealed class RoomDirectory(AttendanceDbContext context) : IRoomDirectory
 
         return known is null
             ? AttendanceReadModelErrors.UnknownRoom()
-            : RoomCapacity.From(known.Capacity);
+            : new RoomDirectoryEntry(
+                RoomReference.From(OfficeIdentifier.From(known.OfficeId), room),
+                RoomCapacity.From(known.Capacity));
     }
 }

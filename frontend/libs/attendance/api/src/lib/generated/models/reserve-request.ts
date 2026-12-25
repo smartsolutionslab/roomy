@@ -3,7 +3,6 @@
 
 export interface ReserveRequest {
   date: string;
-  officeId: string;
   onBehalfOf?: (string | null);
   roomId: string;
 }
