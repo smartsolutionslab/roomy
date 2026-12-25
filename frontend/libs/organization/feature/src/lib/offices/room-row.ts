@@ -18,6 +18,7 @@ export class RoomRow {
   readonly renaming = input(false);
   readonly form = input.required<TextFormGroup>();
   readonly conflict = input(false);
+  readonly concurrentChange = input(false);
   readonly failed = input(false);
   readonly rename = output();
   readonly save = output();

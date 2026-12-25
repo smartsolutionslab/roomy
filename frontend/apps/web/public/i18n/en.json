@@ -102,6 +102,7 @@
       "save": "Save",
       "cancel": "Cancel",
       "nameConflict": "An office with that name already exists.",
+      "concurrentChange": "Someone else changed this at the same time. Please reload the page or try again.",
       "notFound": "That office no longer exists.",
       "error": "We could not save the change. Please try again.",
       "updated": "Office {{name}} updated."

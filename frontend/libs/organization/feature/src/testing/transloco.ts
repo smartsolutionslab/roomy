@@ -33,6 +33,8 @@ const english = {
       save: 'Save',
       cancel: 'Cancel',
       nameConflict: 'An office with that name already exists.',
+      concurrentChange:
+        'Someone else changed this at the same time. Please reload the page or try again.',
       notFound: 'That office no longer exists.',
       error: 'We could not save the change. Please try again.',
       updated: 'Office {{name}} updated.',
@@ -104,6 +106,8 @@ const german = {
       save: 'Speichern',
       cancel: 'Abbrechen',
       nameConflict: 'Ein Büro mit diesem Namen existiert bereits.',
+      concurrentChange:
+        'Jemand anderes hat dies gleichzeitig geändert. Bitte die Seite neu laden oder erneut versuchen.',
       notFound: 'Dieses Büro existiert nicht mehr.',
       error: 'Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.',
       updated: 'Büro {{name}} aktualisiert.',

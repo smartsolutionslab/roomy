@@ -11,6 +11,10 @@
       [show]="conflict()"
       [message]="translate('organization.create.nameConflict')"
     />
+    <roomy-field-error
+      [show]="concurrentChange()"
+      [message]="translate('organization.edit.concurrentChange')"
+    />
     <roomy-field-error [show]="failed()" [message]="translate('organization.create.error')" />
     <button roomyButton variant="accent" type="submit">
       {{ translate('organization.create.submit') }}

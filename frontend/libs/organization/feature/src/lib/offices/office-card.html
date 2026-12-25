@@ -8,6 +8,10 @@
       [show]="editConflict()"
       [message]="translate('organization.edit.nameConflict')"
     />
+    <roomy-field-error
+      [show]="editConcurrentChange()"
+      [message]="translate('organization.edit.concurrentChange')"
+    />
     <roomy-field-error [show]="editFailed()" [message]="translate('organization.edit.error')" />
     <div class="offices__actions">
       <button roomyButton variant="accent" type="submit">
@@ -28,6 +32,10 @@
     <roomy-form-field [label]="translate('organization.edit.locationLabel')">
       <input type="text" formControlName="value" />
     </roomy-form-field>
+    <roomy-field-error
+      [show]="editConcurrentChange()"
+      [message]="translate('organization.edit.concurrentChange')"
+    />
     <roomy-field-error [show]="editFailed()" [message]="translate('organization.edit.error')" />
     <div class="offices__actions">
       <button roomyButton variant="accent" type="submit">
@@ -62,6 +70,7 @@
         [renaming]="isRenamingRoom(room)"
         [form]="textForm()"
         [conflict]="editConflict()"
+        [concurrentChange]="editConcurrentChange()"
         [failed]="editFailed()"
         (rename)="roomRenameOpen.emit(room)"
         (save)="roomNameSave.emit(room)"
@@ -89,6 +98,10 @@
     <roomy-field-error
       [show]="editConflict()"
       [message]="translate('organization.rooms.nameConflict')"
+    />
+    <roomy-field-error
+      [show]="editConcurrentChange()"
+      [message]="translate('organization.edit.concurrentChange')"
     />
     <roomy-field-error [show]="editFailed()" [message]="translate('organization.rooms.error')" />
     <div class="offices__actions">
