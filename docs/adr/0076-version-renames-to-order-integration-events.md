@@ -1,6 +1,6 @@
 # 0076. Order events about changing state by a version from the publishing aggregate
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Deciders:** Heiko Weiß
 
