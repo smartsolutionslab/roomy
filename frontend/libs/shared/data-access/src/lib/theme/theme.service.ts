@@ -1,46 +1,56 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, inject, signal } from '@angular/core';
+import { computed, Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'light' | 'dark';
 
 // Owns the light/dark colour theme. The resolved preference is reflected onto a `data-theme` attribute
-// on <html>, which the global token sheet keys off (styles.css). On first visit with no stored choice it
-// follows the OS `prefers-color-scheme`; an explicit toggle is persisted to localStorage and wins from
-// then on. Access to `localStorage`/`matchMedia` goes through the injected document and is guarded so the
+// on <html>, which the global token sheet keys off (styles.css). With no stored choice it follows the OS
+// `prefers-color-scheme`, also when that changes; an explicit toggle is persisted to localStorage and wins
+// from then on. The inline script in the app's index.html resolves the theme the same way before the first
+// paint. Access to `localStorage`/`matchMedia` goes through the injected document and is guarded so the
 // service is safe under zoneless/SSR where those globals may be absent.
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private static readonly storageKey = 'roomy.theme';
 
   private readonly document = inject(DOCUMENT);
-  private readonly themeState = signal<ThemePreference>(this.resolveInitialTheme());
+  private readonly darkSystem = this.document.defaultView?.matchMedia?.(
+    '(prefers-color-scheme: dark)',
+  );
+  private readonly systemTheme = signal(this.readSystemTheme());
+  private readonly chosenTheme = signal(this.readStoredTheme());
 
-  readonly theme = this.themeState.asReadonly();
+  readonly theme = computed(() => this.chosenTheme() ?? this.systemTheme());
 
   constructor() {
-    this.apply(this.themeState());
+    this.apply();
+    this.darkSystem?.addEventListener('change', () => {
+      this.systemTheme.set(this.readSystemTheme());
+      this.apply();
+    });
   }
 
   toggle(): void {
-    this.set(this.themeState() === 'dark' ? 'light' : 'dark');
+    this.set(this.theme() === 'dark' ? 'light' : 'dark');
   }
 
   set(theme: ThemePreference): void {
-    this.themeState.set(theme);
+    this.chosenTheme.set(theme);
     this.persist(theme);
-    this.apply(theme);
+    this.apply();
   }
 
-  private resolveInitialTheme(): ThemePreference {
-    const stored = this.readStoredTheme();
-    if (stored) return stored;
-
-    const prefersDark = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
-    return prefersDark?.matches ? 'dark' : 'light';
+  private readSystemTheme(): ThemePreference {
+    return this.darkSystem?.matches ? 'dark' : 'light';
   }
 
-  private apply(theme: ThemePreference): void {
+  private apply(): void {
+    const theme = this.theme();
     this.document.documentElement.setAttribute('data-theme', theme);
+
+    const themeColor = this.document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const color = themeColor?.dataset[theme];
+    if (themeColor && color) themeColor.content = color;
   }
 
   private readStoredTheme(): ThemePreference | null {
