@@ -46,6 +46,12 @@ public class SearchTermTests
     }
 
     [Fact]
+    public void A_term_with_a_NUL_character_is_rejected()
+    {
+        Should.Throw<ArgumentException>(() => SearchTerm.From("Han\0nah"));
+    }
+
+    [Fact]
     public void Length_is_measured_after_trimming()
     {
         var paddedToOverLength = $"  {new string('a', SearchTerm.MaxLength)}  ";
