@@ -4,11 +4,14 @@ using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Identity.Application.Commands;
 using SmartSolutionsLab.Roomy.Identity.Application.Commands.Handlers;
 using SmartSolutionsLab.Roomy.Identity.Application.Ports;
+using SmartSolutionsLab.Roomy.Identity.Application.Queries;
+using SmartSolutionsLab.Roomy.Identity.Application.Queries.Handlers;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Persistence;
 using SmartSolutionsLab.Roomy.Infrastructure.Persistence.EfCore;
 using SmartSolutionsLab.Roomy.SharedKernel.Guards;
+using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 
 namespace SmartSolutionsLab.Roomy.Identity.Infrastructure;
 
@@ -42,7 +45,10 @@ public static class IdentityInfrastructureServiceCollectionExtensions
     public static IServiceCollection AddIdentityUseCases(this IServiceCollection services)
     {
         services.AddScoped<ICommandHandler<RegisterUser>, RegisterUserHandler>()
-            .AddScoped<ICommandHandler<GrantAdministrator>, GrantAdministratorHandler>();
+            .AddScoped<ICommandHandler<GrantAdministrator>, GrantAdministratorHandler>()
+            .AddScoped<IQueryHandler<ListUsers, Page<User>>, ListUsersHandler>()
+            .AddScoped<IQueryHandler<GetUser, User>, GetUserHandler>()
+            .AddScoped<IQueryHandler<GetCurrentAccount, User>, GetCurrentAccountHandler>();
 
         return services;
     }
