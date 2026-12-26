@@ -10,6 +10,7 @@ public abstract class RoomyDbContext(DbContextOptions options) : DbContext(optio
 
         ConfigureContext(modelBuilder);
 
+        ValueObjectConvention.Apply(modelBuilder);
         SnakeCaseNamingConvention.Apply(modelBuilder);
     }
 

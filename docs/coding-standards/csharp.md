@@ -194,6 +194,9 @@ extend the architecture decisions in ADR-0003 (Clean Architecture + DDD) and ADR
   null. A `Get…` that is expected to hit returns `Result<T>`; never a bare `T?`. The same
   applies to application services and ports (they already return `Result`/`Result<T>`).
 - Never leak `IQueryable` out of `infrastructure`.
+- **No `HasConversion` for a plain value object.** `RoomyDbContext` adds the converter for every mapped
+  value object with a `Value` of type `Guid`, `string` or `int` and a `From` factory. Write one only for
+  another mapping, such as `User.Role` or an enum stored as text.
 - **Mutate an event-sourced aggregate through the repository, not a hand-rolled loop.** Optimistic
   concurrency (reload-decide-save, retry on conflict, give up after a bounded number of attempts) is a
   persistence concern: the repository exposes a `MutateAsync(id, decide, ct)` that applies the
