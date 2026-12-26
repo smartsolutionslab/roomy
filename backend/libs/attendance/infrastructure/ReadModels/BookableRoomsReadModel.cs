@@ -14,14 +14,11 @@ public sealed class BookableRoomsReadModel(AttendanceDbContext context) : IBooka
 
         var rows = await context.Rooms.AsNoTracking()
             .Where(room => room.CompanyId == companyId)
-            .GroupJoin(
+            .LeftJoin(
                 context.Offices.AsNoTracking(),
                 room => room.OfficeId,
                 office => office.OfficeId,
-                (room, offices) => new { room, offices })
-            .SelectMany(
-                joined => joined.offices.DefaultIfEmpty(),
-                (joined, office) => new { joined.room, office })
+                (room, office) => new { room, office })
             .OrderBy(row => row.office != null ? row.office.Name : string.Empty)
             .ThenBy(row => row.room.Name)
             .Select(row => new

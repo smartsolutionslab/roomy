@@ -22,18 +22,15 @@ public sealed class OccupancyReadModel(AttendanceDbContext context) : IOccupancy
         var occupantRows = await context.Reservations.AsNoTracking()
             .Where(reservation => reservation.CompanyId == companyId && roomIds.Contains(reservation.RoomId))
             .WithinRange(range)
-            .GroupJoin(
+            .LeftJoin(
                 context.Employees.AsNoTracking(),
                 reservation => reservation.EmployeeId,
                 employee => employee.EmployeeId,
-                (reservation, matched) => new { reservation, matched })
-            .SelectMany(
-                joined => joined.matched.DefaultIfEmpty(),
-                (joined, employee) => new
+                (reservation, employee) => new
                 {
-                    joined.reservation.Date,
-                    joined.reservation.RoomId,
-                    joined.reservation.EmployeeId,
+                    reservation.Date,
+                    reservation.RoomId,
+                    reservation.EmployeeId,
                     Name = employee != null ? employee.DisplayName : string.Empty,
                 })
             .ToListAsync(cancellationToken)
@@ -74,13 +71,13 @@ public sealed class OccupancyReadModel(AttendanceDbContext context) : IOccupancy
             return (known.OfficeId, await OfficeNameAsync(known.OfficeId, cancellationToken).ConfigureAwait(false), [known]);
         }
 
-        var officeId = scope.Office!.Value;
+        Guid officeId = scope.Office!.Value;
         var office = await context.Offices.AsNoTracking()
-            .SingleOrDefaultAsync(candidate => candidate.OfficeId.Equals(officeId), cancellationToken).ConfigureAwait(false);
-        if (office is null) return Error.NotFound("unknown_office", "The office is not known to the attendance service yet.");
+            .SingleOrDefaultAsync(candidate => candidate.OfficeId == officeId, cancellationToken).ConfigureAwait(false);
+        if (office is null) return AttendanceReadModelErrors.UnknownOffice();
 
         var officeRooms = await context.Rooms.AsNoTracking()
-            .Where(candidate => candidate.OfficeId.Equals(officeId))
+            .Where(candidate => candidate.OfficeId == officeId)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
         return (officeId, office.Name, officeRooms);
@@ -89,7 +86,7 @@ public sealed class OccupancyReadModel(AttendanceDbContext context) : IOccupancy
     private async Task<string> OfficeNameAsync(Guid officeId, CancellationToken cancellationToken)
     {
         var office = await context.Offices.AsNoTracking()
-            .SingleOrDefaultAsync(candidate => candidate.OfficeId.Equals(officeId), cancellationToken)
+            .SingleOrDefaultAsync(candidate => candidate.OfficeId == officeId, cancellationToken)
             .ConfigureAwait(false);
         return office?.Name ?? string.Empty;
     }

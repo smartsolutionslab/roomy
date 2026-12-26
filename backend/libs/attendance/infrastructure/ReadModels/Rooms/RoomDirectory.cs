@@ -11,8 +11,9 @@ public sealed class RoomDirectory(AttendanceDbContext context) : IRoomDirectory
     public async Task<Result<RoomDirectoryEntry>> FindAsync(RoomIdentifier room, CancellationToken cancellationToken)
     {
         var known = await context.Rooms
-            .AsNoTracking()
-            .SingleOrDefaultAsync(candidate => candidate.RoomId == room.Value, cancellationToken)
+            .Where(candidate => candidate.RoomId == room.Value)
+            .Select(candidate => new { candidate.OfficeId, candidate.Capacity })
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
         return known is null
