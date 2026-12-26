@@ -15,7 +15,7 @@ each acceptance criterion lands as a failing test *before* its implementation (R
 ## Conventions / paths
 
 - Backend libs: `backend/libs/<context>/{domain,application,infrastructure}`; hosts: `backend/apps/<context>-api`.
-- Frontend libs: `backend/libs/<context>/{feature,ui,data-access}`; SPA: `apps/web`.
+- Frontend libs: `frontend/libs/<context>/{feature,api}`; SPA: `frontend/apps/web`.
 - Backend tests against **real Postgres** (Aspire fixture, no SQLite). Architecture tests already
   reference attendance + organization layers — **no new project reference needed**.
 
@@ -101,27 +101,29 @@ non-admin → 403; blank `q` → stable name order.
 
 - [ ] T011 [P] [US2] RED integration tests in `backend/tests/organization-integration/EmployeeEndpointsTests.cs`:
   `GET /employees` returns `{ items, nextCursor }`; ranks a typo'd `q` (SC-002); blank `q` lists in
-  stable name order; `q` > 100 / bad cursor ⇒ 400; non-admin ⇒ 403; `POST /employees` unaffected.
+  stable name order; `q` > 100 / bad cursor ⇒ 400; non-admin ⇒ 403; `POST /employees` unaffected. RED unit tests
+  for the handler in `backend/tests/organization/Features/ListEmployeesTests.cs`, and for a NUL character in
+  `SearchTermTests`.
 
 ### Implementation (GREEN)
 
-- [ ] T012 [US2] EF migration on the **organization DB** in
+- [ ] T012 [US2] EF migration `AddEmployeeNameTrigramSearch` on the **organization DB** in
   `backend/libs/organization/infrastructure/Persistence/Migrations/` — `pg_trgm` + `unaccent` +
   `immutable_unaccent` wrapper + GIN trigram index on `immutable_unaccent(name)`.
-- [ ] T013 [US2] New read port `IEmployeeDirectory.SearchAsync(SearchTerm term, PageRequest request, ct)
-  → Result<Page<EmployeeListItem>>` and `EmployeeListItem(EmployeeIdentifier Employee, string Name)`
-  in `backend/libs/organization/application/Ports/` + `…/UseCases/`. Write-side `IEmployeeRepository`
-  untouched.
+- [ ] T013 [US2] New read port `IEmployeeDirectory.GetAsync(SearchTerm term, PageRequest request, ct)
+  → Page<EmployeeListItem>` in `backend/libs/organization/application/Ports/` and
+  `EmployeeListItem(EmployeeIdentifier Employee, EmployeeName Name)` in `…/Queries/` (ADR-0051). Write-side
+  `IEmployeeRepository` untouched.
 - [ ] T014 [US2] Infra impl `EmployeeDirectory` (raw-SQL keyset + word-similarity, same shape as
-  attendance) in `backend/libs/organization/infrastructure/Persistence/EmployeeDirectory.cs`; register in the
-  organization composition root DI.
-- [ ] T015 [US2] `ListEmployees` query + handler in `backend/libs/organization/application/UseCases/`.
+  attendance) in `backend/libs/organization/infrastructure/ReadModels/Employees/`; registered in
+  `AddOrganizationPersistence`.
+- [ ] T015 [US2] `ListEmployees` query + handler in `backend/libs/organization/application/Queries[/Handlers]`.
 - [ ] T016 [US2] New `GET /employees` in `backend/apps/organization-api/Endpoints/EmployeeEndpoints.cs` —
   admin-only (403 otherwise), optional `q` via `SearchTerm.From` (400 on failure), concrete
-  `EmployeePage`/`EmployeeResponse` records, `operationId` `ListEmployees`. `POST /employees`
+  `Response.Page.Employee`/`Response.Employee` records, `operationId` `ListEmployees`. `POST /employees`
   unchanged.
 - [ ] T017 [US2] Re-emit organization OpenAPI (`backend/apps/organization-api/Roomy.Organization.Api.json`) +
-  `pnpm nx run organization-data-access:generate-client`; commit (drift gate).
+  `pnpm nx run organization-api:generate-client`; commit (drift gate).
 
 **Checkpoint**: US2 independently shippable.
 
@@ -136,24 +138,21 @@ operable; DE/EN labels render.
 
 ### Tests (RED first)
 
-- [ ] T018 [P] [US3] RED `@testing-library/angular` specs for the **attendance** picker search box
-  (typing filters + re-ranks, clearing restores full list, scroll appends next page in similarity
-  order, control focusable + labelled, DE/EN) in `libs/attendance/feature/...spec.ts`.
-- [ ] T019 [P] [US3] RED specs for the **organization** directory view (same behaviours) in
-  `libs/organization/feature/...spec.ts`.
+- [ ] T018 [P] [US3] RED specs for what the **attendance** picker lacks — further matches while scrolling and the
+  announced count — in `frontend/libs/shared/ui/src/lib/combobox/combobox.spec.ts` and
+  `frontend/libs/attendance/feature/src/lib/on-behalf/on-behalf-page.spec.ts`. Typing, clearing, focus and label
+  were covered already.
+- [ ] T019 [P] [US3] RED specs for the **organization** directory view (typing, clearing, scrolling, focusable +
+  labelled, announced count, DE/EN) in `frontend/libs/organization/feature/src/lib/directory/`.
 
 ### Implementation (GREEN)
 
-- [ ] T020 [US3] Extend the attendance employee-picker data-access facade with the `q` param and
-  **reset the cursor when `q` changes** in `libs/attendance/data-access/`.
-- [ ] T021 [US3] Add an organization employees data-access facade for `GET /employees` (`q` + cursor)
-  in `libs/organization/data-access/`.
-- [ ] T022 [US3] Add a debounced search box (signal `input`) to the attendance on-behalf picker view
-  in `libs/attendance/feature/`, wired to the `@roomy/shared-ui` infinite list.
-- [ ] T023 [US3] Add the organization directory feature view + route with the same search box in
-  `libs/organization/feature/` (+ route registration in `apps/web`).
-- [ ] T024 [P] [US3] Add DE + EN Transloco keys (label, placeholder, "no results", result-count
-  announcement) for both search boxes; verify WCAG 2.2 AA labelling/announcement (ADR-0024).
+- [ ] T020 [US3] The attendance gateway takes `q`, and the picker restarts paging when it changes (done with
+  specs 044 and 047).
+- [ ] T021 [US3] `EmployeesGateway.list(query, cursor)` for `GET /employees` in `frontend/libs/organization/api/`.
+- [ ] T022 [US3] The picker's combobox asks for the next page near the end of its list and announces the count.
+- [ ] T023 [US3] Directory page + route + navigation entry in `frontend/libs/organization/feature/`.
+- [ ] T024 [P] [US3] DE + EN Transloco keys (label, placeholder, "no results", result count).
 
 **Checkpoint**: US3 shippable; all three stories integrated.
 
