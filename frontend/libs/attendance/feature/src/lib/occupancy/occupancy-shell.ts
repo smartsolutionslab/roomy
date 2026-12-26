@@ -7,7 +7,7 @@ import { OfficeRoomPicker } from './office-room-picker';
 
 // The chrome shared by the occupancy list and calendar: the page heading, the load/empty/loading states,
 // and the office/room picker. Each page projects its own scope-specific body and reacts to scopeChange;
-// `errorKey` is an optional banner for a page-level error (the list uses it for a stale scope).
+// `errorKey` is an optional banner for a page-level error (a failed load or a stale scope).
 @Component({
   selector: 'roomy-occupancy-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,

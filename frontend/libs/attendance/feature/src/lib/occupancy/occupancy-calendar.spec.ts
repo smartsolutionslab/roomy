@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
 import {
   AttendanceGateway,
@@ -12,7 +13,7 @@ import {
 import type { Page } from '@roomy/shared-data-access';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
@@ -50,6 +51,7 @@ const myJune10: MyReservation = {
 
 interface Stub {
   occupancy?: (scope: OccupancyScope, from: string, to: string) => Observable<OccupancyDay[]>;
+  offices?: () => Observable<BookableOffice[]>;
   mine?: (cursor?: string) => Observable<Page<MyReservation>>;
 }
 
@@ -60,9 +62,15 @@ function reservationPage(
   return { items, nextCursor };
 }
 
+const july1: OccupancyDay = {
+  ...june10,
+  date: '2026-07-01',
+  office: { ...june10.office, occupied: 7 },
+};
+
 function renderPage(stub: Stub = {}) {
   const gateway = {
-    listBookableOffices: () => of([munich]),
+    listBookableOffices: stub.offices ?? (() => of([munich])),
     occupancy: stub.occupancy ?? (() => of([june10])),
     occupancyForOffice: () => of([]),
     reserve: () => of(undefined),
@@ -137,5 +145,160 @@ describe('OccupancyCalendar', () => {
 
     // Only the one day with a returned figure (2026-06-10) is tinted; the rest stay untinted.
     expect(container.querySelectorAll('td[style*="background-color"]').length).toBe(1);
+  });
+
+  it('reads all pages of the reservation history once, whatever the viewer selects', async () => {
+    const user = userEvent.setup();
+    const cursors: (string | undefined)[] = [];
+    await renderPage({
+      mine: (cursor) => {
+        cursors.push(cursor);
+        return of(
+          cursor === undefined ? reservationPage([], 'cursor-2') : reservationPage([myJune10]),
+        );
+      },
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+    await user.click(screen.getByRole('radio', { name: 'A1' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+
+    expect(await screen.findByText('You have a reservation')).toBeTruthy();
+    expect(cursors).toEqual([undefined, 'cursor-2']);
+  });
+
+  describe('while a month is loading', () => {
+    async function renderWithPendingLoads() {
+      const user = userEvent.setup();
+      const responses: Subject<OccupancyDay[]>[] = [];
+      await renderPage({
+        occupancy: () => {
+          const response = new Subject<OccupancyDay[]>();
+          responses.push(response);
+          return response;
+        },
+      });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+      return { user, responses };
+    }
+
+    it('announces the load and marks the grid as busy until the figures arrive', async () => {
+      const { responses } = await renderWithPendingLoads();
+
+      expect(screen.getByText('Loading…').closest('[role="status"]')).not.toBeNull();
+      expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('true');
+
+      responses[0].next([june10]);
+
+      expect(await screen.findByText('5/13')).toBeTruthy();
+      expect(screen.queryByText('Loading…')).toBeNull();
+      expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('false');
+    });
+
+    it('drops the figures of the previous scope', async () => {
+      const { user, responses } = await renderWithPendingLoads();
+      responses[0].next([june10]);
+      await screen.findByText('5/13');
+
+      await user.click(screen.getByRole('radio', { name: 'A1' }));
+
+      expect(await screen.findByText('Loading…')).toBeTruthy();
+      expect(screen.queryByText('5/13')).toBeNull();
+    });
+
+    it('cancels the load of a month the viewer has left', async () => {
+      const { user, responses } = await renderWithPendingLoads();
+      await user.click(screen.getByRole('button', { name: 'Next month' }));
+
+      responses[1].next([july1]);
+      responses[0].next([june10]);
+
+      expect(await screen.findByText('7/13')).toBeTruthy();
+      expect(responses[0].observed).toBe(false);
+    });
+  });
+
+  it('is still loading while the reservations are missing', async () => {
+    const user = userEvent.setup();
+    const mine = new Subject<Page<MyReservation>>();
+    await renderPage({ mine: () => mine });
+
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+    expect(await screen.findByText('5/13')).toBeTruthy();
+    expect(screen.getByText('Loading…')).toBeTruthy();
+
+    mine.next(reservationPage([myJune10]));
+    mine.complete();
+
+    expect(await screen.findByText('You have a reservation')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  it('shows a failed month as an error, and loads it again on Try again', async () => {
+    const user = userEvent.setup();
+    const answers = [throwError(() => new HttpErrorResponse({ status: 503 })), of([june10])];
+    let historyReads = 0;
+    await renderPage({
+      occupancy: () => answers.shift() ?? of([]),
+      mine: () => {
+        historyReads++;
+        return of(reservationPage([myJune10]));
+      },
+    });
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    expect((await screen.findByText('We could not load the occupancy.')).getAttribute('role')).toBe(
+      'alert',
+    );
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('5/13')).toBeTruthy();
+    expect(screen.queryByText('We could not load the occupancy.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'June 2026' }));
+    expect(historyReads).toBe(1);
+  });
+
+  it('says that the reservations are missing, and loads only them again on Try again', async () => {
+    const user = userEvent.setup();
+    const answers = [throwError(() => new Error('offline')), of(reservationPage([myJune10]))];
+    let occupancyReads = 0;
+    await renderPage({
+      occupancy: () => {
+        occupancyReads++;
+        return of([june10]);
+      },
+      mine: () => answers.shift() ?? of(reservationPage([])),
+    });
+    expect(screen.queryByText('We could not load your reservations.')).toBeNull();
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    expect(await screen.findByText('We could not load your reservations.')).toBeTruthy();
+    expect(screen.getByText('5/13')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('You have a reservation')).toBeTruthy();
+    expect(screen.queryByText('We could not load your reservations.')).toBeNull();
+    expect(occupancyReads).toBe(1);
+  });
+
+  it('reloads the catalogue for an unknown office and does not offer to try again', async () => {
+    const user = userEvent.setup();
+    let catalogueReads = 0;
+    await renderPage({
+      offices: () => {
+        catalogueReads++;
+        return of([munich]);
+      },
+      occupancy: () =>
+        throwError(() => new HttpErrorResponse({ status: 404, error: { code: 'unknown_office' } })),
+    });
+
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    expect(await screen.findByText('That office or room is no longer available.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(catalogueReads).toBe(2);
   });
 });
