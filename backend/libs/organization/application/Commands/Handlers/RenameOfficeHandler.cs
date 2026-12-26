@@ -15,12 +15,12 @@ public sealed class RenameOfficeHandler(IOfficeRepository offices, IUnitOfWork u
 
         var office = lookup.Value;
 
-        if (command.Name != office.Name && await offices.ExistsByNameAsync(office.CompanyIdentifier, name, cancellationToken))
+        if (name != office.Name && await offices.ExistsByNameAsync(office.CompanyIdentifier, name, cancellationToken))
         {
             return OfficeErrors.NameTaken(name);
         }
 
-        office.Rename(command.Name);
+        office.Rename(name);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
