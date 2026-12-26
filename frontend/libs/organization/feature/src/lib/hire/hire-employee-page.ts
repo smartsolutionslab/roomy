@@ -1,10 +1,20 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { EmployeeRole, EmployeesGateway } from '@roomy/organization-api';
+import { errorKeyFor, mutation } from '@roomy/shared-data-access';
 import { Button, FieldError, FormField, Message, Page, Select } from '@roomy/shared-ui';
+
+import { requiredText } from '../required-text';
+
+// The passwordPolicy of the Keycloak realm (roomy-realm.json). The API does not check it: a shorter
+// password would be accepted here and only fail later, while the login is provisioned.
+const minimumPasswordLength = 8;
+
+const hireErrorKeys = {
+  bad_request: 'organization.hire.invalid',
+  400: 'organization.hire.invalid',
+};
 
 @Component({
   selector: 'roomy-hire-employee-page',
@@ -24,52 +34,45 @@ import { Button, FieldError, FormField, Message, Page, Select } from '@roomy/sha
 })
 export class HireEmployeePage {
   private readonly employeesGateway = inject(EmployeesGateway);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly formBuilder = inject(FormBuilder);
+  private readonly formBuilder = inject(FormBuilder).nonNullable;
 
-  protected readonly hireForm = this.formBuilder.nonNullable.group({
-    displayName: ['', Validators.required],
+  protected readonly minimumPasswordLength = minimumPasswordLength;
+  protected readonly hireForm = this.formBuilder.group({
+    displayName: ['', requiredText],
     email: ['', [Validators.required, Validators.email]],
-    role: ['', Validators.required],
-    initialPassword: ['', Validators.required],
+    role: this.formBuilder.control<EmployeeRole | ''>('', Validators.required),
+    initialPassword: ['', [...requiredText, Validators.minLength(minimumPasswordLength)]],
   });
   protected readonly attempted = signal(false);
+  protected readonly passwordShown = signal(false);
+  protected readonly hiring = mutation();
 
-  // The hired colleague's name once a 202 lands: provisioning has started, not that they can sign in yet.
-  protected readonly hiredName = signal<string | null>(null);
-  protected readonly invalid = signal(false);
-  protected readonly failed = signal(false);
+  protected togglePassword(): void {
+    this.passwordShown.update((shown) => !shown);
+  }
+
+  protected passwordErrorKey(): string {
+    const password = this.hireForm.controls.initialPassword;
+    const isBlank = password.hasError('required') || password.hasError('pattern');
+    return isBlank ? 'organization.hire.passwordRequired' : 'organization.hire.passwordTooShort';
+  }
 
   protected hire(): void {
     this.attempted.set(true);
-    if (this.hireForm.invalid) return;
+    const { displayName, email, role, initialPassword } = this.hireForm.getRawValue();
+    if (this.hireForm.invalid || role === '') return;
 
-    this.invalid.set(false);
-    this.failed.set(false);
-    this.hiredName.set(null);
-    const details = this.hireForm.getRawValue();
-
-    this.employeesGateway
-      .hire({
-        displayName: details.displayName,
-        email: details.email,
-        role: details.role as EmployeeRole,
-        initialPassword: details.initialPassword,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.hiredName.set(details.displayName);
+    this.passwordShown.set(false);
+    this.hiring.run(
+      () => this.employeesGateway.hire({ displayName, email, role, initialPassword }),
+      {
+        succeeded: () => {
           this.hireForm.reset();
           this.attempted.set(false);
+          return { key: 'organization.hire.started', params: { name: displayName } };
         },
-        error: (error: HttpErrorResponse) => {
-          if (error.status === 400) {
-            this.invalid.set(true);
-          } else {
-            this.failed.set(true);
-          }
-        },
-      });
+        failed: (error) => errorKeyFor(error, hireErrorKeys, 'organization.hire.error'),
+      },
+    );
   }
 }

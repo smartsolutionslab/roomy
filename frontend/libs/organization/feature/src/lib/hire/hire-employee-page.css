@@ -6,3 +6,11 @@ form {
   flex-direction: column;
   gap: var(--roomy-space-sm);
 }
+
+.hire__show-password {
+  align-self: flex-start;
+}
+
+.hire__show-password[aria-pressed='true'] {
+  border-color: var(--roomy-color-accent-strong);
+}
