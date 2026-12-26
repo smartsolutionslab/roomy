@@ -11,13 +11,13 @@ public sealed class UserRepository(IdentityDbContext context) : IUserRepository
     public Task<Result<User>> GetByIdentifierAsync(UserIdentifier identifier, CancellationToken cancellationToken) =>
         context.Users.SingleOrNotFoundAsync(
             candidate => candidate.Identifier == identifier,
-            Error.NotFound("user.not_found", $"No user exists with identifier '{identifier}'."),
+            UserErrors.NotFound(identifier),
             cancellationToken);
 
     public Task<Result<User>> GetByKeycloakSubjectAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken) =>
         context.Users.SingleOrNotFoundAsync(
             candidate => candidate.KeycloakSubjectIdentifier == subject,
-            Error.NotFound("user.not_found", $"No user is linked to Keycloak subject '{subject}'."),
+            UserErrors.NotFound(subject),
             cancellationToken);
 
     public async Task<Page<User>> GetPageAsync(PageRequest request, CancellationToken cancellationToken)

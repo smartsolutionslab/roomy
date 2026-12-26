@@ -40,7 +40,7 @@ public sealed class AttendanceDayRepository(IEventStore eventStore, IReservation
         catch (EventStoreConcurrencyException)
         {
             context.ChangeTracker.Clear();
-            return Error.Conflict("concurrency_conflict", "The attendance day was modified concurrently.");
+            return OptimisticWrite.ConcurrencyConflict;
         }
 
         attendanceDay.ClearUncommittedEvents();

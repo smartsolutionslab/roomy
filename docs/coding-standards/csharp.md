@@ -151,6 +151,9 @@ extend the architecture decisions in ADR-0003 (Clean Architecture + DDD) and ADR
 
 - Exceptions are for the exceptional; not for normal control flow.
 - Expected business failures use `Result` (see Null & validation), not exceptions.
+- **Define an error code once, in an error class.** The errors of an aggregate live next to it
+  (`OfficeErrors`, `AttendanceDayErrors`); a call site never spells out a code. A new code follows the
+  form its context already uses, and an existing code is never renamed (ADR-0078).
 - Catch only what you can handle; never swallow (no empty `catch`).
 - Use domain-specific exception types where it aids handling; don't catch `Exception`
   broadly. Don't log-and-rethrow at every layer.
