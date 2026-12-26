@@ -1,5 +1,7 @@
 <ng-container *transloco="let translate">
-  <a class="shell__skip-link" href="#main-content">{{ translate('shell.skipToContent') }}</a>
+  <a class="shell__skip-link" href="#main-content" (click)="skipToContent($event)"
+    >{{ translate('shell.skipToContent') }}</a
+  >
 
   <ng-template #routedPage><router-outlet /></ng-template>
 
@@ -18,7 +20,7 @@
       <roomy-logo [showWordmark]="true" [onAccent]="true" />
     </a>
 
-    <nav roomy-nav class="sidebar__nav" [attr.aria-label]="translate('shell.appName')">
+    <nav roomy-nav class="sidebar__nav" [attr.aria-label]="translate('shell.mainNavigation')">
       @for (item of mainNav(); track item.path) {
       <a class="navlink" [routerLink]="item.path" routerLinkActive="navlink--active">
         <roomy-icon class="navlink__icon" [name]="item.icon" />

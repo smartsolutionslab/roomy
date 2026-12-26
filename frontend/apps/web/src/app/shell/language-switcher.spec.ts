@@ -35,6 +35,12 @@ describe('LanguageSwitcher', () => {
     expect(transloco.getActiveLang()).toBe('en');
   });
 
+  it('is a named group of buttons', async () => {
+    await renderSwitcher();
+
+    expect(screen.getByRole('group', { name: 'Sprache' })).toBeTruthy();
+  });
+
   it('follows a language change made elsewhere', async () => {
     const { fixture, transloco } = await renderSwitcher();
 
