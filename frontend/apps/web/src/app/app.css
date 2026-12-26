@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-block-size: 100vh;
+  min-block-size: 100dvh;
 }
 
 .shell__skip-link {
@@ -11,7 +12,7 @@
   padding: var(--roomy-space-xs) var(--roomy-space-sm);
   border-radius: var(--roomy-radius-sm);
   background: var(--roomy-color-accent-strong);
-  color: #ffffff;
+  color: var(--roomy-color-on-accent);
   transform: translateY(-200%);
   transition: transform 0.15s ease-in-out;
 }
@@ -156,6 +157,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-block-size: 100vh;
+  min-block-size: 100dvh;
 }
 
 .public__main:focus-visible {
