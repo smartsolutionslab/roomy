@@ -47,6 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Verify every test project runs in a shard
+        run: backend/tests/check-test-shards.sh
+
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v6
         with:
