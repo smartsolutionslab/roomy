@@ -4,6 +4,9 @@ namespace SmartSolutionsLab.Roomy.Organization.Domain.Offices;
 
 public static class OfficeErrors
 {
+    public static Error NotFound(OfficeIdentifier office) =>
+        Error.NotFound("office.not_found", $"No office exists with identifier '{office}'.");
+
     public static Error NameTaken(OfficeName name) =>
         Error.Conflict("office.name_taken", $"An office named '{name}' already exists.");
 

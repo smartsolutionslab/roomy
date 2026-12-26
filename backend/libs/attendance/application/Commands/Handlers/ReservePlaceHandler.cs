@@ -14,7 +14,7 @@ public sealed class ReservePlaceHandler(IAttendanceDayRepository attendanceDays,
 
         if (employee != actor && !actorIsAdmin)
         {
-            return Error.Forbidden("not_authorized", "Only an administrator may reserve on behalf of another employee.");
+            return AttendanceDayErrors.NotAuthorizedToReserve();
         }
 
         var entry = await rooms.FindAsync(roomIdentifier, cancellationToken);

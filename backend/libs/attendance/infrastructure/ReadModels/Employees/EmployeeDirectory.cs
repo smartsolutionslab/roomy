@@ -17,7 +17,7 @@ public sealed class EmployeeDirectory(AttendanceDbContext context) : IEmployeeDi
             .ConfigureAwait(false);
 
         return link is null
-            ? Error.NotFound("unknown_employee", "The user is not known to the attendance service yet.")
+            ? AttendanceReadModelErrors.UnknownEmployee()
             : EmployeeIdentifier.From(link.EmployeeId);
     }
 }

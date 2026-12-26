@@ -7,7 +7,7 @@ public static class OptimisticWrite
 {
     public const int MaxAttempts = 3;
 
-    private const string ConcurrencyConflict = "concurrency_conflict";
+    private const string ConcurrencyConflictCode = "concurrency_conflict";
 
     public static async Task<Result<TResult>> ExecuteAsync<TResult>(
         Func<Task<AttendanceDay>> load,
@@ -29,7 +29,7 @@ public static class OptimisticWrite
 
             // Retry only a genuine optimistic-concurrency conflict; surface any other save failure
             // verbatim rather than reloading and ultimately relabelling it concurrency_retry_exhausted.
-            if (saved.Error.Code != ConcurrencyConflict) return saved.Error;
+            if (saved.Error.Code != ConcurrencyConflictCode) return saved.Error;
         }
 
         return RetryExhausted;
@@ -49,6 +49,9 @@ public static class OptimisticWrite
 
         return result.IsSuccess ? Result.Success() : result.Error;
     }
+
+    internal static Error ConcurrencyConflict =>
+        Error.Conflict(ConcurrencyConflictCode, "The attendance day was modified concurrently.");
 
     private static Error RetryExhausted =>
         Error.Conflict("concurrency_retry_exhausted", "The day was changed concurrently too many times; please retry.");
