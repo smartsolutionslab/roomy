@@ -1,6 +1,3 @@
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text.Json.Nodes;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
@@ -8,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Identity.IntegrationTests;
 
@@ -39,7 +37,7 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
 
     public KeycloakIdentityProvider CreateProvider() =>
         new(
-            httpClient ?? throw new InvalidOperationException("The fixture is not initialised."),
+            Client,
             new KeycloakAdminOptions
             {
                 Realm = Realm,
@@ -50,60 +48,16 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
             TimeProvider.System,
             NullLogger<KeycloakIdentityProvider>.Instance);
 
-    public async Task<IReadOnlyList<string>> GetRealmRoleNamesAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken)
-    {
-        var token = await AcquireAdminTokenAsync(cancellationToken);
+    public Task<IReadOnlyList<string>> GetRealmRoleNamesAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken) =>
+        AdminClient.GetRealmRoleNamesAsync(subject.Value, cancellationToken);
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/users/{subject.Value}/role-mappings/realm");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        using var response = await Client.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        var roles = await response.Content.ReadFromJsonAsync<JsonArray>(cancellationToken) ?? new JsonArray();
-        return roles
-            .Select(role => role?["name"]?.GetValue<string>())
-            .Where(name => name is not null)
-            .Select(name => name!)
-            .ToList();
-    }
-
-    public async Task<string?> GetUserAttributeAsync(KeycloakSubjectIdentifier subject, string attribute, CancellationToken cancellationToken)
-    {
-        var token = await AcquireAdminTokenAsync(cancellationToken);
-
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/users/{subject.Value}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        using var response = await Client.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        var user = await response.Content.ReadFromJsonAsync<JsonNode>(cancellationToken);
-        return user?["attributes"]?[attribute]?[0]?.GetValue<string>();
-    }
+    public Task<string?> GetUserAttributeAsync(KeycloakSubjectIdentifier subject, string attribute, CancellationToken cancellationToken) =>
+        AdminClient.GetUserAttributeAsync(subject.Value, attribute, cancellationToken);
 
     private HttpClient Client =>
         httpClient ?? throw new InvalidOperationException("The fixture is not initialised.");
 
-    private async Task<string> AcquireAdminTokenAsync(CancellationToken cancellationToken)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "realms/master/protocol/openid-connect/token")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "password",
-                ["client_id"] = "admin-cli",
-                ["username"] = AdminUsername,
-                ["password"] = AdminPassword,
-            }),
-        };
-
-        using var response = await Client.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        var payload = await response.Content.ReadFromJsonAsync<JsonNode>(cancellationToken);
-        return payload?["access_token"]?.GetValue<string>() ?? throw new InvalidOperationException("Keycloak returned no access token.");
-    }
+    private KeycloakAdminClient AdminClient => new(Client, Realm, AdminUsername, AdminPassword);
 
     public async ValueTask DisposeAsync()
     {

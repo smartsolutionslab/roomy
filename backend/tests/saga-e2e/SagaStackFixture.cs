@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Saga.E2ETests;
 
@@ -50,7 +51,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
         organizationConnectionString = await application.GetConnectionStringAsync("organization", readiness.Token)
             ?? throw new InvalidOperationException("No organization connection string.");
 
-        await EnableDirectAccessGrantsAsync(readiness.Token);
+        await KeycloakAdmin.EnableDirectAccessGrantsAsync(BffClientId, readiness.Token);
     }
 
     public async Task<string> AcquireUserTokenAsync(string username, string password, CancellationToken cancellationToken)
@@ -58,7 +59,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
         var lastError = "(none)";
         for (var attempt = 1; ; attempt++)
         {
-            await ClearRequiredActionsAsync(username, cancellationToken);
+            await KeycloakAdmin.ClearRequiredActionsAsync(username, cancellationToken);
             var (token, error) = await RequestUserTokenAsync(username, password, cancellationToken);
             if (token is not null) return token;
 
@@ -71,7 +72,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
 
     public async Task<bool> CanAuthenticateAsync(string username, string password, CancellationToken cancellationToken)
     {
-        await ClearRequiredActionsAsync(username, cancellationToken);
+        await KeycloakAdmin.ClearRequiredActionsAsync(username, cancellationToken);
         return (await RequestUserTokenAsync(username, password, cancellationToken)).Token is not null;
     }
 
@@ -89,7 +90,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
         }
 
-        var keycloakUserExists = await KeycloakUserExistsAsync(email, cancellationToken);
+        var keycloakUserExists = await KeycloakAdmin.UserExistsAsync(email, cancellationToken);
         throw new InvalidOperationException(
             $"Employee {employeeId} stayed Provisioning. Keycloak account for '{email}' exists: {keycloakUserExists} "
             + "(true => identity consumed EmployeeHired and provisioned, so the ack did not reach organization; "
@@ -126,18 +127,6 @@ public sealed class SagaStackFixture : IAsyncLifetime
             + $"receive EmployeeHired (the per-service-queue fan-out, #189). Last response: {lastResponse}");
     }
 
-    public async Task<bool> KeycloakUserExistsAsync(string email, CancellationToken cancellationToken)
-    {
-        var adminToken = await AcquireMasterAdminTokenAsync(cancellationToken);
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/users?exact=true&email={Uri.EscapeDataString(email)}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var response = await Keycloak.SendAsync(request, cancellationToken);
-        if (!response.IsSuccessStatusCode) return false;
-
-        var users = await response.Content.ReadFromJsonAsync<JsonArray>(cancellationToken) ?? [];
-        return users.Count > 0;
-    }
-
     private async Task<(string? Token, string Error)> RequestUserTokenAsync(string username, string password, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"realms/{Realm}/protocol/openid-connect/token")
@@ -160,80 +149,6 @@ public sealed class SagaStackFixture : IAsyncLifetime
         return (payload?["access_token"]?.GetValue<string>(), body);
     }
 
-    private async Task ClearRequiredActionsAsync(string username, CancellationToken cancellationToken)
-    {
-        var adminToken = await AcquireMasterAdminTokenAsync(cancellationToken);
-
-        using var lookup = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/users?exact=true&username={Uri.EscapeDataString(username)}");
-        lookup.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var lookupResponse = await Keycloak.SendAsync(lookup, cancellationToken);
-        if (!lookupResponse.IsSuccessStatusCode) return;
-
-        var users = await lookupResponse.Content.ReadFromJsonAsync<JsonArray>(cancellationToken) ?? [];
-        if (users.FirstOrDefault() is not JsonObject brief) return;
-
-        var userId = brief["id"]!.GetValue<string>();
-
-        using var fetch = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/users/{userId}");
-        fetch.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var fetchResponse = await Keycloak.SendAsync(fetch, cancellationToken);
-        if (await fetchResponse.Content.ReadFromJsonAsync<JsonObject>(cancellationToken) is not { } user) return;
-
-        user["requiredActions"] = new JsonArray();
-        user["emailVerified"] = true;
-        user["lastName"] ??= "Test";
-
-        using var update = new HttpRequestMessage(HttpMethod.Put, $"admin/realms/{Realm}/users/{userId}")
-        {
-            Content = JsonContent.Create(user),
-        };
-        update.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var _ = await Keycloak.SendAsync(update, cancellationToken);
-    }
-
-    private async Task EnableDirectAccessGrantsAsync(CancellationToken cancellationToken)
-    {
-        var adminToken = await AcquireMasterAdminTokenAsync(cancellationToken);
-
-        using var lookup = new HttpRequestMessage(HttpMethod.Get, $"admin/realms/{Realm}/clients?clientId={BffClientId}");
-        lookup.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var lookupResponse = await Keycloak.SendAsync(lookup, cancellationToken);
-        lookupResponse.EnsureSuccessStatusCode();
-
-        var clients = await lookupResponse.Content.ReadFromJsonAsync<JsonArray>(cancellationToken) ?? [];
-        var client = clients.FirstOrDefault()
-            ?? throw new InvalidOperationException("The roomy-bff client was not found in the realm.");
-        var clientId = client["id"]!.GetValue<string>();
-        client["directAccessGrantsEnabled"] = true;
-
-        using var update = new HttpRequestMessage(HttpMethod.Put, $"admin/realms/{Realm}/clients/{clientId}")
-        {
-            Content = JsonContent.Create(client),
-        };
-        update.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
-        using var updateResponse = await Keycloak.SendAsync(update, cancellationToken);
-        updateResponse.EnsureSuccessStatusCode();
-    }
-
-    private async Task<string> AcquireMasterAdminTokenAsync(CancellationToken cancellationToken)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "realms/master/protocol/openid-connect/token")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "password",
-                ["client_id"] = "admin-cli",
-                ["username"] = MasterAdminUsername,
-                ["password"] = MasterAdminPassword,
-            }),
-        };
-
-        using var response = await Keycloak.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var payload = await response.Content.ReadFromJsonAsync<JsonNode>(cancellationToken);
-        return payload?["access_token"]?.GetValue<string>() ?? throw new InvalidOperationException("Keycloak returned no admin token.");
-    }
-
     private OrganizationDbContext CreateOrganizationContext() =>
         new(new DbContextOptionsBuilder<OrganizationDbContext>().UseNpgsql(organizationConnectionString).Options);
 
@@ -243,6 +158,8 @@ public sealed class SagaStackFixture : IAsyncLifetime
         var url = endpoint.AbsoluteUri.EndsWith('/') ? endpoint.AbsoluteUri : endpoint.AbsoluteUri + "/";
         return new Uri(url);
     }
+
+    private KeycloakAdminClient KeycloakAdmin => new(Keycloak, Realm, MasterAdminUsername, MasterAdminPassword);
 
     private HttpClient Keycloak => keycloak ?? throw new InvalidOperationException("The fixture is not initialised.");
 
