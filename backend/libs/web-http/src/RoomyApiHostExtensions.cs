@@ -37,7 +37,7 @@ public static class RoomyApiHostExtensions
     {
         app.MapDefaultEndpoints();
 
-        app.UseExceptionHandler();
+        app.UseRoomyExceptionHandling();
 
         app.UseAuthentication();
         app.UseAuthorization();

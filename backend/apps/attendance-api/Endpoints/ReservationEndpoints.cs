@@ -43,13 +43,13 @@ public static class ReservationEndpoints
             .WithName("ViewEmployees")
             .Produces<Response.Page.Employee>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status403Forbidden);
+            .ProducesError(StatusCodes.Status403Forbidden);
         endpoints.MapGet("/reservations/by-employee/{employeeId:guid}", ViewForEmployeeAsync)
             .RequireAdministrator()
             .WithName("ViewReservationsForEmployee")
             .Produces<Response.Page.MyReservation>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status403Forbidden);
+            .ProducesError(StatusCodes.Status403Forbidden);
         return endpoints;
     }
 

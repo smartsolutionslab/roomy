@@ -68,7 +68,7 @@ public sealed class Office : Aggregate
     public Result RenameRoom(RoomIdentifier roomIdentifier, RoomName name)
     {
         var room = rooms.SingleOrDefault(candidate => candidate.Identifier == roomIdentifier);
-        if (room is null) return Error.NotFound("office.room_not_found", $"No room with identifier '{roomIdentifier}' exists in this office.");
+        if (room is null) return OfficeErrors.RoomNotFound(roomIdentifier);
 
         if (name == room.Name) return Result.Success();
 

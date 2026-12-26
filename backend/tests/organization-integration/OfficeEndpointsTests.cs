@@ -9,10 +9,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
+using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Contracts.Organization;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Api;
+using SmartSolutionsLab.Roomy.Organization.Application.Commands;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
+using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
+using SmartSolutionsLab.Roomy.SharedKernel.Results;
 using SmartSolutionsLab.Roomy.TestSupport;
 using Request = SmartSolutionsLab.Roomy.Organization.Api.Endpoints.Request;
 using Response = SmartSolutionsLab.Roomy.Organization.Api.Endpoints.Response;
@@ -201,6 +205,25 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
         var response = await administrator.PostAsJsonAsync($"/offices/{office.Id}/rooms", new Request.AddRoom("Aurora", 4), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task A_room_that_is_gone_when_it_is_read_back_is_not_found_with_an_error_body()
+    {
+        var office = await CreateOfficeAsync(ClientWithRoles("administrator"), $"RoomGone-{Guid.NewGuid():N}");
+        using var roomGone = app.WithWebHostBuilder(webHost => webHost.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<ICommandHandler<AddRoomToOffice, RoomIdentifier>>();
+            services.AddSingleton<ICommandHandler<AddRoomToOffice, RoomIdentifier>, RoomGoneAfterAddingHandler>();
+        }));
+
+        var response = await ClientWithRoles(roomGone, "administrator")
+            .PostAsJsonAsync($"/offices/{office.Id}/rooms", new Request.AddRoom("Aurora", 8), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        error.ShouldNotBeNull().Code.ShouldBe("office.room_not_found");
+        error.Message.ShouldNotBeNullOrWhiteSpace();
     }
 
     [Fact]
@@ -417,6 +440,12 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
                 cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    private sealed class RoomGoneAfterAddingHandler : ICommandHandler<AddRoomToOffice, RoomIdentifier>
+    {
+        public Task<Result<RoomIdentifier>> HandleAsync(AddRoomToOffice command, CancellationToken cancellationToken) =>
+            Task.FromResult(Result.Success(RoomIdentifier.New()));
     }
 
     private sealed class BothPastTheNameCheckOutbox : IIntegrationEventOutbox
