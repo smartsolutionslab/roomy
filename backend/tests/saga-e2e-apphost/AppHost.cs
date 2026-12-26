@@ -19,7 +19,8 @@ var rabbitmq = builder.AddRabbitMQ(
 var keycloakUser = builder.AddParameter("keycloak-username", "admin");
 var keycloakPassword = builder.AddParameter("keycloak-password", "admin-test-only-password");
 var keycloak = builder.AddKeycloak("keycloak", adminUsername: keycloakUser, adminPassword: keycloakPassword)
-    .WithRealmImport("../../apps/gateway/keycloak");
+    .WithRealmImport("../../apps/gateway/keycloak")
+    .WithEnvironment("ROOMY_BFF_CLIENT_SECRET", "saga-test-only-bff-secret");
 
 var dbMigrator = builder.AddDotnetProject("db-migrator", "../../apps/db-migrator/Roomy.DbMigrator.csproj")
     .WithReference(identityDatabase).WaitFor(identityDatabase)

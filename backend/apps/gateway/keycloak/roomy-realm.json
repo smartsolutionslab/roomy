@@ -30,7 +30,7 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "secret": "dev-only-bff-secret-change-me",
+      "secret": "${ROOMY_BFF_CLIENT_SECRET}",
       "redirectUris": ["https://localhost:7443/signin-oidc"],
       "webOrigins": ["+"],
       "attributes": {
