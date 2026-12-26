@@ -25,6 +25,6 @@ public sealed class EmployeeRepository(OrganizationDbContext context) : IEmploye
             Error.NotFound(EmployeeErrors.NotFoundCode, $"No employee exists with work email '{email.Value}'."),
             cancellationToken);
 
-    public async Task<bool> ExistsByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>
-        await context.Employees.AnyAsync(candidate => candidate.Email == email, cancellationToken);
+    public Task<bool> ExistsByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>
+        context.Employees.AnyAsync(candidate => candidate.Email == email, cancellationToken);
 }
