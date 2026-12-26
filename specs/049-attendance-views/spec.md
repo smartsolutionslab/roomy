@@ -85,6 +85,6 @@
 - A date range for `GET /reservations/mine`, so that the calendar need not read the whole history (#239).
 - Reserving, cancelling and changing (#259, #260), including the duplicated cancel flow named in #276.
 - `roomy-select` for the range of the occupancy list (#256): it always offers an empty choice, and a range cannot be
-  empty.
+  empty. Spec 053 uses a tile group instead.
 - The time zone of "today" (#256). It is fixed to Europe/Berlin in `todayInBerlin` and must be changed together with
   `Attendance:TimeZone` (ADR-0054) until the gateway tells the browser the company's day.
