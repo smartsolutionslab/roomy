@@ -2,7 +2,7 @@ namespace SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
 
 public sealed class KeycloakAdminOptions
 {
-    public string Realm { get; init; } = "roomy";
+    public required string Realm { get; init; }
 
     public string AdminRealm { get; init; } = "master";
 

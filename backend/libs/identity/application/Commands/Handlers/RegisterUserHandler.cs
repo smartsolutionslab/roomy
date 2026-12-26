@@ -58,12 +58,12 @@ public sealed class RegisterUserHandler(
         return Result.Success();
     }
 
-    private static bool IsTerminal(Error error) => error.Code is "email_taken" or "password_rejected";
+    private static bool IsTerminal(Error error) => error.Code is IdentityProviderErrorCodes.EmailTaken or IdentityProviderErrorCodes.PasswordRejected;
 
     private static UserProvisioningFailureReason ReasonFor(Error error) => error.Code switch
     {
-        "email_taken" => UserProvisioningFailureReason.EmailTaken,
-        "password_rejected" => UserProvisioningFailureReason.PasswordRejected,
+        IdentityProviderErrorCodes.EmailTaken => UserProvisioningFailureReason.EmailTaken,
+        IdentityProviderErrorCodes.PasswordRejected => UserProvisioningFailureReason.PasswordRejected,
         _ => UserProvisioningFailureReason.ProviderError,
     };
 }

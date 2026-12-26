@@ -17,6 +17,8 @@
     <!-- The transactional outbox seam (ADR-0037): the shared OutboxUnitOfWork drains identity's domain
          events to the outbox here. This context's published language is mapped at this edge. -->
     <ProjectReference Include="../../infrastructure-messaging/src/Roomy.Infrastructure.Messaging.csproj" />
+    <!-- The realm coordinates and role names that the token validation of the hosts uses too (ADR-0045). -->
+    <ProjectReference Include="../../infrastructure-authentication/src/Roomy.Infrastructure.Authentication.csproj" />
     <!-- This context's own published language: AdministratorGranted is mapped to its contract here (ADR-0031). -->
     <ProjectReference Include="../contracts/Roomy.Contracts.Identity.csproj" />
     <!-- Organization's published language, consumed at the messaging edge: EmployeeHired (ADR-0031). -->

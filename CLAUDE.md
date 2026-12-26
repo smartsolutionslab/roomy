@@ -315,9 +315,9 @@ Full rules are authoritative in `docs/coding-standards/csharp.md` and
   mints its own `sub` and ignores a forced id — so identity resolves the account by `Subject()` (it owns
   the Keycloak↔Roomy mapping) while contexts that key on the domain user (attendance) use `UserId()`
   (ADR-0058). `principal.IsAdministrator()` also lives in `web-http`, with one `RoomyRoles.Administrator`
-  literal (no per-host `AdministratorRole` constant). Authorization *rules* live in the use-case handler
-  (which gets the decision as a command field, e.g. `ActorIsAdmin`), not in the endpoint; handlers never
-  see `ClaimsPrincipal` (ADR-0053, ADR-0058).
+  literal in `infrastructure-authentication` (no per-host `AdministratorRole` constant). Authorization
+  *rules* live in the use-case handler (which gets the decision as a command field, e.g. `ActorIsAdmin`),
+  not in the endpoint; handlers never see `ClaimsPrincipal` (ADR-0053, ADR-0058).
 - **Company-local "today" comes from `IBusinessClock`** — never derive a timezone in a handler or endpoint.
   The port (`Today: BookingDate`, `Now: DateTimeOffset`) is implemented once in attendance infrastructure
   over `TimeProvider` + a configured zone (`Attendance:TimeZone`, default `Europe/Berlin`, resolved at the

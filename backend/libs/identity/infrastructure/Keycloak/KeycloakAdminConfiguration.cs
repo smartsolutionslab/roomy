@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 
 namespace SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
 
@@ -8,12 +9,12 @@ public static class KeycloakAdminConfiguration
     // need to call the Keycloak admin API. Admin credentials stay with these hosts only (ADR-0013).
     public static (Uri BaseAddress, KeycloakAdminOptions Admin) ReadKeycloakAdmin(this IConfiguration configuration)
     {
+        var (baseAddress, realm) = configuration.ReadKeycloak();
         var keycloak = configuration.GetSection("Keycloak");
-        var baseAddress = new Uri(keycloak["BaseAddress"] ?? throw new InvalidOperationException("Missing configuration 'Keycloak:BaseAddress'."));
 
         var admin = new KeycloakAdminOptions
         {
-            Realm = keycloak["Realm"] ?? "roomy",
+            Realm = realm,
             AdminUsername = keycloak["AdminUsername"] ?? throw new InvalidOperationException("Missing configuration 'Keycloak:AdminUsername'."),
             AdminPassword = keycloak["AdminPassword"] ?? throw new InvalidOperationException("Missing configuration 'Keycloak:AdminPassword'."),
         };
