@@ -8,8 +8,10 @@ const appTexts = resolve(import.meta.dirname, '../../../../../apps/web/public/i1
 
 // Only the scopes of this library, so that a component using a text of another one fails its test.
 function textsIn(language: 'en' | 'de'): Translation {
-  const { organization } = JSON.parse(readFileSync(resolve(appTexts, `${language}.json`), 'utf8'));
-  return { organization };
+  const { organization, shared } = JSON.parse(
+    readFileSync(resolve(appTexts, `${language}.json`), 'utf8'),
+  );
+  return { organization, shared };
 }
 
 export function importOrganizationTestTransloco(): ModuleWithProviders<TranslocoTestingModule> {

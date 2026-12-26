@@ -49,6 +49,7 @@ describe('App routes', () => {
       '/attendance/calendar',
       '/attendance/on-behalf',
       '/organization/offices',
+      '/organization/employees/directory',
       '/organization/employees/hire',
       '/identity/admin/users',
     ]);

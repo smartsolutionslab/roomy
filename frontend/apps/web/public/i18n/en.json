@@ -11,6 +11,7 @@
     "adminLink": "Administration",
     "usersLink": "Accounts",
     "officesLink": "Offices",
+    "employeesLink": "Employees",
     "reserveLink": "Reserve a place",
     "myReservationsLink": "My reservations",
     "occupancyLink": "Occupancy",
@@ -40,6 +41,7 @@
       "calendar": "Browse attendance across the month.",
       "onBehalf": "Reserve a place for another employee.",
       "offices": "Manage offices, rooms and capacity.",
+      "employees": "Find a colleague in the employee directory.",
       "admin": "Manage user accounts and roles.",
       "hire": "Hire a colleague and provision their login."
     }
@@ -123,6 +125,17 @@
       "error": "We could not save the room. Please try again.",
       "added": "Room {{name}} added.",
       "renamed": "Room {{name}} renamed."
+    },
+    "directory": {
+      "title": "Employees",
+      "searchLabel": "Search by name",
+      "searchPlaceholder": "Type a name",
+      "loading": "Loading employees…",
+      "empty": "There are no employees yet.",
+      "noMatches": "No employees match your search.",
+      "listed": "Employees listed: {{count}}",
+      "listedWithMore": "Employees listed: {{count}}, more available",
+      "loadError": "We could not load the employees."
     },
     "hire": {
       "title": "Hire a colleague",
