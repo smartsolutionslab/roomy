@@ -22,4 +22,8 @@ export class RoomCell {
     const availability = this.availability();
     return availability ? availability.capacity - availability.occupied : this.room().capacity;
   });
+
+  protected choose(): void {
+    if (!this.isFull()) this.chosen.emit();
+  }
 }

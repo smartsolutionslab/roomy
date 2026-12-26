@@ -2,9 +2,9 @@
   <button
     type="button"
     class="roomy-tile reserve__room"
-    [disabled]="isFull()"
+    [attr.aria-disabled]="isFull() || null"
     [attr.aria-pressed]="selected()"
-    (click)="chosen.emit()"
+    (click)="choose()"
   >
     <span class="reserve__room-name">{{ room().name }}</span>
     @if (availability(); as availability) {

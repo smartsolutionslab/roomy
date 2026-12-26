@@ -1,6 +1,7 @@
 /* A selectable room tile (the shared .roomy-tile look): the room name, the free/full figure, and a usage
-   bar stacked top to bottom. A full room is disabled (greyed) by .roomy-tile. The host fills its grid
-   cell so every tile in a row is the same height; the bar is pinned to the bottom. */
+   bar stacked top to bottom. A full room is greyed but stays focusable, so that
+   everybody can find out that it is full. The host fills its grid cell so every tile in a row is the same
+   height; the bar is pinned to the bottom. */
 :host {
   display: block;
   block-size: 100%;
@@ -13,6 +14,15 @@
   inline-size: 100%;
   block-size: 100%;
   text-align: start;
+}
+
+.reserve__room[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.reserve__room[aria-disabled='true']:hover {
+  border-color: var(--roomy-color-border);
 }
 
 .reserve__room-name {

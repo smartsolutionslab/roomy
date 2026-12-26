@@ -82,7 +82,7 @@ describe('ReservePage', () => {
     expect(offered).not.toContain('2026-06-13');
   });
 
-  it('shows each room with its remaining places and disables a full room', async () => {
+  it('shows each room with its remaining places and lets nobody choose a full room', async () => {
     const user = userEvent.setup();
     await renderPage([munich], {
       occupancy: () =>
@@ -97,8 +97,12 @@ describe('ReservePage', () => {
 
     expect(await screen.findByText('Full')).toBeTruthy();
     expect(screen.getByText('4 of 5 free')).toBeTruthy();
-    expect((screen.getByRole('button', { name: /A1/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: /B1/ }) as HTMLButtonElement).disabled).toBe(false);
+    const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' });
+    await user.click(screen.getByRole('button', { name: /A1/ }));
+    expect(confirm.disabled).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: /B1/ }));
+    expect(confirm.disabled).toBe(false);
   });
 
   it('shows an availability bar for each room only once the day reveals availability', async () => {
