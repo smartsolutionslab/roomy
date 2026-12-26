@@ -59,7 +59,7 @@ public static class OfficeEndpoints
     private static async Task<IResult> CreateOfficeAsync(
         Request.CreateOffice request,
         ICommandHandler<CreateOffice, OfficeIdentifier> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
     {
         var command = new CreateOffice(
@@ -68,7 +68,7 @@ public static class OfficeEndpoints
         var result = await commandHandler.HandleAsync(command, cancellationToken);
         if (result.IsFailure) return result.Error.ToHttpResult();
 
-        var created = await offices.GetByIdentifierAsync(result.Value, cancellationToken);
+        var created = await queryHandler.HandleAsync(new GetOffice(result.Value), cancellationToken);
         return created.ToCreated(office => $"/offices/{office.Identifier.Value}", office => office.ToResponse());
     }
 
@@ -96,35 +96,35 @@ public static class OfficeEndpoints
         Guid officeId,
         Request.RenameOffice request,
         ICommandHandler<RenameOffice> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
     {
         var officeIdentifier = OfficeIdentifier.From(officeId);
         var command = new RenameOffice(
             officeIdentifier,
             OfficeName.From(request.Name));
-        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, offices, cancellationToken);
+        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, queryHandler, cancellationToken);
     }
 
     private static Task<IResult> ChangeLocationAsync(
         Guid officeId,
         Request.RelocateOffice request,
         ICommandHandler<ChangeOfficeLocation> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
     {
         var officeIdentifier = OfficeIdentifier.From(officeId);
         var command = new ChangeOfficeLocation(
             officeIdentifier,
             Location.From(request.Location));
-        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, offices, cancellationToken);
+        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, queryHandler, cancellationToken);
     }
 
     private static async Task<IResult> AddRoomAsync(
         Guid officeId,
         Request.AddRoom request,
         ICommandHandler<AddRoomToOffice, RoomIdentifier> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
     {
         var officeIdentifier = OfficeIdentifier.From(officeId);
@@ -135,7 +135,7 @@ public static class OfficeEndpoints
         var result = await commandHandler.HandleAsync(command, cancellationToken);
         if (result.IsFailure) return result.Error.ToHttpResult();
 
-        var office = await offices.GetByIdentifierAsync(officeIdentifier, cancellationToken);
+        var office = await queryHandler.HandleAsync(new GetOffice(officeIdentifier), cancellationToken);
         if (office.IsFailure) return office.Error.ToHttpResult();
 
         var addedRoom = office.Value.Rooms.SingleOrDefault(room => room.Identifier == result.Value);
@@ -150,7 +150,7 @@ public static class OfficeEndpoints
         Guid roomId,
         Request.RenameRoom request,
         ICommandHandler<RenameRoom> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
     {
         var officeIdentifier = OfficeIdentifier.From(officeId);
@@ -158,21 +158,21 @@ public static class OfficeEndpoints
             officeIdentifier,
             RoomIdentifier.From(roomId),
             RoomName.From(request.Name));
-        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, offices, cancellationToken);
+        return HandleAndReturnOfficeAsync(officeIdentifier, command, commandHandler, queryHandler, cancellationToken);
     }
 
     private static async Task<IResult> HandleAndReturnOfficeAsync<TCommand>(
         OfficeIdentifier officeIdentifier,
         TCommand command,
         ICommandHandler<TCommand> commandHandler,
-        IOfficeRepository offices,
+        IQueryHandler<GetOffice, Office> queryHandler,
         CancellationToken cancellationToken)
         where TCommand : ICommand
     {
         var result = await commandHandler.HandleAsync(command, cancellationToken);
         if (result.IsFailure) return result.Error.ToHttpResult();
 
-        var office = await offices.GetByIdentifierAsync(officeIdentifier, cancellationToken);
+        var office = await queryHandler.HandleAsync(new GetOffice(officeIdentifier), cancellationToken);
         return office.ToOk(found => found.ToResponse());
     }
 }
