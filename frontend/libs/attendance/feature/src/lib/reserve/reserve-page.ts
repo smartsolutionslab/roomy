@@ -56,6 +56,8 @@ export class ReservePage {
   // When set (administrator on-behalf), the reservation is created for that employee; null ⇒ the
   // signed-in caller reserves for themselves.
   readonly onBehalfOf = input<EmployeeId | null>(null);
+  // 2 when a page embeds the flow below its own heading; the flow then takes the width of that page.
+  readonly headingLevel = input<1 | 2>(1);
   // Emitted after a successful reservation so a host (the on-behalf page) can refresh; ignored by the
   // self-service route.
   readonly reserved = output<void>();

@@ -67,6 +67,15 @@ describe('ReservePage', () => {
     expect(await screen.findByRole('radio', { name: 'Munich' })).toBeTruthy();
   });
 
+  it('is headed as a page of its own by default', async () => {
+    const user = userEvent.setup();
+    await renderPage([munich]);
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    expect(screen.getByRole('heading', { name: 'Reserve a place', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rooms', level: 2 })).toBeTruthy();
+  });
+
   it('shows an empty state when nothing is bookable', async () => {
     await renderPage([]);
 

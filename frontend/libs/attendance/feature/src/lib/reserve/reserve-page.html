@@ -1,6 +1,10 @@
 <ng-container *transloco="let translate">
-  <section roomyPage size="form">
+  <section roomyPage [size]="headingLevel() === 1 ? 'form' : 'default'">
+    @if (headingLevel() === 1) {
     <h1>{{ translate('attendance.reserve.title') }}</h1>
+    } @else {
+    <h2>{{ translate('attendance.reserve.title') }}</h2>
+    }
 
     <roomy-message>
       @if (result(); as message) { {{ translate(message.key, message.params) }} }
@@ -29,8 +33,11 @@
       (selected)="chooseDay($event)"
     />
 
-    @if (selectedOffice(); as office) {
+    @if (selectedOffice(); as office) { @if (headingLevel() === 1) {
     <h2>{{ translate('attendance.reserve.roomsHeading') }}</h2>
+    } @else {
+    <h3>{{ translate('attendance.reserve.roomsHeading') }}</h3>
+    }
     <ul class="reserve__rooms">
       @for (room of office.rooms; track room.id) {
       <li>

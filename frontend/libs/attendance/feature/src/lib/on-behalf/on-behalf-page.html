@@ -25,7 +25,12 @@
       {{ translate('shared.list.retry') }}
     </button>
     } @if (selectedEmployee(); as employee) {
-    <roomy-reserve-page [onBehalfOf]="employee.id" [today]="today()" (reserved)="onReserved()" />
+    <roomy-reserve-page
+      [onBehalfOf]="employee.id"
+      [headingLevel]="2"
+      [today]="today()"
+      (reserved)="onReserved()"
+    />
 
     <section class="on-behalf__reservations">
       <h2>{{ translate('attendance.onBehalf.reservationsHeading') }}</h2>
