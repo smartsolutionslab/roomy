@@ -127,3 +127,10 @@ stopping when `nextCursor` is `null`. The lib fits the existing `type:ui`/`conte
 - No list endpoint in scope can return an unbounded payload. Naturally-small reads (`/occupancy`,
   `/rooms`, `/offices`) and organization endpoints are out of scope (no growth risk, no web
   consumer today) and may adopt the convention later without a new decision.
+
+## Amendment (2026-12-26): no envelope for a list that does not page
+
+`GET /reservations?date=` returns a plain array, like `/occupancy` and `/rooms`. The envelope with a `nextCursor`
+that is always `null` promised paging that does not exist and invited clients to follow it; nothing used the
+uniformity. The envelope now means that a list pages. The read itself is unchanged: it replays the `AttendanceDay`
+aggregate, and a day is bounded by the capacity of the rooms (spec 051, issue #239).

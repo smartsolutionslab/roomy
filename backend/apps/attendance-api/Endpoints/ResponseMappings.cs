@@ -17,12 +17,6 @@ internal static class ResponseMappings
                 reservation.Employee.Value);
     }
 
-    extension(IReadOnlyList<ReservationView> reservations)
-    {
-        public Response.Page.Reservation ToResponse() =>
-            new(reservations.Select(reservation => reservation.ToResponse()).ToList(), NextCursor: null);
-    }
-
     extension(Request.Reserve request)
     {
         public Response.Reservation ToResponse(ReservedPlace reserved, EmployeeIdentifier employee) =>

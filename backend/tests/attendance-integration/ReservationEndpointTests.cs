@@ -86,8 +86,8 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
         created!.OfficeId.ShouldBe(roomDirectory.Office);
 
         var day = await ClientForSubject(subject)
-            .GetFromJsonAsync<PageDto<ReservationDto>>(ViewUrl(date), TestContext.Current.CancellationToken);
-        day!.Items.Single(reservation => reservation.ReservationId == created.ReservationId)
+            .GetFromJsonAsync<ReservationDto[]>(ViewUrl(date), TestContext.Current.CancellationToken);
+        day!.Single(reservation => reservation.ReservationId == created.ReservationId)
             .OfficeId.ShouldBe(roomDirectory.Office);
 
         var mine = await ClientForSubject(subject)
@@ -242,22 +242,19 @@ public sealed class ReservationEndpointTests : IClassFixture<PostgresEventStoreF
             .GetAsync(ViewUrl(date), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var page = await response.Content.ReadFromJsonAsync<PageDto<ReservationDto>>(TestContext.Current.CancellationToken);
-        page!.Items.Length.ShouldBe(2);
-        page.Items.All(reservation => reservation.Date == date).ShouldBeTrue();
-        page.NextCursor.ShouldBeNull();
+        var reservations = await response.Content.ReadFromJsonAsync<ReservationDto[]>(TestContext.Current.CancellationToken);
+        reservations!.Length.ShouldBe(2);
+        reservations.All(reservation => reservation.Date == date).ShouldBeTrue();
     }
 
     [Fact]
-    public async Task Viewing_an_empty_day_returns_an_empty_page()
+    public async Task Viewing_an_empty_day_returns_an_empty_array()
     {
         var response = await ClientForSubject(Guid.NewGuid())
             .GetAsync(ViewUrl(monday.AddDays(12)), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var page = await response.Content.ReadFromJsonAsync<PageDto<ReservationDto>>(TestContext.Current.CancellationToken);
-        page!.Items.ShouldBeEmpty();
-        page.NextCursor.ShouldBeNull();
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldBe("[]");
     }
 
     [Fact]

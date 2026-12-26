@@ -63,6 +63,19 @@ public sealed class OpenApiDocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task Declares_the_day_view_as_a_plain_array()
+    {
+        using var document = await GetDocumentAsync();
+
+        var schema = Response(document, "/reservations", "get", "200")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema");
+        schema.GetProperty("type").GetString().ShouldBe("array");
+        schema.GetProperty("items").GetProperty("$ref").GetString().ShouldBe("#/components/schemas/ReservationResponse");
+        document.RootElement.GetProperty("components").GetProperty("schemas")
+            .TryGetProperty("ReservationPage", out _).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Declares_no_office_on_the_reserve_request()
     {
         using var document = await GetDocumentAsync();

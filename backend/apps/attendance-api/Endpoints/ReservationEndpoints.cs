@@ -32,7 +32,7 @@ public static class ReservationEndpoints
         endpoints.MapGet("/reservations", ViewAsync)
             .RequireAuthorization()
             .WithName("ViewDayReservations")
-            .Produces<Response.Page.Reservation>();
+            .Produces<IEnumerable<Response.Reservation>>();
         endpoints.MapGet("/reservations/mine", ViewMineAsync)
             .RequireAuthorization()
             .WithName("ViewMyReservations")
@@ -64,7 +64,7 @@ public static class ReservationEndpoints
             BookingDate.From(date));
         var result = await queryHandler.HandleAsync(query, cancellationToken);
 
-        return result.ToOk(reservations => reservations.ToResponse());
+        return result.ToOk(reservations => reservations.Select(reservation => reservation.ToResponse()));
     }
 
     private static async Task<IResult> ViewMineAsync(
