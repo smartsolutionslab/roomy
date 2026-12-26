@@ -79,7 +79,7 @@ describe('MyReservationsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Upcoming' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Past' })).toBeTruthy();
     expect(screen.getByText('A1')).toBeTruthy();
-    expect(screen.getByText('2026-06-10')).toBeTruthy();
+    expect(screen.getByText('Wednesday, June 10, 2026')).toBeTruthy();
     expect(screen.getByText('B1')).toBeTruthy();
   });
 

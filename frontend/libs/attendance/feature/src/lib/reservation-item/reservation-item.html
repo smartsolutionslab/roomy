@@ -1,7 +1,7 @@
 <ng-container *transloco="let translate">
   <span>{{ reservation().officeName }}</span>
   <span>{{ reservation().roomName }}</span>
-  <span>{{ reservation().date }}</span>
+  <span>{{ date() }}</span>
   @if (showActions()) {
   <button
     roomyButton
@@ -9,7 +9,7 @@
     [attr.aria-label]="
       translate(namespace() + '.cancelReservation', {
         room: reservation().roomName,
-        date: reservation().date
+        date: date()
       })
     "
     (click)="cancelRequested.emit()"

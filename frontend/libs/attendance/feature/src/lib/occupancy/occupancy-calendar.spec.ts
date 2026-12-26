@@ -107,6 +107,8 @@ describe('OccupancyCalendar', () => {
     expect(calls.at(-1)).toEqual({ from: '2026-06-01', to: '2026-06-30' });
     expect(await screen.findByText('5/13')).toBeTruthy();
     expect(screen.getByText('You have a reservation')).toBeTruthy();
+    expect(screen.getByText('8')).toBeTruthy();
+    expect(screen.queryByText('08')).toBeNull();
   });
 
   it('re-queries when navigating to the next month', async () => {

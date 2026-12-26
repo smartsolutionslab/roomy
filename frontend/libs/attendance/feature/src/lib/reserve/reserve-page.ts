@@ -9,8 +9,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AttendanceGateway,
   BookableOffice,
@@ -28,6 +28,7 @@ import { type ResultMessage } from '@roomy/shared-data-access';
 import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { localizedDates } from '../localized-dates';
 import { officeOptions } from '../office-options';
 
 import { RoomCell } from './room-cell';
@@ -46,10 +47,7 @@ import { RoomCell } from './room-cell';
 export class ReservePage {
   private readonly gateway = inject(AttendanceGateway);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly transloco = inject(TranslocoService);
-  private readonly activeLang = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
+  private readonly dates = localizedDates();
 
   readonly today = input<string>(todayInBerlin());
   // When set (administrator on-behalf), the reservation is created for that employee; null ⇒ the
@@ -66,25 +64,27 @@ export class ReservePage {
   protected readonly selectedRoomId = signal<RoomId | null>(null);
   protected readonly availability = signal<Map<string, RoomAvailability> | null>(null);
 
-  protected readonly result = signal<ResultMessage | null>(null);
+  private readonly reservedPlace = signal<{ room: string; day: string } | null>(null);
+  protected readonly result = computed<ResultMessage | null>(() => {
+    const place = this.reservedPlace();
+    if (place === null) return null;
+
+    return {
+      key: 'attendance.reserve.reserved',
+      params: { room: place.room, date: this.dates().day(place.day) },
+    };
+  });
   protected readonly errorKey = signal<string | null>(null);
 
   protected readonly bookableDays = computed(() => bookableDaysFrom(this.today()));
-  // Each bookable day as a tile: the weekday over the date, localised in the active language. Formatted
-  // in UTC so the ISO day is not shifted by the runtime's timezone.
-  protected readonly dayOptions = computed<DayOption[]>(() => {
-    const language = this.activeLang();
-    const weekday = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
-    const date = new Intl.DateTimeFormat(language, {
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    });
-    return this.bookableDays().map((day) => {
-      const instant = new Date(`${day}T00:00:00Z`);
-      return { value: day, weekday: weekday.format(instant), date: date.format(instant) };
-    });
-  });
+  // Each bookable day as a tile: the weekday over the date.
+  protected readonly dayOptions = computed<DayOption[]>(() =>
+    this.bookableDays().map((day) => ({
+      value: day,
+      weekday: this.dates().weekday(day),
+      date: this.dates().dayAndMonth(day),
+    })),
+  );
   protected readonly selectedOffice = computed<BookableOffice | null>(
     () => this.catalogue.offices()?.find((office) => office.id === this.selectedOfficeId()) ?? null,
   );
@@ -141,7 +141,7 @@ export class ReservePage {
     const day = this.selectedDay();
     if (office === null || room === null || day === null) return;
 
-    this.result.set(null);
+    this.reservedPlace.set(null);
     this.errorKey.set(null);
     const roomName = office.rooms.find((candidate) => candidate.id === room)?.name ?? '';
 
@@ -150,10 +150,7 @@ export class ReservePage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.result.set({
-            key: 'attendance.reserve.reserved',
-            params: { room: roomName, date: day },
-          });
+          this.reservedPlace.set({ room: roomName, day });
           this.selectedRoomId.set(null);
           this.loadAvailability();
           this.reserved.emit();
