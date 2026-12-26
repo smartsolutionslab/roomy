@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
-using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
-using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
@@ -22,7 +20,7 @@ public sealed class OrganizationUnitOfWorkTests
         var office = Office.Create(company, OfficeName.From("HQ"), Location.From("Berlin"));
         var room = office.AddRoom(RoomName.From("A1"), Capacity.From(8)).Value;
         context.Add(office);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
 
         await new OrganizationUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -53,7 +51,7 @@ public sealed class OrganizationUnitOfWorkTests
         office.Rename(OfficeName.From("Headquarters"));
         office.RenameRoom(room.Identifier, RoomName.From("Polaris"));
         context.Add(office);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
 
         await new OrganizationUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -74,7 +72,7 @@ public sealed class OrganizationUnitOfWorkTests
             CompanyIdentifier.New(), user, EmployeeName.From("Ada"), WorkEmail.From("ada@example.com"),
             EmployeeRole.Administrator, EncryptedCredential.From("encrypted-credential"));
         context.Add(employee);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
 
         await new OrganizationUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -93,15 +91,4 @@ public sealed class OrganizationUnitOfWorkTests
         new(new DbContextOptionsBuilder<OrganizationDbContext>()
             .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
             .Options);
-
-    private sealed class CapturingOutbox : IIntegrationEventOutbox
-    {
-        public List<IIntegrationEvent> Published { get; } = [];
-
-        public Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
-        {
-            Published.AddRange(integrationEvents);
-            return Task.CompletedTask;
-        }
-    }
 }

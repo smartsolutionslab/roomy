@@ -1,10 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Attendance.Api;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Attendance.IntegrationTests;
 
@@ -14,17 +12,11 @@ public sealed class OpenApiDocumentTests : IDisposable
 
     public OpenApiDocumentTests()
     {
-        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:attendance", "Host=localhost;Database=attendance;Username=ci;Password=ci");
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Attendance:CompanyId", "00000000-0000-0000-0000-000000000001");
-            webHost.UseSetting("Messaging:Enabled", "false");
-
-            webHost.ConfigureTestServices(services => services.RemoveAll<IHostedService>());
-        });
+        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseTestSettings("attendance")
+            .UseSetting("Attendance:CompanyId", "00000000-0000-0000-0000-000000000001")
+            .UseSetting("Messaging:Enabled", "false")
+            .WithoutHostedServices());
     }
 
     [Fact]

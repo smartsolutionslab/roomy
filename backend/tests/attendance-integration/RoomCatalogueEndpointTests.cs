@@ -1,11 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Attendance.Api;
 using SmartSolutionsLab.Roomy.Attendance.Infrastructure.Persistence;
@@ -25,21 +20,11 @@ public sealed class RoomCatalogueEndpointTests : IClassFixture<PostgresEventStor
     public RoomCatalogueEndpointTests(PostgresEventStoreFixture fixture)
     {
         this.fixture = fixture;
-        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:attendance", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Attendance:CompanyId", companyId.ToString());
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IHostedService>();
-
-                services.AddAuthentication(TestAuthHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseTestSettings("attendance", fixture.ConnectionString)
+            .UseSetting("Attendance:CompanyId", companyId.ToString())
+            .WithoutHostedServices()
+            .WithTestAuthentication());
     }
 
     [Fact]
@@ -75,12 +60,7 @@ public sealed class RoomCatalogueEndpointTests : IClassFixture<PostgresEventStor
 
     public void Dispose() => app.Dispose();
 
-    private HttpClient Client()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        return client;
-    }
+    private HttpClient Client() => app.CreateClient().AuthenticateAs(Guid.NewGuid());
 
     private async Task SeedAsync(Action<AttendanceDbContext> seed)
     {

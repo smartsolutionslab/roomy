@@ -2,12 +2,7 @@ using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Attendance.Api;
 using SmartSolutionsLab.Roomy.Attendance.Infrastructure.Persistence;
@@ -29,20 +24,12 @@ public sealed class EmployeesEndpointTests : IClassFixture<PostgresEventStoreFix
     public EmployeesEndpointTests(PostgresEventStoreFixture fixture)
     {
         this.fixture = fixture;
-        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:attendance", fixture.ConnectionString);
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Attendance:CompanyId", companyId.ToString());
-            webHost.UseSetting("Messaging:Enabled", "false");
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IHostedService>();
-                services.AddAuthentication(TestAuthHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseTestSettings("attendance", fixture.ConnectionString)
+            .UseSetting("Attendance:CompanyId", companyId.ToString())
+            .UseSetting("Messaging:Enabled", "false")
+            .WithoutHostedServices()
+            .WithTestAuthentication());
     }
 
     [Fact]
@@ -275,20 +262,9 @@ public sealed class EmployeesEndpointTests : IClassFixture<PostgresEventStoreFix
 
     public void Dispose() => app.Dispose();
 
-    private HttpClient AdminClient()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, "administrator");
-        return client;
-    }
+    private HttpClient AdminClient() => app.CreateClient().AsAdministrator();
 
-    private HttpClient EmployeeClient()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        return client;
-    }
+    private HttpClient EmployeeClient() => app.CreateClient().AuthenticateAs(Guid.NewGuid());
 
     private async Task SeedAsync(Action<AttendanceDbContext> seed)
     {

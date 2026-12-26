@@ -1,12 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
@@ -30,26 +28,13 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
     {
         SeedCompany(fixture);
 
-        app = new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:organization", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Company:Name", "Roomy Test Company");
-            webHost.UseSetting("DefaultAdmin:Email", "default-admin@roomy.test");
-            webHost.UseSetting("DefaultAdmin:DisplayName", "Default Admin");
-            webHost.UseSetting("DefaultAdmin:InitialPassword", "default-admin-password");
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IHostedService>();
-                services.RemoveAll<IIntegrationEventOutbox>();
-                services.AddScoped<IIntegrationEventOutbox, SavingOnlyOutbox>();
-                services.AddAuthentication(TestAuthHandler.SchemeName)
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseOrganizationSettings(fixture.ConnectionString)
+            .WithoutHostedServices()
+            .WithTestAuthentication()
+            .ConfigureTestServices(services => services
+                .RemoveAll<IIntegrationEventOutbox>()
+                .AddScoped<IIntegrationEventOutbox, SavingOnlyOutbox>()));
     }
 
     private static void SeedCompany(PostgresDatabaseFixture fixture)
@@ -69,17 +54,8 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
 
     private HttpClient ClientWithRoles(params string[] roles) => ClientWithRoles(app, roles);
 
-    private static HttpClient ClientWithRoles(WebApplicationFactory<OrganizationApiHost> host, params string[] roles)
-    {
-        var client = host.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        if (roles.Length > 0)
-        {
-            client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', roles));
-        }
-
-        return client;
-    }
+    private static HttpClient ClientWithRoles(WebApplicationFactory<OrganizationApiHost> host, params string[] roles) =>
+        host.CreateClient().AuthenticateAs(Guid.NewGuid(), roles);
 
     private static Request.CreateOffice OfficeNamed(string name) => new(name, "Berlin");
 
