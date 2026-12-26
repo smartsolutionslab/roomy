@@ -24,6 +24,12 @@ describe('UsageBar', () => {
     expect(fillStyle(container)).toContain('0%');
   });
 
+  it('stays full when more places are occupied than there are', async () => {
+    const { container } = await renderBar({ occupied: 6, capacity: 4 });
+
+    expect(fillStyle(container)).toContain(' 100%');
+  });
+
   it('treats zero capacity as empty rather than dividing by zero', async () => {
     const { container } = await renderBar({ occupied: 0, capacity: 0 });
 

@@ -16,6 +16,6 @@ export class UsageBar {
 
   protected readonly percent = computed(() => {
     const capacity = this.capacity();
-    return capacity > 0 ? Math.round((this.occupied() / capacity) * 100) : 0;
+    return capacity > 0 ? Math.min(100, Math.round((this.occupied() / capacity) * 100)) : 0;
   });
 }
