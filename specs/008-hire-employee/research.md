@@ -48,6 +48,9 @@ out of scope (re-hire covers it).
 
 ## R4 — Email uniqueness is owned by the credential side
 
+> **Amended by spec 045:** organization now also keeps one employee per work email. The credential side still
+> decides about accounts that organization does not know.
+
 **Decision:** Work-email uniqueness is enforced where login accounts live (identity/Keycloak). The hire
 proceeds without a cross-service email reservation; a taken email surfaces as `UserProvisioningFailed`
 (`EmailTaken`) → the employee is marked `Failed` (FR-010). Organization does **not** call identity to
