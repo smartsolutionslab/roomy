@@ -58,9 +58,10 @@ public sealed class KeycloakIdentityProviderCleanupTests
     private async Task<Result<KeycloakSubjectIdentifier>> ProvisionAsync(FailedRoleAssignmentHandler keycloak)
     {
         using var httpClient = new HttpClient(keycloak) { BaseAddress = new Uri("https://keycloak.localhost/") };
+        using var tokens = new KeycloakAdminTokenCache(TimeProvider.System);
         var options = new KeycloakAdminOptions { Realm = "roomy", AdminUsername = "admin", AdminPassword = "admin-secret" };
 
-        return await new KeycloakIdentityProvider(httpClient, options, logger).ProvisionUserAsync(
+        return await new KeycloakIdentityProvider(httpClient, options, tokens, TimeProvider.System, logger).ProvisionUserAsync(
             UserIdentifier.New(),
             Email.From("ada@example.com"),
             DisplayName.From("Ada Lovelace"),
