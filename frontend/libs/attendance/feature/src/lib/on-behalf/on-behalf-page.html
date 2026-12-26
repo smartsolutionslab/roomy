@@ -13,8 +13,9 @@
       [placeholder]="translate('attendance.onBehalf.searchPlaceholder')"
       [options]="employeeOptions()"
       [loading]="employeesList.loading()"
+      [searchingText]="translate('attendance.onBehalf.searching')"
       [noResultsText]="employeesList.failed() ? '' : translate('attendance.onBehalf.noMatches')"
-      (searchChange)="onSearch($event)"
+      (searched)="onSearch($event)"
       (selected)="chooseEmployee($event)"
     />
 

@@ -13,25 +13,29 @@
     (input)="onInput(input.value)"
     (keydown)="onKeydown($event)"
     (focus)="onFocus()"
-    (blur)="onBlur()"
+    (blur)="close()"
   />
 </roomy-form-field>
 
-@if (listboxOpen()) {
-<ul class="combobox__listbox" role="listbox" [id]="listboxId">
-  @for (option of options(); track option.value; let index = $index) {
-  <li
-    class="combobox__option"
-    [id]="optionId(index)"
-    role="option"
-    [attr.aria-selected]="index === activeIndex()"
-    [class.combobox__option--active]="index === activeIndex()"
-    (mousedown)="choose(option, $event)"
-  >
-    {{ option.label }}
-  </li>
+<div class="combobox__popup" [class.combobox__popup--open]="listboxOpen() || !!statusText()">
+  <p class="combobox__status" role="status">{{ statusText() }}</p>
+
+  @if (listboxOpen()) {
+  <ul class="combobox__listbox" role="listbox" [id]="listboxId">
+    @for (option of options(); track option.value; let index = $index) {
+    <li
+      #optionElement
+      class="combobox__option"
+      [id]="optionId(index)"
+      role="option"
+      [attr.aria-selected]="index === activeIndex()"
+      [class.combobox__option--active]="index === activeIndex()"
+      (mousedown)="choose(option, $event)"
+      (mousemove)="activate(index)"
+    >
+      {{ option.label }}
+    </li>
+    }
+  </ul>
   }
-</ul>
-} @else if (showNoResults()) {
-<p class="combobox__empty" role="status">{{ noResultsText() }}</p>
-}
+</div>
