@@ -16,7 +16,7 @@ partial class OrganizationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225151255_AddNameVersions";
+    public override string LastMigrationId => "20261226190809_AddUniqueEmployeeEmail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -74,6 +74,7 @@ partial class OrganizationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("role");
 
                 b.Property<string>("State")
+                    .IsConcurrencyToken()
                     .IsRequired()
                     .HasColumnType("text")
                     .HasColumnName("state");
@@ -84,6 +85,10 @@ partial class OrganizationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Identifier")
                     .HasName("pk_employees");
+
+                b.HasIndex("Email")
+                    .IsUnique()
+                    .HasDatabaseName("ux_employees_email");
 
                 b.HasIndex("UserIdentifier")
                     .IsUnique()

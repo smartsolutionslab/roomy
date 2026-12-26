@@ -300,7 +300,7 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
     public async Task Of_two_simultaneous_offices_with_the_same_name_the_second_is_rejected_as_taken()
     {
         var name = $"Simultaneous-{Guid.NewGuid():N}";
-        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        using var simultaneous = AppWithOutbox<BothPastTheCheckOutbox>();
         var administrator = ClientWithRoles(simultaneous, "administrator");
 
         var responses = await Task.WhenAll(
@@ -318,7 +318,7 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
         var name = $"Simultaneous-{Guid.NewGuid():N}";
         var first = await CreateOfficeAsync(ClientWithRoles("administrator"), $"First-{Guid.NewGuid():N}");
         var second = await CreateOfficeAsync(ClientWithRoles("administrator"), $"Second-{Guid.NewGuid():N}");
-        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        using var simultaneous = AppWithOutbox<BothPastTheCheckOutbox>();
         var administrator = ClientWithRoles(simultaneous, "administrator");
 
         var responses = await Task.WhenAll(
@@ -334,7 +334,7 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
     public async Task Of_two_simultaneous_rooms_with_the_same_name_the_second_is_rejected_as_taken()
     {
         var office = await CreateOfficeAsync(ClientWithRoles("administrator"), $"Rooms-{Guid.NewGuid():N}");
-        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        using var simultaneous = AppWithOutbox<BothPastTheCheckOutbox>();
         var administrator = ClientWithRoles(simultaneous, "administrator");
 
         var responses = await Task.WhenAll(
@@ -353,7 +353,7 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
         var office = await CreateOfficeAsync(setup, $"Rooms-{Guid.NewGuid():N}");
         var aurora = await AddRoomAsync(setup, office.Id, "Aurora");
         var borealis = await AddRoomAsync(setup, office.Id, "Borealis");
-        using var simultaneous = AppWithOutbox<BothPastTheNameCheckOutbox>();
+        using var simultaneous = AppWithOutbox<BothPastTheCheckOutbox>();
         var administrator = ClientWithRoles(simultaneous, "administrator");
 
         var responses = await Task.WhenAll(
@@ -422,19 +422,6 @@ public sealed class OfficeEndpointsTests : IClassFixture<PostgresDatabaseFixture
     {
         public Task<Result<RoomIdentifier>> HandleAsync(AddRoomToOffice command, CancellationToken cancellationToken) =>
             Task.FromResult(Result.Success(RoomIdentifier.New()));
-    }
-
-    private sealed class BothPastTheNameCheckOutbox : IIntegrationEventOutbox
-    {
-        private readonly TaskCompletionSource bothArrived = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private int arrived;
-
-        public async Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
-        {
-            if (Interlocked.Increment(ref arrived) == 2) bothArrived.SetResult();
-            await bothArrived.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
-            await context.SaveChangesAsync(cancellationToken);
-        }
     }
 
     private sealed class OfficeIdentifierUsedMeanwhileOutbox : IIntegrationEventOutbox

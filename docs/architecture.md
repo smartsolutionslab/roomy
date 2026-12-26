@@ -121,6 +121,9 @@ sequenceDiagram
 The employee can sign in once this has finished, not when the hire request returns (ADR-0025). The initial
 password crosses the broker only in encrypted form (ADR-0063).
 
+A work email belongs to one employee. Hiring again with the email of a failed employee starts a new attempt for that
+employee with the newly entered values; any other known email is a conflict (spec 045).
+
 ### Reserving a place
 
 1. The handler loads the `AttendanceDay` for the company and date by replaying its events.

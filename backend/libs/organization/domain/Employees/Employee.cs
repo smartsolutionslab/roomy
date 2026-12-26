@@ -84,6 +84,15 @@ public sealed class Employee : Aggregate
         return Result.Success();
     }
 
+    public Result HireAgain(EmployeeName name, EmployeeRole role, EncryptedCredential initialCredential)
+    {
+        if (State != ProvisioningState.Failed) return EmployeeErrors.EmailTaken(Email);
+
+        Name = name;
+        Role = role;
+        return RetryProvisioning(initialCredential);
+    }
+
     public Result ResumeProvisioning(EncryptedCredential initialCredential)
     {
         if (State != ProvisioningState.Provisioning) return EmployeeErrors.Terminal("Provisioning has already finished for this employee.");

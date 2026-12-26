@@ -2,13 +2,16 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Shouldly;
+using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Api;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
+using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
 using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Organization.IntegrationTests;
@@ -38,7 +41,7 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
     public async Task An_administrator_hires_a_colleague_and_gets_202_provisioning()
     {
         var response = await ClientWithRoles("administrator")
-            .PostAsJsonAsync("/employees", Hire("ada@example.com"), TestContext.Current.CancellationToken);
+            .PostAsJsonAsync("/employees", Hire(UniqueEmail()), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
         var hired = await response.Content.ReadFromJsonAsync<HiredEmployeeDto>(TestContext.Current.CancellationToken);
@@ -52,13 +55,99 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
     public async Task The_published_hire_carries_the_initial_credential_only_as_ciphertext()
     {
         await ClientWithRoles("administrator")
-            .PostAsJsonAsync("/employees", Hire("ada@example.com"), TestContext.Current.CancellationToken);
+            .PostAsJsonAsync("/employees", Hire(UniqueEmail()), TestContext.Current.CancellationToken);
 
         var hired = outbox.Published
             .OfType<SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired>()
             .ShouldHaveSingleItem();
         hired.EncryptedInitialPassword.ShouldNotBe("transient-pw");
         hired.EncryptedInitialPassword.ShouldNotContain("transient-pw");
+    }
+
+    [Theory]
+    [InlineData(ProvisioningState.Provisioning)]
+    [InlineData(ProvisioningState.Active)]
+    public async Task Hiring_with_the_email_of_an_employee_who_has_not_failed_is_rejected_as_taken_and_changes_nothing(ProvisioningState state)
+    {
+        var email = UniqueEmail();
+        var existing = await SeedEmployeeAsync(email, state);
+
+        var response = await ClientWithRoles("administrator").PostAsJsonAsync(
+            "/employees", Hire(email.ToUpperInvariant()), TestContext.Current.CancellationToken);
+
+        await ShouldBeRejectedAsTakenAsync(response, email);
+        outbox.Published.ShouldBeEmpty();
+        var employee = await GetByWorkEmailAsync(email);
+        employee.Identifier.ShouldBe(existing.Identifier);
+        employee.Name.ShouldBe(existing.Name);
+        employee.State.ShouldBe(state);
+    }
+
+    [Fact]
+    public async Task Hiring_with_the_email_of_a_failed_employee_starts_a_new_attempt_for_them_with_the_new_details()
+    {
+        var email = UniqueEmail();
+        var failed = await SeedEmployeeAsync(email, ProvisioningState.Failed);
+
+        var response = await ClientWithRoles("administrator").PostAsJsonAsync(
+            "/employees",
+            new HireDto("Grace Hopper", email.ToUpperInvariant(), "Administrator", "corrected-pw"),
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        (await response.Content.ReadFromJsonAsync<HiredEmployeeDto>(TestContext.Current.CancellationToken))
+            .ShouldBe(new HiredEmployeeDto(failed.Identifier.Value, failed.UserIdentifier.Value, "Provisioning"));
+
+        var employee = await GetByWorkEmailAsync(email);
+        employee.Identifier.ShouldBe(failed.Identifier);
+        employee.Name.ShouldBe(EmployeeName.From("Grace Hopper"));
+        employee.Role.ShouldBe(EmployeeRole.Administrator);
+        employee.State.ShouldBe(ProvisioningState.Provisioning);
+        employee.FailureReason.ShouldBeNull();
+
+        var hired = outbox.Published.ShouldHaveSingleItem().ShouldBeOfType<SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired>();
+        hired.EmployeeId.ShouldBe(failed.Identifier.Value);
+        hired.UserId.ShouldBe(failed.UserIdentifier.Value);
+        hired.Email.ShouldBe(email);
+        hired.DisplayName.ShouldBe("Grace Hopper");
+        hired.Role.ShouldBe(SmartSolutionsLab.Roomy.Contracts.Organization.HiredRole.Administrator);
+    }
+
+    [Fact]
+    public async Task Of_two_simultaneous_hires_with_the_same_email_the_second_is_rejected_as_taken()
+    {
+        var email = UniqueEmail();
+
+        var responses = await HireTwiceAtOnceAsync(email);
+
+        responses.Select(response => response.StatusCode).ShouldBe([HttpStatusCode.Accepted, HttpStatusCode.Conflict], ignoreOrder: true);
+        await ShouldBeRejectedAsTakenAsync(responses.Single(response => response.StatusCode == HttpStatusCode.Conflict), email);
+        (await GetByWorkEmailAsync(email)).State.ShouldBe(ProvisioningState.Provisioning);
+    }
+
+    [Fact]
+    public async Task Of_two_simultaneous_hires_with_the_email_of_a_failed_employee_only_one_starts_an_attempt()
+    {
+        var email = UniqueEmail();
+        await SeedEmployeeAsync(email, ProvisioningState.Failed);
+
+        var responses = await HireTwiceAtOnceAsync(email);
+
+        responses.Select(response => response.StatusCode).ShouldBe([HttpStatusCode.Accepted, HttpStatusCode.Conflict], ignoreOrder: true);
+        var error = await responses.Single(response => response.StatusCode == HttpStatusCode.Conflict)
+            .Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        error.ShouldNotBeNull().Code.ShouldBe("concurrent_change");
+    }
+
+    [Fact]
+    public async Task A_violation_of_another_unique_constraint_is_not_reported_as_a_taken_email()
+    {
+        using var contested = AppWithOutbox<UserIdentifierUsedMeanwhileOutbox>();
+
+        var response = await ClientWithRoles(contested, "administrator")
+            .PostAsJsonAsync("/employees", Hire(UniqueEmail()), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
     }
 
     [Fact]
@@ -250,7 +339,64 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 
     private static HireDto Hire(string email) => new("Ada Lovelace", email, "Employee", "transient-pw");
 
-    private HttpClient ClientWithRoles(params string[] roles) => app.CreateClient().AuthenticateAs(Guid.NewGuid(), roles);
+    private static string UniqueEmail() => $"colleague-{Guid.CreateVersion7():n}@example.com";
+
+    private static async Task ShouldBeRejectedAsTakenAsync(HttpResponseMessage response, string email)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken))
+            .ShouldBe(new ErrorDto("employee.email_taken", $"An employee with the work email '{email}' already exists."));
+    }
+
+    private async Task<HttpResponseMessage[]> HireTwiceAtOnceAsync(string email)
+    {
+        using var simultaneous = AppWithOutbox<BothPastTheCheckOutbox>();
+        var administrator = ClientWithRoles(simultaneous, "administrator");
+
+        return await Task.WhenAll(
+            administrator.PostAsJsonAsync("/employees", Hire(email), TestContext.Current.CancellationToken),
+            administrator.PostAsJsonAsync("/employees", Hire(email), TestContext.Current.CancellationToken));
+    }
+
+    private async Task<Employee> SeedEmployeeAsync(string email, ProvisioningState state)
+    {
+        var employee = Employee.Hire(
+            CompanyIdentifier.New(),
+            UserIdentifier.New(),
+            EmployeeName.From("Ada King"),
+            WorkEmail.From(email),
+            EmployeeRole.Employee,
+            EncryptedCredential.From("transient-credential"));
+        if (state == ProvisioningState.Active) employee.CompleteProvisioning();
+        if (state == ProvisioningState.Failed) employee.FailProvisioning(ProvisioningFailureReason.PasswordRejected);
+
+        await using var context = fixture.CreateContext();
+        context.Employees.Add(employee);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        return employee;
+    }
+
+    private async Task<Employee> GetByWorkEmailAsync(string email)
+    {
+        await using var context = fixture.CreateContext();
+        var found = await new EmployeeRepository(context).GetByWorkEmailAsync(WorkEmail.From(email), TestContext.Current.CancellationToken);
+        found.IsSuccess.ShouldBeTrue();
+        return found.Value;
+    }
+
+    private WebApplicationFactory<OrganizationApiHost> AppWithOutbox<TOutbox>()
+        where TOutbox : class, IIntegrationEventOutbox =>
+        app.WithWebHostBuilder(webHost => webHost.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IIntegrationEventOutbox>();
+            services.AddSingleton<IIntegrationEventOutbox, TOutbox>();
+        }));
+
+    private HttpClient ClientWithRoles(params string[] roles) => ClientWithRoles(app, roles);
+
+    private static HttpClient ClientWithRoles(WebApplicationFactory<OrganizationApiHost> host, params string[] roles) =>
+        host.CreateClient().AuthenticateAs(Guid.NewGuid(), roles);
 
     private static void SeedCompany(PostgresDatabaseFixture fixture)
     {
@@ -262,6 +408,18 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 
         context.Add(Company.Create(CompanyName.From("Roomy Test Company")));
         context.SaveChanges();
+    }
+
+    private sealed class UserIdentifierUsedMeanwhileOutbox : IIntegrationEventOutbox
+    {
+        public async Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
+        {
+            var hired = integrationEvents.OfType<SmartSolutionsLab.Roomy.Contracts.Organization.EmployeeHired>().Single();
+            await context.Database.ExecuteSqlAsync(
+                $"INSERT INTO employees (identifier, company_identifier, user_identifier, name, email, role, state) VALUES ({hired.UserId}, {hired.UserId}, {hired.UserId}, 'Grace', {UniqueEmail()}, 'Employee', 'Active')",
+                cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private sealed record HireDto(string DisplayName, string Email, string Role, string InitialPassword);
