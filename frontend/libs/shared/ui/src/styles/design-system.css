@@ -268,9 +268,9 @@ body {
   transform: translateY(-1px);
 }
 
-/* Tile — a selectable option button shared by the office TileGroup and the reserve room picker. Same
-   look as the button; the chosen tile (aria-pressed) is filled with the accent, an unselectable tile
-   (:disabled) is greyed. Inner layout is left to the consumer. */
+/* Tile — a selectable option button shared by the TileGroup and the reserve room picker. Same look as
+   the button; the chosen tile (aria-checked as a radio, aria-pressed as a toggle) is filled with the
+   accent, an unselectable tile (:disabled) is greyed. Inner layout is left to the consumer. */
 .roomy-tile {
   display: block;
   padding: var(--roomy-space-sm) var(--roomy-space-md);
@@ -291,6 +291,7 @@ body {
   border-color: var(--roomy-color-accent);
 }
 
+.roomy-tile[aria-checked='true'],
 .roomy-tile[aria-pressed='true'] {
   /* accent-strong (not accent) so white text on the fill clears WCAG 2.2 AA, matching .roomy-button--accent. */
   border-color: transparent;

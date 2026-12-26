@@ -113,7 +113,7 @@ describe('OccupancyPage', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(calls.at(-1)).toEqual({
       scope: { officeId: 'o1' },
@@ -136,8 +136,8 @@ describe('OccupancyPage', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
-    await user.click(screen.getByRole('button', { name: 'B1' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+    await user.click(screen.getByRole('radio', { name: 'B1' }));
 
     expect(calls.at(-1)?.scope).toEqual({ roomId: 'r2' });
   });
@@ -152,7 +152,7 @@ describe('OccupancyPage', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.selectOptions(screen.getByLabelText('Range'), 'month');
 
     expect(calls.at(-1)).toEqual({ from: '2026-06-01', to: '2026-06-30' });
@@ -164,7 +164,7 @@ describe('OccupancyPage', () => {
     const user = userEvent.setup();
     await renderPage([munich], { occupancy: () => of([todayDay, futureDay]) });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(await screen.findByText('Ada')).toBeTruthy();
     expect(screen.getByText('Ben')).toBeTruthy();
@@ -185,7 +185,7 @@ describe('OccupancyPage', () => {
         throwError(() => new HttpErrorResponse({ status: 404, error: { code: 'unknown_office' } })),
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(await screen.findByText('That office or room is no longer available.')).toBeTruthy();
   });

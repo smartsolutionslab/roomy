@@ -40,20 +40,20 @@ describe('DaySelect', () => {
     expect(screen.getByText('Jun 10')).toBeTruthy();
     expect(screen.getByText('Thu')).toBeTruthy();
     expect(screen.getByText('Jun 11')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Wed/ })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Wed/ })).toBeTruthy();
   });
 
-  it('marks the selected day tile as pressed', async () => {
+  it('checks the tile of the selected day', async () => {
     await renderHost({ value: '2026-06-11' });
 
-    expect(screen.getByRole('button', { name: /Thu/ }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: /Wed/ }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('radio', { name: /Thu/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: /Wed/ }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('emits the chosen day when a tile is clicked', async () => {
     const { fixture } = await renderHost();
 
-    await userEvent.click(screen.getByRole('button', { name: /Thu/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /Thu/ }));
 
     expect(fixture.componentInstance.chosen).toBe('2026-06-11');
   });

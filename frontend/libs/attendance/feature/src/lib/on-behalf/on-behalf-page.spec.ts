@@ -116,7 +116,7 @@ describe('OnBehalfPage', () => {
     });
 
     await pickEmployee(user, 'Ada');
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
