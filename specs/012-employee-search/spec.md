@@ -1,9 +1,10 @@
 # Feature Specification: Search employees by name (typo-tolerant)
 
 **Feature Branch:** `feat/012-employee-search`
-**Status:** Draft
+**Status:** Implemented
 **Created:** 2026-06-10
-**Updated:** 2026-06-10
+**Updated:** 2026-12-26 (stories 2 and 3, see *Decisions*)
+**Issues:** #152, #153 · **Decision:** ADR-0070 (the issues cite its former number, 0047)
 
 ## Summary
 
@@ -113,7 +114,8 @@ readers, and renders in both locales.
 3. **Given** a search returning more than one page, **When** the user scrolls, **Then** further
    matches load (endless scroll, 011) in the same order.
 4. **Given** a keyboard or screen-reader user, **When** they reach the search box, **Then** it is
-   focusable, labelled, and its result-count change is announced.
+   focusable, labelled, and its result-count change is announced. As the API returns no total, the count is
+   the number of employees listed so far, and the text says when there are more.
 5. **Given** the locale is German, **When** the search box renders, **Then** its label and
    placeholder are in German; English in the English locale (no hardcoded strings).
 
@@ -126,6 +128,7 @@ readers, and renders in both locales.
 - **Very short query (1 character)** → still searched; it may match broadly, which is acceptable.
 - **Query longer than a reasonable name / oversized input** → rejected with 400 (bounded input,
   no unbounded scan).
+- **Query with a NUL character** → rejected with 400; PostgreSQL text cannot hold it.
 - **Accents / casing** ("José" vs "jose") → matched; comparison is case- and accent-insensitive.
 - **A match deleted between fetches mid-scroll** → paging resumes after that position, no error
   (keyset semantics from 011 preserved).
@@ -194,6 +197,18 @@ readers, and renders in both locales.
   similarity thresholds are an implementation/plan concern, not a spec guarantee beyond SC-002.
 - Endless-scroll list and pagination primitives from 011 (cursor envelope, accessible infinite list)
   are reused rather than re-invented.
+
+## Decisions (2026-12-26)
+
+- **The picker stays a combobox.** Story 1 and later slices made it one with a server search, so typing, clearing
+  and the label already worked. This slice adds what was missing there: the open list loads further matches when it
+  is scrolled near its end, and announces how many employees it lists. A new query starts at the top of the list.
+- **The directory is a page of its own**, `/organization/employees`, for administrators: a search field above an
+  endless list of names. It keeps the field, its text and its focus while a search runs, and offers "Try again"
+  after a failure, as spec 044 asks of the picker.
+- **Only the name is shown**, as *Key Entities* names nothing but the identifier and the name. The directory lists
+  every employee of the master data, also one whose login is still being provisioned or whose provisioning failed.
+- **Errors carry an `ErrorResponse`** (`{ code, message }`, spec 051); `GET /employees` declares its 400 and 403.
 
 ## Out of Scope (this feature / deferred)
 

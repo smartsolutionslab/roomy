@@ -9,12 +9,13 @@ ADR-0044 `{ items, nextCursor }` envelope.
 
 | Param | Type | Rules |
 |---|---|---|
-| `q` | string, optional | Trimmed. Blank/omitted ⇒ unfiltered list (existing keyset order). Length > 100 ⇒ 400. |
+| `q` | string, optional | Trimmed. Blank/omitted ⇒ unfiltered list (existing keyset order). Length > 100 or a NUL character ⇒ 400. |
 | `cursor` | string, optional | Opaque (ADR-0044). Absent ⇒ first page. Malformed / wrong-mode for current `q` ⇒ 400. |
 | `limit` | int, optional | Default 50, max 100, min 1; out of range ⇒ 400 (ADR-0044). |
 
 Response body (both): `EmployeePage { items: EmployeeResponse[], nextCursor: string | null }`,
 `EmployeeResponse { employeeId: guid, name: string }`. `nextCursor` is null exactly at end of list.
+Errors carry an `ErrorResponse { code: string, message: string }` (spec 051).
 
 ## 1. `GET /reservations/employees` (attendance) — **extended**
 
@@ -56,6 +57,6 @@ After implementing, re-emit specs and regenerate clients; CI asserts no diff:
 ```
 backend/apps/attendance-api/Roomy.Attendance.Api.json
 backend/apps/organization-api/Roomy.Organization.Api.json
-pnpm nx run attendance-data-access:generate-client
-pnpm nx run organization-data-access:generate-client
+pnpm nx run attendance-api:generate-client
+pnpm nx run organization-api:generate-client
 ```
