@@ -32,11 +32,11 @@ ADRs are written **before** the implementing code, not after.
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-nx-monorepo-with-enforced-module-boundaries.md) | Nx monorepo with enforced module boundaries | Accepted |
 | [0003](0003-clean-architecture-and-ddd-bounded-contexts.md) | Clean Architecture and DDD bounded contexts | Accepted |
-| 0004 | .NET Aspire for orchestration and composition | _pending_ |
+| [0004](0004-dotnet-aspire-for-orchestration.md) | .NET Aspire for orchestration and composition | Accepted |
 | [0005](0005-own-dispatch-and-messaging-abstractions.md) | Own the dispatch and messaging abstractions; defer Wolverine to the edge | Accepted |
-| 0006 | YARP as API gateway and BFF | _pending_ |
-| 0007 | Angular with signal-based components | _pending_ |
-| 0008 | pnpm as the JavaScript package manager | _pending_ |
+| [0006](0006-yarp-as-api-gateway-and-bff.md) | YARP as API gateway and BFF | Accepted |
+| [0007](0007-angular-with-signal-based-components.md) | Angular with signal-based components | Accepted |
+| [0008](0008-pnpm-as-javascript-package-manager.md) | pnpm as the JavaScript package manager | Accepted |
 | [0009](0009-test-driven-development-as-default-discipline.md) | Test-driven development as the default implementation discipline | Accepted |
 | [0010](0010-trunk-based-development-with-rebase-and-merge.md) | Trunk-based development with rebase-and-merge and per-commit Conventional Commits | Accepted |
 | [0011](0011-single-tenant-first-release-database-per-tenant-target.md) | Single-tenant first release, database-per-tenant as the target | Accepted |
