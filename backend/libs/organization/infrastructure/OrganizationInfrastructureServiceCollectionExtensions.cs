@@ -45,6 +45,8 @@ public static class OrganizationInfrastructureServiceCollectionExtensions
             .AddScoped<ICommandHandler<FailEmployeeProvisioning>, FailEmployeeProvisioningHandler>()
             .AddScoped<ICommandHandler<RetryEmployeeProvisioning>, RetryEmployeeProvisioningHandler>()
             .AddScoped<ICommandHandler<ResumeEmployeeProvisioning>, ResumeEmployeeProvisioningHandler>()
+            .AddScoped<IQueryHandler<ListOffices, IReadOnlyList<Office>>, ListOfficesHandler>()
+            .AddScoped<IQueryHandler<GetOffice, Office>, GetOfficeHandler>()
             .AddScoped<IQueryHandler<ListEmployees, Page<EmployeeListItem>>, ListEmployeesHandler>();
 
         services.AddScoped<IInitialCredentialEncryptor, CredentialEncryptor>();

@@ -1,5 +1,6 @@
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
+using SmartSolutionsLab.Roomy.Organization.Application.Queries;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
 using SmartSolutionsLab.Roomy.Web.Http;
 namespace SmartSolutionsLab.Roomy.Organization.Api.Endpoints;
@@ -71,16 +72,24 @@ public static class OfficeEndpoints
         return created.ToCreated(office => $"/offices/{office.Identifier.Value}", office => office.ToResponse());
     }
 
-    private static async Task<IResult> ListOfficesAsync(IOfficeRepository offices, CancellationToken cancellationToken)
+    private static async Task<IResult> ListOfficesAsync(
+        IQueryHandler<ListOffices, IReadOnlyList<Office>> queryHandler,
+        CancellationToken cancellationToken)
     {
-        var all = await offices.GetAllAsync(cancellationToken);
-        return Results.Ok(all.Select(office => office.ToResponse()));
+        var result = await queryHandler.HandleAsync(new ListOffices(), cancellationToken);
+
+        return result.ToOk(offices => offices.Select(office => office.ToResponse()));
     }
 
-    private static async Task<IResult> GetOfficeAsync(Guid officeId, IOfficeRepository offices, CancellationToken cancellationToken)
+    private static async Task<IResult> GetOfficeAsync(
+        Guid officeId,
+        IQueryHandler<GetOffice, Office> queryHandler,
+        CancellationToken cancellationToken)
     {
-        var office = await offices.GetByIdentifierAsync(OfficeIdentifier.From(officeId), cancellationToken);
-        return office.ToOk(found => found.ToResponse());
+        var query = new GetOffice(OfficeIdentifier.From(officeId));
+        var result = await queryHandler.HandleAsync(query, cancellationToken);
+
+        return result.ToOk(office => office.ToResponse());
     }
 
     private static Task<IResult> RenameOfficeAsync(
