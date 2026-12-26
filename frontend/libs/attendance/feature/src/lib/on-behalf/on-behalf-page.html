@@ -13,14 +13,17 @@
       [placeholder]="translate('attendance.onBehalf.searchPlaceholder')"
       [options]="employeeOptions()"
       [loading]="employeesList.loading()"
-      [noResultsText]="translate('attendance.onBehalf.noMatches')"
+      [noResultsText]="employeesList.failed() ? '' : translate('attendance.onBehalf.noMatches')"
       (searchChange)="onSearch($event)"
       (selected)="chooseEmployee($event)"
     />
 
-    @if (items.length === 0) { @if (!query()) {
-    <p>{{ translate('attendance.onBehalf.emptyEmployees') }}</p>
-    } } @else if (selectedEmployee(); as employee) {
+    @if (employeesList.failed()) {
+    <roomy-message variant="error">{{ translate('attendance.onBehalf.loadError') }}</roomy-message>
+    <button roomyButton type="button" (click)="retrySearch()">
+      {{ translate('shared.list.retry') }}
+    </button>
+    } @if (selectedEmployee(); as employee) {
     <roomy-reserve-page [onBehalfOf]="employee.id" [today]="today()" (reserved)="onReserved()" />
 
     <section class="on-behalf__reservations">
@@ -47,7 +50,10 @@
       <p>{{ translate('attendance.onBehalf.loading') }}</p>
       }
     </section>
-    } @else {
+    } @else if (items.length === 0) { @if (!query() && !employeesList.loading() &&
+    !employeesList.failed()) {
+    <p>{{ translate('attendance.onBehalf.emptyEmployees') }}</p>
+    } } @else {
     <p>{{ translate('attendance.onBehalf.prompt') }}</p>
     } } @else if (employeesList.failed()) {
     <roomy-message variant="error">{{ translate('attendance.onBehalf.loadError') }}</roomy-message>

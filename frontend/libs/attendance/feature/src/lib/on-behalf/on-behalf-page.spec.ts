@@ -11,9 +11,9 @@ import {
   roomId,
 } from '@roomy/attendance-api';
 import type { Page } from '@roomy/shared-data-access';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
@@ -237,7 +237,7 @@ describe('OnBehalfPage', () => {
 
     await user.type(search, 'han');
 
-    // reset() replaces the list, so once Hannah is present the unmatched Ada is gone.
+    // A search replaces the list, so once Hannah is present the unmatched Ada is gone.
     expect(await screen.findByRole('option', { name: 'Hannah' })).toBeTruthy();
     expect(screen.queryByRole('option', { name: 'Ada' })).toBeNull();
     expect(queries).toContain('han');
@@ -269,5 +269,128 @@ describe('OnBehalfPage', () => {
     expect(await screen.findByText('No employees match your search.')).toBeTruthy();
     // The search box stays so the query can be refined or cleared.
     expect(screen.getByRole('combobox', { name: 'Employee' })).toBeTruthy();
+  });
+
+  describe('while a search is in flight', () => {
+    // The unfiltered directory answers at once; every search waits for the test to answer it.
+    async function renderWithPendingSearches(directory: Employee[] = [ada]) {
+      const user = userEvent.setup();
+      const searches: { query: string; response: Subject<Page<Employee>> }[] = [];
+      let initialLoad = true;
+      await renderPage({
+        employees: (query) => {
+          if (initialLoad) {
+            initialLoad = false;
+            return of(page(directory));
+          }
+          const response = new Subject<Page<Employee>>();
+          searches.push({ query: query ?? '', response });
+          return response;
+        },
+      });
+      const searchField = await screen.findByRole<HTMLInputElement>('combobox', {
+        name: 'Employee',
+      });
+
+      return {
+        user,
+        searches,
+        searchField,
+        search: async (text: string) => {
+          const alreadySent = searches.length;
+          await user.type(searchField, text);
+          await waitFor(() => expect(searches.length).toBe(alreadySent + 1));
+        },
+      };
+    }
+
+    it('keeps the search field, its focus and its text, and swaps the results in place', async () => {
+      const { searches, searchField, search } = await renderWithPendingSearches();
+
+      await search('ha');
+
+      expect(screen.getByRole('combobox', { name: 'Employee' })).toBe(searchField);
+      expect(document.activeElement).toBe(searchField);
+      expect(searchField.value).toBe('ha');
+      expect(screen.getByRole('option', { name: 'Ada' })).toBeTruthy();
+
+      searches[0].response.next(page([hannah]));
+
+      expect(await screen.findByRole('option', { name: 'Hannah' })).toBeTruthy();
+      expect(screen.queryByRole('option', { name: 'Ada' })).toBeNull();
+
+      await search('n');
+
+      expect(searches.map((sent) => sent.query)).toEqual(['ha', 'han']);
+      expect(screen.getByRole('combobox', { name: 'Employee' })).toBe(searchField);
+      expect(document.activeElement).toBe(searchField);
+      expect(searchField.value).toBe('han');
+    });
+
+    it('ignores the late response of an earlier query', async () => {
+      const { searches, search } = await renderWithPendingSearches();
+
+      await search('a');
+      await search('nna');
+      searches[1].response.next(page([hannah]));
+      searches[0].response.next(page([ada]));
+
+      expect(await screen.findByRole('option', { name: 'Hannah' })).toBeTruthy();
+      expect(screen.queryByRole('option', { name: 'Ada' })).toBeNull();
+    });
+
+    it('makes no claim about matches or the directory until the response arrives', async () => {
+      const { user, searches, searchField, search } = await renderWithPendingSearches();
+
+      await search('zzz');
+      searches[0].response.next(page<Employee>([]));
+      expect(await screen.findByText('No employees match your search.')).toBeTruthy();
+
+      await search('z');
+      expect(screen.queryByText('No employees match your search.')).toBeNull();
+      searches[1].response.next(page<Employee>([]));
+      await screen.findByText('No employees match your search.');
+
+      await user.clear(searchField);
+      await waitFor(() => expect(searches.length).toBe(3));
+      expect(screen.queryByText('There are no employees yet.')).toBeNull();
+    });
+
+    it('keeps an employee picked from the previous results when the new ones arrive', async () => {
+      const { user, searches, search } = await renderWithPendingSearches();
+
+      await search('ha');
+      await user.click(screen.getByRole('option', { name: 'Ada' }));
+      expect(await screen.findByRole('heading', { name: 'Reserve a place' })).toBeTruthy();
+
+      searches[0].response.next(page<Employee>([]));
+
+      // The answered search is applied once the empty result reaches the picker.
+      await user.click(screen.getByRole('combobox', { name: 'Employee' }));
+      await waitFor(() => expect(screen.queryByRole('option', { name: 'Ada' })).toBeNull());
+      expect(screen.getByRole('heading', { name: 'Reserve a place' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Their reservations' })).toBeTruthy();
+    });
+
+    it('keeps the search field when the search fails and repeats the query on Try again', async () => {
+      const { user, searches, searchField, search } = await renderWithPendingSearches([]);
+
+      await search('han');
+      searches[0].response.error(new Error('offline'));
+
+      expect(await screen.findByText('We could not load the employees.')).toBeTruthy();
+      expect(screen.getByRole('combobox', { name: 'Employee' })).toBe(searchField);
+      expect(screen.queryByText('No employees match your search.')).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(searches.map((sent) => sent.query)).toEqual(['han', 'han']);
+      expect(document.activeElement).toBe(searchField);
+
+      searches[1].response.next(page([hannah]));
+
+      expect(await screen.findByRole('option', { name: 'Hannah' })).toBeTruthy();
+      expect(screen.queryByText('We could not load the employees.')).toBeNull();
+    });
   });
 });
