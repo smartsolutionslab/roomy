@@ -32,7 +32,8 @@ internal static class DevSeederHost
 
         var seed = builder.Configuration.GetSection("Seed");
         var companyId = Guid.Parse(seed["CompanyId"] ?? throw new InvalidOperationException("Missing configuration 'Seed:CompanyId'."));
-        builder.Services.AddSingleton(new SeedOptions(companyId, seed["EmployeePassword"] ?? "ObexLabs.2025"));
+        var employeePassword = seed["EmployeePassword"] ?? throw new InvalidOperationException("Missing configuration 'Seed:EmployeePassword'.");
+        builder.Services.AddSingleton(new SeedOptions(companyId, employeePassword));
         builder.Services.AddScoped<Seeder>();
 
         return builder.Build();
