@@ -1,9 +1,9 @@
 # Feature Specification: Register value-object conversions centrally as an EF Core convention
 
 **Feature Branch:** `refactor/028-ef-value-object-conventions`
-**Status:** Draft
+**Status:** Implemented
 **Created:** 2026-06-27
-**Updated:** 2026-06-27
+**Updated:** 2026-12-26
 **Relates to:** ADR-0012 (EF Core persistence; the base `RoomyDbContext` all contexts derive from)
 
 ## Summary
@@ -28,6 +28,21 @@ aggregate. The per-property `HasConversion`/`ValueGeneratedNever`/`Ignore(Domain
 then removed from the configs. **Nothing about the stored model changes** — identical column types,
 identical keys, identical indexes, identical migrations (no schema diff), identical query
 behaviour.
+
+## Decisions (2026-12-26)
+
+- **Applied after the configurations, not through `ConfigureConventions`.** `RoomyDbContext` already applies the
+  snake_case naming to the finished model at the end of `OnModelCreating`. The value-object rule runs at the same
+  place: it walks the mapped properties and adds the missing converters. `ConfigureConventions` would need the list
+  of value-object types up front, from an assembly scan or a registration per type in each context.
+- **Reflection over explicit registration.** One generic converter is built from the type's `Value` property and
+  `From` factory. Explicit registration would repeat each type in its context, which is the repetition this slice
+  removes. Reflection runs once per context type, because EF Core caches the model.
+- **An explicit converter wins.** A property that already has a converter is left alone (`User.Role`, enums).
+- **The configuration still names each property.** EF Core does not discover value-object properties on its own, so a
+  configuration keeps `builder.Property(...)` with what is specific to it, such as `IsRequired()`.
+- **Attendance keeps its `ValueGeneratedNever()` calls.** Its read models use plain `Guid` keys, not value objects;
+  EF Core would generate those keys by default. The attendance configurations hold no converter and do not change.
 
 ## User Scenarios & Testing
 
@@ -76,8 +91,8 @@ silently drift on `ValueGeneratedNever()` or `DomainEvents`.
 6. **The convention applies across all three contexts**
    - GIVEN `OrganizationDbContext`, `IdentityDbContext` (both via `RoomyDbContext`) and
      `AttendanceDbContext` (via `EventStoreDbContext`)
-   - THEN identifiers and value objects on aggregates **and** read models in every context get the
-     central conversion, with no per-property converters remaining in their configs.
+   - THEN every identifier and value object mapped in any of them gets the central conversion, with no
+     per-property converters remaining in their configs. (Attendance maps none today.)
 
 ### Edge cases
 
@@ -99,18 +114,16 @@ silently drift on `ValueGeneratedNever()` or `DomainEvents`.
   primitive` and back via its `From` factory) for every property whose CLR type is an `IValueObject`
   backed by `Guid`, `string`, or `int`, such that derived contexts inherit it without any
   per-property `.HasConversion(...)`.
-- **FR-002:** Properties whose CLR type is a branded identifier (a Guid-backed `IValueObject` used
-  as / within a key) MUST be configured `ValueGeneratedNever()` centrally, preserving today's
-  application-supplied GUIDv7 keys.
+- **FR-002:** Key properties whose CLR type is a branded identifier (a Guid-backed `IValueObject`) MUST be
+  configured `ValueGeneratedNever()` centrally, preserving today's application-supplied GUIDv7 keys.
 - **FR-003:** `DomainEvents` MUST be excluded from the model for every mapped aggregate centrally
   (a model-wide rule / `builder.IgnoreDomainEvents()` helper), with no per-aggregate
   `.Ignore(x => x.DomainEvents)` remaining.
 - **FR-004:** The per-property `.HasConversion(...)`, `.ValueGeneratedNever()` (for identifiers),
   and `.Ignore(x => x.DomainEvents)` lines MUST be removed from every affected
-  `IEntityTypeConfiguration` across `organization`, `identity`, and `attendance` (aggregate configs
-  and read-model configs), once the central rules cover them. Configs keep only what is genuinely
-  per-type: table/column names, `IsRequired`, indexes, ownership, and custom non-passthrough
-  conversions (see edge cases).
+  `IEntityTypeConfiguration` in `organization` and `identity`, once the central rules cover them.
+  Configs keep only what is genuinely per-type: table/column names, `IsRequired`, indexes, ownership,
+  and custom non-passthrough conversions (see edge cases).
 - **FR-005:** The convention MUST apply to all `DbContext`s deriving from `RoomyDbContext`,
   including those deriving via `EventStoreDbContext`, covering every context's aggregates and read
   models.
@@ -151,10 +164,10 @@ silently drift on `ValueGeneratedNever()` or `DomainEvents`.
 
 ## Review & Acceptance Checklist
 
-- [ ] Every functional requirement has a test written before its implementation
-- [ ] No per-property `.HasConversion(...)` for a plain value object / identifier remains in any config
-- [ ] No `.ValueGeneratedNever()` for an identifier and no `.Ignore(x => x.DomainEvents)` remains in any config
-- [ ] `ValueGeneratedNever()` and `DomainEvents`-ignored still hold for every aggregate, proven by model-shape tests
-- [ ] No EF model diff / new migration for any of the three contexts
-- [ ] Custom non-passthrough mappings (`User.Role`, enum-as-string) untouched
-- [ ] All gates green; no suppressions
+- [x] Every functional requirement has a test written before its implementation
+- [x] No per-property `.HasConversion(...)` for a plain value object / identifier remains in any config
+- [x] No `.ValueGeneratedNever()` for an identifier and no `.Ignore(x => x.DomainEvents)` remains in any config
+- [x] `ValueGeneratedNever()` and `DomainEvents`-ignored still hold for every aggregate, proven by model-shape tests
+- [x] No EF model diff / new migration for any of the three contexts
+- [x] Custom non-passthrough mappings (`User.Role`, enum-as-string) untouched
+- [x] All gates green; no suppressions
