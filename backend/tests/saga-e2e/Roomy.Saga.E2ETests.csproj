@@ -13,6 +13,7 @@
     <ProjectReference Include="../saga-e2e-apphost/Roomy.Saga.TestAppHost.csproj" />
     <!-- The organization read side, to poll the Employee's provisioning state directly from its database. -->
     <ProjectReference Include="../../libs/organization/infrastructure/Roomy.Organization.Infrastructure.csproj" />
+    <ProjectReference Include="../test-support/Roomy.TestSupport.csproj" />
   </ItemGroup>
 
   <ItemGroup>
