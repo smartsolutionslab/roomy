@@ -95,7 +95,8 @@
       "nameLabel": "Name",
       "locationLabel": "Location",
       "submit": "Create office",
-      "nameConflict": "An office with that name already exists.",
+      "nameRequired": "An office name is required.",
+      "locationRequired": "A location is required.",
       "error": "We could not create the office. Please try again.",
       "created": "Office {{name}} created."
     },

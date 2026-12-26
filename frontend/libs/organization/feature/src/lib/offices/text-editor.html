@@ -1,0 +1,19 @@
+<ng-container *transloco="let translate">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <roomy-form-field [label]="label()">
+      <input type="text" formControlName="text" />
+    </roomy-form-field>
+    <roomy-field-error [show]="attempted() && form.invalid" [message]="requiredMessage()" />
+    @if (errorKey(); as key) {
+    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+    }
+    <div class="inline-editor__actions">
+      <button roomyButton variant="accent" type="submit" [disabled]="pending()">
+        {{ translate('organization.edit.save') }}
+      </button>
+      <button roomyButton type="button" [disabled]="pending()" (click)="cancelEdit.emit()">
+        {{ translate('organization.edit.cancel') }}
+      </button>
+    </div>
+  </form>
+</ng-container>

@@ -1,23 +1,42 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, FieldError, FormField } from '@roomy/shared-ui';
+import { Button, FieldError, FormField, Message } from '@roomy/shared-ui';
 
-export type CreateOfficeFormGroup = FormGroup<{
-  name: FormControl<string>;
-  location: FormControl<string>;
-}>;
+import { requiredText } from '../required-text';
+
+export interface NewOffice {
+  readonly name: string;
+  readonly location: string;
+}
 
 @Component({
   selector: 'roomy-create-office-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, ReactiveFormsModule, FormField, FieldError, Button],
+  imports: [TranslocoDirective, ReactiveFormsModule, FormField, FieldError, Message, Button],
   templateUrl: './create-office-form.html',
 })
 export class CreateOfficeForm {
-  readonly form = input.required<CreateOfficeFormGroup>();
-  readonly conflict = input(false);
-  readonly concurrentChange = input(false);
-  readonly failed = input(false);
-  readonly submitted = output();
+  readonly pending = input(false);
+  readonly errorKey = input<string | null>(null);
+  readonly save = output<NewOffice>();
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    name: ['', requiredText],
+    location: ['', requiredText],
+  });
+  protected readonly attempted = signal(false);
+
+  // This form stays on the page after a success, so the page empties it for the next office.
+  reset(): void {
+    this.form.reset();
+    this.attempted.set(false);
+  }
+
+  protected submit(): void {
+    this.attempted.set(true);
+    if (this.form.invalid) return;
+
+    this.save.emit(this.form.getRawValue());
+  }
 }

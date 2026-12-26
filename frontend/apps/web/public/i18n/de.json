@@ -95,7 +95,8 @@
       "nameLabel": "Name",
       "locationLabel": "Standort",
       "submit": "Büro erstellen",
-      "nameConflict": "Ein Büro mit diesem Namen existiert bereits.",
+      "nameRequired": "Ein Büroname ist erforderlich.",
+      "locationRequired": "Ein Standort ist erforderlich.",
       "error": "Das Büro konnte nicht erstellt werden. Bitte erneut versuchen.",
       "created": "Büro {{name}} erstellt."
     },

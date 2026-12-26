@@ -1,0 +1,11 @@
+/* The host carries no box, so the form is a direct flex child of the surrounding card. */
+:host {
+  display: contents;
+}
+
+/* Save/Cancel pair, grouped at the trailing edge of the edit form. */
+.inline-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--roomy-space-sm);
+}
