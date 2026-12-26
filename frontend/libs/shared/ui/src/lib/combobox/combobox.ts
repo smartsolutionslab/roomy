@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 import { FormField } from '../form-field/form-field';
-import { SelectOption } from '../select/select';
+import type { SelectOption } from '../select/select-option';
 
 let uniqueId = 0;
 

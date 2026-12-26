@@ -2,11 +2,10 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import type { SelectOption } from '../select/select';
-
 import { TileGroup } from './tile-group';
+import type { TileOption } from './tile-option';
 
-const options: SelectOption[] = [
+const options: TileOption[] = [
   { value: 'o1', label: 'Munich' },
   { value: 'o2', label: 'Berlin' },
 ];

@@ -2,7 +2,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { SelectOption } from '../select/select';
+import type { SelectOption } from '../select/select-option';
 
 import { Combobox } from './combobox';
 

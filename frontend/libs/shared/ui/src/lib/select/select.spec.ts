@@ -3,7 +3,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { Select, SelectOption } from './select';
+import { Select } from './select';
+import type { SelectOption } from './select-option';
 
 @Component({
   imports: [Select],
