@@ -142,17 +142,17 @@ operable; DE/EN labels render.
   announced count — in `frontend/libs/shared/ui/src/lib/combobox/combobox.spec.ts` and
   `frontend/libs/attendance/feature/src/lib/on-behalf/on-behalf-page.spec.ts`. Typing, clearing, focus and label
   were covered already.
-- [ ] T019 [P] [US3] RED specs for the **organization** directory view (typing, clearing, scrolling, focusable +
+- [x] T019 [P] [US3] RED specs for the **organization** directory view (typing, clearing, scrolling, focusable +
   labelled, announced count, DE/EN) in `frontend/libs/organization/feature/src/lib/directory/`.
 
 ### Implementation (GREEN)
 
 - [x] T020 [US3] The attendance gateway takes `q`, and the picker restarts paging when it changes (done with
   specs 044 and 047).
-- [ ] T021 [US3] `EmployeesGateway.list(query, cursor)` for `GET /employees` in `frontend/libs/organization/api/`.
+- [x] T021 [US3] `EmployeesGateway.list(query, cursor)` for `GET /employees` in `frontend/libs/organization/api/`.
 - [x] T022 [US3] The picker's combobox asks for the next page near the end of its list and announces the count.
-- [ ] T023 [US3] Directory page + route + navigation entry in `frontend/libs/organization/feature/`.
-- [ ] T024 [P] [US3] DE + EN Transloco keys (label, placeholder, "no results", result count).
+- [x] T023 [US3] Directory page + route + navigation entry in `frontend/libs/organization/feature/`.
+- [x] T024 [P] [US3] DE + EN Transloco keys (label, placeholder, "no results", result count).
 
 **Checkpoint**: US3 shippable; all three stories integrated.
 

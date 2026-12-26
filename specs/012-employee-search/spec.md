@@ -203,9 +203,10 @@ readers, and renders in both locales.
 - **The picker stays a combobox.** Story 1 and later slices made it one with a server search, so typing, clearing
   and the label already worked. This slice adds what was missing there: the open list loads further matches when it
   is scrolled near its end, and announces how many employees it lists. A new query starts at the top of the list.
-- **The directory is a page of its own**, `/organization/employees`, for administrators: a search field above an
-  endless list of names. It keeps the field, its text and its focus while a search runs, and offers "Try again"
-  after a failure, as spec 044 asks of the picker.
+- **The directory is a page of its own**, `/organization/employees/directory`, for administrators: a search field
+  above an endless list of names. The path sits next to `employees/hire` instead of above it, because the
+  navigation marks a link as active for every address below it. The page keeps the field, its text and its focus
+  while a search runs, and offers "Try again" after a failure, as spec 044 asks of the picker.
 - **Only the name is shown**, as *Key Entities* names nothing but the identifier and the name. The directory lists
   every employee of the master data, also one whose login is still being provisioned or whose provisioning failed.
 - **Errors carry an `ErrorResponse`** (`{ code, message }`, spec 051); `GET /employees` declares its 400 and 403.

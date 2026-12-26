@@ -17,6 +17,21 @@ export const organizationRoutes: Routes = [
     loadComponent: () => import('./offices/offices-page').then((module) => module.OfficesPage),
   },
   {
+    path: 'employees/directory',
+    title: 'organization.directory.title',
+    canActivate: [authGuard, adminGuard],
+    data: {
+      nav: {
+        labelKey: 'shell.employeesLink',
+        icon: 'employees',
+        order: 62,
+        descKey: 'home.cards.employees',
+      } satisfies NavMeta,
+    },
+    loadComponent: () =>
+      import('./directory/employee-directory-page').then((module) => module.EmployeeDirectoryPage),
+  },
+  {
     path: 'employees/hire',
     title: 'organization.hire.title',
     canActivate: [authGuard, adminGuard],
