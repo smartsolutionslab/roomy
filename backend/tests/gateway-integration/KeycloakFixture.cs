@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -71,6 +72,21 @@ public sealed class KeycloakFixture : IAsyncLifetime
             HttpMethod.Post, $"users/{identifier}/role-mappings/realm", token, assignedRoles);
 
         return user;
+    }
+
+    public async Task<HttpStatusCode> RefreshAsync(string refreshToken)
+    {
+        using var grant = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "refresh_token",
+            ["client_id"] = "roomy-bff",
+            ["client_secret"] = ClientSecret,
+            ["refresh_token"] = refreshToken,
+        });
+
+        using var response = await Client.PostAsync(
+            "realms/roomy/protocol/openid-connect/token", grant, TestContext.Current.CancellationToken);
+        return response.StatusCode;
     }
 
     private async Task<HttpResponseMessage> SendAsAdminAsync(HttpMethod method, string path, string token, object? body = null)

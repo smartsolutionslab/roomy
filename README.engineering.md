@@ -82,7 +82,8 @@ The local credentials that must be the same in several places (demo password, cr
 secret) are in `backend/apps/apphost/appsettings.Development.json`. Override one with `Parameters:<name>`, for example
 `dotnet user-secrets set "Parameters:demo-password" "<value>" --project backend/apps/apphost`. Keycloak imports the
 realm only into an empty volume, so after changing `bff-client-secret` remove the volume `roomy-keycloak-data`
-(this deletes the local accounts).
+(this deletes the local accounts). An older volume also ends a session after 30 minutes without a request;
+[spec 062](specs/062-end-keycloak-session/spec.md#existing-installations) says how to change that to 10 hours by hand.
 
 ## Building, testing, and linting
 

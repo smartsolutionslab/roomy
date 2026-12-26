@@ -144,8 +144,8 @@ ADR-0069.
   `OfficeRenamed` and `RoomRenamed` (spec 039) keep their old name there until the next rename. There is no
   backfill.
 - **Moving an office raises no event.** Attendance does not store the location, so nothing is out of date.
-- **The gateway keeps sessions in memory.** A restart signs everyone out, and several gateway instances
-  would not share sessions.
+- **The gateway keeps sessions in memory.** A restart signs everyone out; signing in again needs no password
+  as long as the Keycloak session lasts (10 hours, spec 062). Several gateway instances would not share sessions.
 - **Serving the built Angular app in production is not solved yet.** The gateway only proxies to the
   development server (ADR-0030).
 - **RabbitMQ is the only transport implemented.** Azure Service Bus and Amazon SQS are planned (ADR-0015).

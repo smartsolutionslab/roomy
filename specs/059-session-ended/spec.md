@@ -64,3 +64,4 @@ network. The issue assumed a 401.
 - Keeping typed text across the sign-in.
 - Noticing the end of the session before the next request.
 - Ending the session at Keycloak when the gateway no longer has one. It has lost the token that this needs.
+  Since spec 062 the next sign-in in that browser can then work without a password.
