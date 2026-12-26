@@ -41,7 +41,8 @@
 
     <section class="on-behalf__reservations">
       <h2>{{ translate('attendance.onBehalf.reservationsHeading') }}</h2>
-      @if (reservationsList.items(); as rows) { @if (rows.length === 0) {
+      @if (reservationsList.items(); as rows) { @if (rows.length === 0 &&
+      !reservationsList.hasMore()) {
       <p>{{ translate('attendance.onBehalf.noReservations') }}</p>
       } @else {
       <roomy-reservation-history

@@ -221,6 +221,21 @@ describe('MyReservationsPage', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   });
 
+  it('offers to load more when every loaded reservation is cancelled', async () => {
+    const user = userEvent.setup();
+    renderPage([], {
+      list: (cursor) =>
+        of(cursor === undefined ? page([upcoming], 'cursor-2') : page([past], null)),
+    });
+
+    await cancelReservation(user, 'A1');
+
+    await screen.findByText('Reservation cancelled.');
+    expect(screen.queryByText('You have no reservations yet.')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('B1')).toBeTruthy();
+  });
+
   it('keeps the loaded reservations when the next page fails and resumes on Try again', async () => {
     const user = userEvent.setup();
     const second = reservation('res-up-2', '2026-06-12', 'C1');
