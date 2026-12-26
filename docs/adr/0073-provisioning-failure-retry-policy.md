@@ -81,3 +81,11 @@ permanently-bad message bounded and visible in the dead-letter queue.
 
 - Consider compensating (mark *failed*) when a transient provisioning failure exhausts its retries
   and dead-letters, to fully satisfy `008` FR-007 for interactive hires.
+
+## Update (045, terminal consumer failures skip the retries)
+
+The policy above retried every exception, so a message that can never succeed, such as `UserRegistered` for an
+unknown employee, went through all five retries before it was dead-lettered. A consumer now throws
+`TerminalConsumerFailureException` (`infrastructure-messaging`) for the error codes it knows to be final, and the
+shared setup moves such a message to the error queue at once. The rule is registered before the general one, which
+is unchanged: any other exception, and any error code a consumer does not know, is still retried.
