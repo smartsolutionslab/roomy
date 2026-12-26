@@ -223,6 +223,19 @@ describe('OnBehalfPage', () => {
     expect(await screen.findByText('C1')).toBeTruthy();
   });
 
+  it('offers to load more when every loaded reservation of the employee is cancelled', async () => {
+    const user = userEvent.setup();
+    await renderPage({ reservationsFor: () => of(page([adasUpcoming], 'cursor-2')) });
+    await pickEmployee(user, 'Ada');
+
+    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, cancel' }));
+
+    await screen.findByText('Reservation cancelled.');
+    expect(screen.queryByText('This employee has no reservations.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Load more' })).toBeTruthy();
+  });
+
   it("keeps the chosen employee's reservations when their next page fails and resumes on Try again", async () => {
     const user = userEvent.setup();
     const later: MyReservation = {
