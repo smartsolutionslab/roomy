@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -23,13 +24,13 @@ import {
   bookableDaysFrom,
   errorCode,
   officeId,
-  todayInBerlin,
 } from '@roomy/attendance-api';
 import { type ResultMessage } from '@roomy/shared-data-access';
 import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
 import { map } from 'rxjs';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { currentDay } from '../current-day';
 import { latestLoad } from '../latest-load';
 import { localizedDates } from '../localized-dates';
 import { officeOptions } from '../office-options';
@@ -52,7 +53,8 @@ export class ReservePage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dates = localizedDates();
 
-  readonly today = input<string>(todayInBerlin());
+  readonly today = input<string>();
+  private readonly currentDay = currentDay(this.today);
   // When set (administrator on-behalf), the reservation is created for that employee; null ⇒ the
   // signed-in caller reserves for themselves.
   readonly onBehalfOf = input<EmployeeId | null>(null);
@@ -65,7 +67,6 @@ export class ReservePage {
   protected readonly catalogue = bookableOfficesCatalogue();
 
   protected readonly selectedOfficeId = signal<OfficeId | null>(null);
-  protected readonly selectedDay = signal<string | null>(null);
   protected readonly selectedRoomId = signal<RoomId | null>(null);
 
   private readonly reservedPlace = signal<{ room: string; day: string } | null>(null);
@@ -80,7 +81,12 @@ export class ReservePage {
   });
   protected readonly errorKey = signal<string | null>(null);
 
-  protected readonly bookableDays = computed(() => bookableDaysFrom(this.today()));
+  protected readonly bookableDays = computed(() => bookableDaysFrom(this.currentDay()));
+  // The chosen day, dropped once it is no longer bookable.
+  protected readonly selectedDay = linkedSignal<readonly string[], string | null>({
+    source: this.bookableDays,
+    computation: (days, previous) => days.find((day) => day === previous?.value) ?? null,
+  });
   // Each bookable day as a tile: the weekday over the date.
   protected readonly dayOptions = computed<DayOption[]>(() =>
     this.bookableDays().map((day) => ({

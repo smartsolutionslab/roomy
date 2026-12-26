@@ -17,6 +17,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
+import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
 import { ReservePage } from './reserve-page';
@@ -36,6 +37,7 @@ const allFree: RoomAvailability[] = [
 ];
 
 interface Stub {
+  today?: string | undefined;
   list?: () => Observable<BookableOffice[]>;
   occupancy?: (office: OfficeId, day: string) => Observable<RoomAvailability[]>;
   reserve?: (room: RoomId, date: string) => Observable<ReservationId>;
@@ -52,7 +54,7 @@ function renderPage(offices: BookableOffice[], stub: Stub = {}) {
 
   return render(ReservePage, {
     imports: [importAttendanceTestTransloco()],
-    inputs: { today: '2026-06-08' },
+    inputs: { today: 'today' in stub ? stub.today : '2026-06-08' },
     providers: [
       provideZonelessChangeDetection(),
       { provide: AttendanceGateway, useValue: gateway },
@@ -264,6 +266,45 @@ describe('ReservePage', () => {
       responses[1].next(partlyTaken);
 
       expect(await screen.findByText('5 of 8 free')).toBeTruthy();
+    });
+  });
+
+  describe('left open past midnight', () => {
+    beforeEach(() => stopClockBeforeMidnight());
+    afterEach(() => vi.useRealTimers());
+
+    it('no longer offers yesterday and drops it as the chosen day', async () => {
+      const user = userEvent.setup();
+      await renderPage([munich], {
+        today: undefined,
+        occupancy: () => of(allFree),
+      });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
+      await user.click(screen.getByRole('button', { name: /A1/ }));
+      const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' });
+      expect(confirm.disabled).toBe(false);
+
+      await passMidnight();
+
+      const dayPicker = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Day' });
+      const offered = Array.from(dayPicker.options).map((option) => option.value);
+      expect(offered).not.toContain('2026-06-08');
+      expect(offered).toContain('2026-06-09');
+      expect(confirm.disabled).toBe(true);
+    });
+
+    it('keeps a chosen day that can still be booked', async () => {
+      const user = userEvent.setup();
+      await renderPage([munich], { today: undefined });
+      await screen.findByRole('radio', { name: 'Munich' });
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-10');
+
+      await passMidnight();
+
+      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Day' }).value).toBe(
+        '2026-06-10',
+      );
     });
   });
 });

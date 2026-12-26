@@ -15,6 +15,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
+import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
 import { OccupancyCalendar } from './occupancy-calendar';
@@ -50,6 +51,7 @@ const myJune10: MyReservation = {
 };
 
 interface Stub {
+  today?: string | undefined;
   occupancy?: (scope: OccupancyScope, from: string, to: string) => Observable<OccupancyDay[]>;
   offices?: () => Observable<BookableOffice[]>;
   mine?: (cursor?: string) => Observable<Page<MyReservation>>;
@@ -80,7 +82,7 @@ function renderPage(stub: Stub = {}) {
 
   return render(OccupancyCalendar, {
     imports: [importAttendanceTestTransloco()],
-    inputs: { today: '2026-06-10' },
+    inputs: { today: 'today' in stub ? stub.today : '2026-06-10' },
     providers: [
       provideZonelessChangeDetection(),
       { provide: AttendanceGateway, useValue: gateway },
@@ -300,5 +302,24 @@ describe('OccupancyCalendar', () => {
     expect(await screen.findByText('That office or room is no longer available.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     expect(catalogueReads).toBe(2);
+  });
+
+  describe('left open past midnight', () => {
+    beforeEach(() => {
+      stopClockBeforeMidnight();
+      vi.setSystemTime(new Date('2026-06-30T21:59:30Z'));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('moves on to the new month', async () => {
+      const user = userEvent.setup();
+      await renderPage({ today: undefined });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+      expect(screen.getByRole('heading', { name: 'June 2026' })).toBeTruthy();
+
+      await passMidnight();
+
+      expect(screen.getByRole('heading', { name: 'July 2026' })).toBeTruthy();
+    });
   });
 });
