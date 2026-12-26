@@ -5,6 +5,7 @@
   align-items: center;
   justify-content: center;
   min-block-size: 100vh;
+  min-block-size: 100dvh;
   padding: var(--roomy-space-lg);
   text-align: center;
 }
