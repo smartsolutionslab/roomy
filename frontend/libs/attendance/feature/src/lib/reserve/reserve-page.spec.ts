@@ -63,7 +63,7 @@ describe('ReservePage', () => {
   it('lists the bookable offices in the office picker', async () => {
     await renderPage([munich]);
 
-    expect(await screen.findByRole('button', { name: 'Munich' })).toBeTruthy();
+    expect(await screen.findByRole('radio', { name: 'Munich' })).toBeTruthy();
   });
 
   it('shows an empty state when nothing is bookable', async () => {
@@ -91,7 +91,7 @@ describe('ReservePage', () => {
         ]),
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
 
     expect(await screen.findByText('Full')).toBeTruthy();
@@ -104,7 +104,7 @@ describe('ReservePage', () => {
     const user = userEvent.setup();
     const { container } = await renderPage([munich], { occupancy: () => of(allFree) });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     // No day chosen yet → availability unknown → no bars, only the capacity figure.
     expect(container.querySelectorAll('roomy-usage-bar').length).toBe(0);
 
@@ -128,7 +128,7 @@ describe('ReservePage', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
@@ -154,7 +154,7 @@ describe('ReservePage', () => {
         reserve: () => throwError(() => new HttpErrorResponse({ status, error: { code } })),
       });
 
-      await user.click(await screen.findByRole('button', { name: 'Munich' }));
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
       await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
       await user.click(await screen.findByRole('button', { name: /A1/ }));
       await user.click(screen.getByRole('button', { name: 'Reserve' }));
@@ -186,7 +186,7 @@ describe('ReservePage', () => {
       ],
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
     await user.click(await screen.findByRole('button', { name: /A1/ }));
     await user.click(screen.getByRole('button', { name: 'Reserve' }));

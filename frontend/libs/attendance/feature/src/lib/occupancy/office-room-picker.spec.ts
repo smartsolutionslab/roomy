@@ -37,29 +37,29 @@ describe('OfficeRoomPicker', () => {
   it('offers a tile per office and hides the room select until one is chosen', async () => {
     await renderPicker();
 
-    expect(await screen.findByRole('button', { name: 'Munich' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Berlin' })).toBeTruthy();
+    expect(await screen.findByRole('radio', { name: 'Munich' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Berlin' })).toBeTruthy();
     // No room control until an office is chosen.
-    expect(screen.queryByRole('button', { name: 'All rooms' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'All rooms' })).toBeNull();
   });
 
   it('emits an office scope and reveals the room select when an office tile is chosen', async () => {
     const { scopes } = await renderPicker();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Munich' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     // The room control (led by "All rooms") appears once an office is chosen.
-    expect(screen.getByRole('button', { name: 'All rooms' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'All rooms' })).toBeTruthy();
     expect(scopes.at(-1)).toEqual({ officeId: 'o1' });
   });
 
   it("lists the chosen office's rooms and emits a room scope when a room is chosen", async () => {
     const { scopes } = await renderPicker();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Munich' }));
-    expect(screen.getByRole('button', { name: 'A1' })).toBeTruthy();
+    await userEvent.click(await screen.findByRole('radio', { name: 'Munich' }));
+    expect(screen.getByRole('radio', { name: 'A1' })).toBeTruthy();
 
-    await userEvent.click(screen.getByRole('button', { name: 'B1' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'B1' }));
 
     expect(scopes.at(-1)).toEqual({ roomId: 'r2' });
   });
@@ -67,25 +67,23 @@ describe('OfficeRoomPicker', () => {
   it('falls back to the office scope and resets the room when the office changes', async () => {
     const { scopes } = await renderPicker();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Munich' }));
-    await userEvent.click(screen.getByRole('button', { name: 'B1' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Berlin' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Munich' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'B1' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Berlin' }));
 
     expect(scopes.at(-1)).toEqual({ officeId: 'o2' });
     // Only the newly chosen office's rooms are offered.
-    expect(screen.getByRole('button', { name: 'C1' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'A1' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'C1' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'A1' })).toBeNull();
   });
 
-  it('marks the chosen office tile as pressed', async () => {
+  it('checks the chosen office tile', async () => {
     await renderPicker();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Munich' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Munich' }));
 
-    expect(screen.getByRole('button', { name: 'Munich' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'Berlin' }).getAttribute('aria-pressed')).toBe(
+    expect(screen.getByRole('radio', { name: 'Munich' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Berlin' }).getAttribute('aria-checked')).toBe(
       'false',
     );
   });

@@ -1,19 +1,23 @@
 <div class="tile-group">
-  <span class="tile-group__label" aria-hidden="true">{{ label() }}</span>
+  <span class="tile-group__label" [id]="labelId">{{ label() }}</span>
 
   <div
     class="tile-group__tiles"
     [class.tile-group__tiles--vertical]="orientation() === 'vertical'"
-    role="group"
-    [attr.aria-label]="label()"
+    role="radiogroup"
+    [attr.aria-labelledby]="labelId"
   >
-    @for (option of options(); track option.value) {
+    @for (option of options(); track option.value; let index = $index) {
     <button
+      #tile
       type="button"
+      role="radio"
       class="roomy-tile"
       [class.tile-group__tile--stacked]="!!option.detail"
-      [attr.aria-pressed]="option.value === value()"
+      [attr.aria-checked]="index === chosenIndex()"
+      [tabIndex]="index === tabStopIndex() ? 0 : -1"
       (click)="selected.emit(option.value)"
+      (keydown)="moveChoice($event, index)"
     >
       @if (option.detail; as detail) {
       <span class="tile-group__primary">{{ option.label }}</span>
@@ -26,13 +30,13 @@
   <select
     #fallback
     class="tile-group__fallback"
-    [attr.aria-label]="label()"
+    [attr.aria-labelledby]="labelId"
     (change)="selected.emit(fallback.value)"
   >
-    @if (placeholder(); as text) {
-    <option value="" [selected]="!value()">{{ text }}</option>
-    } @for (option of options(); track option.value) {
-    <option [value]="option.value" [selected]="option.value === value()">
+    @if (chosenIndex() < 0) {
+    <option value="" disabled [selected]="true">{{ placeholder() }}</option>
+    } @for (option of options(); track option.value; let index = $index) {
+    <option [value]="option.value" [selected]="index === chosenIndex()">
       {{ option.detail ? option.label + ' ' + option.detail : option.label }}
     </option>
     }

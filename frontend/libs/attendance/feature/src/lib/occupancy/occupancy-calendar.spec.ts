@@ -90,7 +90,7 @@ describe('OccupancyCalendar', () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(await screen.findByRole('heading', { name: 'June 2026' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'Mon' })).toBeTruthy();
@@ -107,7 +107,7 @@ describe('OccupancyCalendar', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(calls.at(-1)).toEqual({ from: '2026-06-01', to: '2026-06-30' });
     expect(await screen.findByText('5/13')).toBeTruthy();
@@ -124,7 +124,7 @@ describe('OccupancyCalendar', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await user.click(screen.getByRole('button', { name: 'Next month' }));
 
     expect(calls.at(-1)).toEqual({ from: '2026-07-01', to: '2026-07-31' });
@@ -135,7 +135,7 @@ describe('OccupancyCalendar', () => {
     const user = userEvent.setup();
     const { container } = await renderPage();
 
-    await user.click(await screen.findByRole('button', { name: 'Munich' }));
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
     await screen.findByText('5/13');
 
     // Only the one day with a returned figure (2026-06-10) is tinted; the rest stay untinted.
