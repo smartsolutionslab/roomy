@@ -85,6 +85,22 @@ fails.
 2. **Given** a listed assembly with no coverable lines, **When** the gate runs, **Then** it fails and names it.
 3. **Given** no coverage files, **When** the gate runs, **Then** it fails.
 
+---
+
+### User Story 4 - Every test project runs in CI (Priority: P2, added 2026-12-26, issue #228)
+
+A developer who adds a test project and forgets the shard list in `ci.yml` gets a red check that names it.
+
+**Why this priority**: Three test projects were in the solution and never ran in CI. Nobody noticed.
+
+**Acceptance Scenarios**:
+
+1. **Given** every test project is listed in exactly one shard, **When** the check runs, **Then** it passes.
+2. **Given** a test project in no shard, or in two, **When** the check runs, **Then** it fails and names it.
+3. **Given** a shard that lists a project which is no test project, **When** the check runs, **Then** it fails
+   and names it.
+4. **Given** a workflow without a readable shard list, **When** the check runs, **Then** it fails.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -98,6 +114,7 @@ fails.
 - **FR-005**: The floor MUST NOT be lowered, and no exclusion MUST be added to reach it.
 - **FR-006**: Every organization command handler MUST have unit tests for its outcome and its error paths.
 - **FR-007**: The documentation and the comments in `ci.yml` MUST describe the gate that really runs.
+- **FR-008**: CI MUST fail when a test project runs in no shard or in more than one.
 
 ## Success Criteria *(mandatory)*
 
