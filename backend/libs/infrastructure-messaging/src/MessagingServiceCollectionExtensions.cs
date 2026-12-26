@@ -102,6 +102,14 @@ public static class MessagingServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddDisabledMessaging(this IServiceCollection services)
+    {
+        services.AddScoped<IIntegrationEventPublisher, DisabledMessaging>()
+            .AddScoped<IIntegrationEventOutbox, DisabledMessaging>();
+
+        return services;
+    }
+
     private static void ConfigureTransport(WolverineOptions wolverine, MessagingOptions options, string serviceName)
     {
         switch (options.Transport)

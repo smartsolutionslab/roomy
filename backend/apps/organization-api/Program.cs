@@ -18,7 +18,7 @@ builder.Services.AddCredentialEncryption(builder.Configuration);
 builder.Services.AddExceptionHandler<ConcurrentChangeExceptionHandler>()
     .AddExceptionHandler<NameTakenExceptionHandler>();
 
-if (!builder.Configuration.IsEmittingOpenApiDocument())
+if (builder.Configuration.IsMessagingEnabled())
 {
     builder.AddRoomyMessaging(connectionString, typeof(OrganizationApiHost).Assembly, typeof(UserRegisteredConsumer).Assembly);
 
@@ -35,6 +35,10 @@ if (!builder.Configuration.IsEmittingOpenApiDocument())
     builder.Services
         .AddScoped<DefaultAdminSeeder>()
         .AddHostedService<DefaultAdminSeederHostedService>();
+}
+else
+{
+    builder.Services.AddDisabledMessaging();
 }
 
 var app = builder.Build();
