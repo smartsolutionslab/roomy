@@ -75,7 +75,7 @@ so that I know I will have a desk when I come in — and I want to see and cance
 
 7. **Cancel an upcoming reservation** (AT-4)
    - GIVEN the employee viewing an upcoming reservation
-   - WHEN they cancel it
+   - WHEN they cancel it and confirm the question that follows (spec 054)
    - THEN the reservation is removed from the list and its place is freed, with a localized confirmation
 
 8. **Past reservations cannot be cancelled** (AT-4)
@@ -88,8 +88,8 @@ so that I know I will have a desk when I come in — and I want to see and cance
 9. **Change a reservation = cancel + re-reserve** (AT-5)
    - GIVEN the employee holds a reservation and wants a different room, office, or day
    - WHEN they choose to change it
-   - THEN they are taken to cancel the existing reservation and create a new one; there is no single
-     combined edit step
+   - THEN they are warned that the existing reservation is cancelled now, and after confirming they are
+     taken to create a new one (spec 054); there is no single combined edit step
 
 10. **Concurrent loss of the last place**
     - GIVEN a room has exactly one remaining place
