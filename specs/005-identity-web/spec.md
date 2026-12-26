@@ -74,6 +74,8 @@ administrator, so that the team's access reflects who should have it.
   an account page, sourced from the gateway (`GET /account/me`), never from a token in the SPA.
 - **FR-002:** Protected routes (account, admin) MUST require a session; an unauthenticated visitor
   MUST be redirected to `/bff/login` with a `returnUrl` back to the attempted route.
+- **FR-002a:** The gateway MUST follow a `returnUrl` only within its own origin: it starts with exactly one `/`.
+  Any other value, such as `//evil.example`, leads to `/`. This holds for `/bff/login` and `/bff/logout`.
 - **FR-003:** The admin user-management route MUST require the Administrator role; a non-administrator
   MUST NOT see it (redirected / not-authorized view) and MUST NOT be offered its navigation entry.
 - **FR-004:** An administrator MUST be able to view the list of accounts (`GET /admin/users`) with
