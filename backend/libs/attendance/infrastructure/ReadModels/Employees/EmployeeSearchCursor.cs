@@ -1,9 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace SmartSolutionsLab.Roomy.Attendance.Infrastructure.ReadModels.Employees;
 
-[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-internal sealed record EmployeeSearchCursor(
-    [property: JsonRequired] double Similarity,
-    string Name,
-    Guid EmployeeId);
+internal sealed record EmployeeSearchCursor(double Similarity, string Name, Guid EmployeeId);

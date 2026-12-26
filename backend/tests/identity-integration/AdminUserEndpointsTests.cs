@@ -1,5 +1,7 @@
+using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -191,6 +193,22 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
+    [Theory]
+    [InlineData("""{"Email":"ada@example.com","Role":"administrator"}""")]
+    [InlineData("{}")]
+    [InlineData("""{"Email":null}""")]
+    [InlineData("""{"Email":"ada\u0000"}""")]
+    public async Task Rejects_a_tampered_cursor_as_malformed(string cursorJson)
+    {
+        var cursor = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(cursorJson));
+
+        var response = await AdministratorClient().GetAsync($"/admin/users?cursor={cursor}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        body.ShouldNotBeNull().Message.ShouldStartWith("The pagination cursor is malformed.");
+    }
+
     [Fact]
     public async Task Returns_a_single_account_for_an_administrator()
     {
@@ -283,4 +301,6 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
             return Task.FromResult(Result.Success());
         }
     }
+
+    private sealed record ErrorDto(string Code, string Message);
 }
