@@ -1,4 +1,5 @@
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
+using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 namespace SmartSolutionsLab.Roomy.Identity.Api.Endpoints;
 
@@ -30,6 +31,6 @@ internal static class ResponseMappings
     extension(User user)
     {
         private string Role() =>
-            user.IsAdministrator ? "administrator" : "employee";
+            user.IsAdministrator ? RoomyRoles.Administrator : RoomyRoles.Employee;
     }
 }

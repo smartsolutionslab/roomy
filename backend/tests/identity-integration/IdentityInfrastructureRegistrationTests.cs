@@ -24,7 +24,7 @@ public sealed class IdentityInfrastructureRegistrationTests
         services.AddIdentityPersistence("Host=localhost;Database=identity;Username=postgres;Password=postgres");
         services.AddKeycloakIdentityProvider(
             new Uri("http://keycloak.localhost"),
-            new KeycloakAdminOptions { AdminUsername = "admin", AdminPassword = "secret" });
+            new KeycloakAdminOptions { Realm = "roomy", AdminUsername = "admin", AdminPassword = "secret" });
 
         // The integration-event outbox is composed at the host alongside Wolverine (ADR-0037); the unit of
         // work depends on it, so stand in a no-op here to validate the persistence registration in isolation.

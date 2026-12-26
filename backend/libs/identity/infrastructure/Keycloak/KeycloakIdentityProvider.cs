@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using SmartSolutionsLab.Roomy.Identity.Application;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
+using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
 namespace SmartSolutionsLab.Roomy.Identity.Infrastructure.Keycloak;
@@ -42,7 +43,7 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
     {
         var token = await AcquireAdminTokenAsync(cancellationToken);
 
-        var representation = await FetchRealmRoleAsync(token, "administrator", cancellationToken);
+        var representation = await FetchRealmRoleAsync(token, RoomyRoles.Administrator, cancellationToken);
         if (representation.IsFailure) return representation.Error;
 
         var requestUrl = $"admin/realms/{options.Realm}/users/{subject.Value}/role-mappings/realm";
@@ -111,8 +112,8 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
             return KeycloakSubjectIdentifier.From(subjectId);
         }
 
-        if (response.StatusCode == HttpStatusCode.Conflict) return Error.Conflict("email_taken", "An account already exists for this email.");
-        if (response.StatusCode == HttpStatusCode.BadRequest) return Error.Validation("password_rejected", "The initial password does not satisfy the policy.");
+        if (response.StatusCode == HttpStatusCode.Conflict) return Error.Conflict(IdentityProviderErrorCodes.EmailTaken, "An account already exists for this email.");
+        if (response.StatusCode == HttpStatusCode.BadRequest) return Error.Validation(IdentityProviderErrorCodes.PasswordRejected, "The initial password does not satisfy the policy.");
 
         return ProviderError(response);
     }
@@ -120,8 +121,8 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
     private async Task<Result> AssignRealmRolesAsync(string token, KeycloakSubjectIdentifier subject, Role role, CancellationToken cancellationToken)
     {
         var roleNames = role.IsAdministrator
-            ? new[] { "employee", "administrator" }
-            : new[] { "employee" };
+            ? new[] { RoomyRoles.Employee, RoomyRoles.Administrator }
+            : new[] { RoomyRoles.Employee };
 
         var representations = new JsonArray();
         foreach (var roleName in roleNames)
@@ -150,7 +151,7 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
         var role = await response.Content.ReadFromJsonAsync<JsonNode>(cancellationToken);
         var identifier = role?["id"]?.GetValue<string>();
         var name = role?["name"]?.GetValue<string>();
-        if (identifier is null || name is null) return new Error("provider_error", "Keycloak returned an incomplete role representation.");
+        if (identifier is null || name is null) return new Error(IdentityProviderErrorCodes.ProviderError, "Keycloak returned an incomplete role representation.");
 
         return new JsonObject { ["id"] = identifier, ["name"] = name };
     }
@@ -193,5 +194,5 @@ public sealed class KeycloakIdentityProvider(HttpClient httpClient, KeycloakAdmi
     }
 
     private static Error ProviderError(HttpResponseMessage response) =>
-        new("provider_error", $"The identity provider returned status {(int)response.StatusCode}.");
+        new(IdentityProviderErrorCodes.ProviderError, $"The identity provider returned status {(int)response.StatusCode}.");
 }

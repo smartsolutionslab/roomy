@@ -7,8 +7,8 @@
 
   <!--
     Shared composition-root helper for the context API hosts' Keycloak JWT bearer validation (ADR-0013/0045),
-    and the realm-role flattening that the gateway uses too. Infrastructure (it binds ASP.NET auth),
-    referenced by the hosts only; deliberately free of any
+    the realm-role flattening that the gateway uses too, and the realm coordinates and role names that identity's
+    Keycloak adapter uses too. Infrastructure (it binds ASP.NET auth); deliberately free of any
     messaging/EF dependency so it never perturbs a host's Wolverine codegen (ADR-0034).
   -->
   <ItemGroup>

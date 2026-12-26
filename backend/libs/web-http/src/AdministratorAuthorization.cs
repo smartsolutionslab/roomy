@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
 
 namespace SmartSolutionsLab.Roomy.Web.Http;
 
