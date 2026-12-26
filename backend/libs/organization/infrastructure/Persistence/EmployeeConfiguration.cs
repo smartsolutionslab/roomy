@@ -9,6 +9,7 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {
     public const string TableName = "Employees";
     public const string UserIndexName = "UX_Employees_UserIdentifier";
+    public const string EmailIndexName = "UX_Employees_Email";
 
     public void Configure(EntityTypeBuilder<Employee> builder)
     {
@@ -30,6 +31,7 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(employee => employee.State)
             .HasConversion<string>()
+            .IsConcurrencyToken()
             .IsRequired();
 
         builder.Property(employee => employee.FailureReason)
@@ -38,5 +40,9 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.HasIndex(employee => employee.UserIdentifier)
             .IsUnique()
             .HasDatabaseName(UserIndexName);
+
+        builder.HasIndex(employee => employee.Email)
+            .IsUnique()
+            .HasDatabaseName(EmailIndexName);
     }
 }

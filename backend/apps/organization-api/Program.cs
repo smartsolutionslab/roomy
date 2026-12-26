@@ -16,7 +16,7 @@ builder.Services.AddOrganizationPersistence(connectionString)
     .AddOrganizationUseCases();
 builder.Services.AddCredentialEncryption(builder.Configuration);
 builder.Services.AddExceptionHandler<ConcurrentChangeExceptionHandler>()
-    .AddExceptionHandler<NameTakenExceptionHandler>();
+    .AddExceptionHandler<UniqueIndexViolationExceptionHandler>();
 
 if (builder.Configuration.IsMessagingEnabled())
 {

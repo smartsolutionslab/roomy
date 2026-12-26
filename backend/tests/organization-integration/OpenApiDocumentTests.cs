@@ -25,13 +25,15 @@ public sealed class OpenApiDocumentTests : IDisposable
         json.ShouldNotContain("application/problem+json");
     }
 
-    [Fact]
-    public async Task Types_a_bad_request_as_error_response()
+    [Theory]
+    [InlineData("/offices", "400")]
+    [InlineData("/employees", "409")]
+    public async Task Types_a_rejected_request_as_error_response(string path, string status)
     {
         using var document = await GetDocumentAsync();
 
-        document.RootElement.GetProperty("paths").GetProperty("/offices").GetProperty("post")
-            .GetProperty("responses").GetProperty("400")
+        document.RootElement.GetProperty("paths").GetProperty(path).GetProperty("post")
+            .GetProperty("responses").GetProperty(status)
             .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString()
             .ShouldBe("#/components/schemas/ErrorResponse");
     }

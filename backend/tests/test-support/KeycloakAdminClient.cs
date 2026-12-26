@@ -42,6 +42,15 @@ public sealed class KeycloakAdminClient(HttpClient httpClient, string realm, str
         return users.Count > 0;
     }
 
+    public async Task CreateUserAsync(string email, CancellationToken cancellationToken)
+    {
+        var adminToken = await AcquireAdminTokenAsync(cancellationToken);
+        var user = JsonContent.Create(new { username = email, email, enabled = true });
+
+        using var response = await SendAsync(adminToken, HttpMethod.Post, "users", user, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task ClearRequiredActionsAsync(string username, CancellationToken cancellationToken)
     {
         var adminToken = await AcquireAdminTokenAsync(cancellationToken);

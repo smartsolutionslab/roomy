@@ -15,7 +15,7 @@ public sealed class EmployeePersistenceTests(PostgresDatabaseFixture fixture)
     [Fact]
     public async Task Round_trips_a_failed_employee_with_its_state_and_reason()
     {
-        var employee = Hire(UserIdentifier.New());
+        var employee = Hire(UserIdentifier.New(), "ada@example.com");
         employee.FailProvisioning(ProvisioningFailureReason.EmailTaken);
         await PersistAsync(employee);
 
@@ -44,9 +44,17 @@ public sealed class EmployeePersistenceTests(PostgresDatabaseFixture fixture)
     public async Task Rejects_two_employees_sharing_the_same_user()
     {
         var user = UserIdentifier.New();
-        await PersistAsync(Hire(user));
+        await PersistAsync(Hire(user, "first-user@example.com"));
 
-        await Should.ThrowAsync<DbUpdateException>(() => PersistAsync(Hire(user)));
+        await Should.ThrowAsync<DbUpdateException>(() => PersistAsync(Hire(user, "second-user@example.com")));
+    }
+
+    [Fact]
+    public async Task Rejects_two_employees_sharing_the_same_work_email()
+    {
+        await PersistAsync(Hire(UserIdentifier.New(), "shared@example.com"));
+
+        await Should.ThrowAsync<DbUpdateException>(() => PersistAsync(Hire(UserIdentifier.New(), "Shared@Example.com")));
     }
 
     private async Task PersistAsync(Employee employee)
@@ -56,12 +64,12 @@ public sealed class EmployeePersistenceTests(PostgresDatabaseFixture fixture)
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
-    private static Employee Hire(UserIdentifier user) =>
+    private static Employee Hire(UserIdentifier user, string email) =>
         Employee.Hire(
             company,
             user,
             EmployeeName.From("Ada Lovelace"),
-            WorkEmail.From("ada@example.com"),
+            WorkEmail.From(email),
             EmployeeRole.Employee,
             EncryptedCredential.From("transient-credential"));
 }
