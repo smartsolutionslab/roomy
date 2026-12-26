@@ -85,8 +85,8 @@ occur before the employee is marked failed.
 
 Hiring the same colleague is safe against duplicates: re-processing the same hire (e.g. a retried
 message or a double submission of the same request) does not create a second employee or a second login
-account. A deliberate hire of a **different** person with an already-used work email is treated as the
-"email in use" failure (US2), not a silent duplicate.
+account. A deliberate hire of a **different** person with an already-used work email is rejected
+(spec 045), not a silent duplicate.
 
 **Why this priority**: At-least-once delivery and retries are inherent to the cross-service design;
 without idempotency they would produce duplicate accounts. It protects the integrity of the first two
@@ -107,9 +107,9 @@ duplicated.
 
 ### Edge Cases
 
-- **Email already in use**: a hire whose work email belongs to an existing account fails provisioning
-  and the employee is marked failed (US2), because email ownership lives on the credential side and
-  cannot be reserved atomically at hire time.
+- **Email already in use**: a hire whose work email belongs to an active or provisioning employee is
+  rejected at once; that of a failed employee starts a new attempt for them (spec 045). If only the
+  credential side knows the email, provisioning fails and the employee is marked failed (US2).
 - **Credential system unavailable**: provisioning is retried (at-least-once) and converges to success,
   or — if abandoned — leaves the employee failed; the administrator is never silently left with a
   dangling employee.
@@ -147,9 +147,10 @@ duplicated.
   a duplicate employee or duplicate login account (idempotent).
 - **FR-009**: The initial password MUST be treated as a transient secret used only to set the
   credential; it MUST NOT be persisted on the employee or in the hiring record.
-- **FR-010**: A hire whose work email is already in use by an existing account MUST resolve to a
-  provisioning failure for that employee (US2), never a silent duplicate or a takeover of the existing
-  account.
+- **FR-010**: A hire whose work email is already in use MUST be rejected if an active or provisioning
+  employee has it, MUST start a new attempt for that employee if their provisioning failed (spec 045), and
+  MUST resolve to a provisioning failure if only an existing account has it (US2) — never a silent
+  duplicate or a takeover of the existing account.
 - **FR-011**: The hiring and credential sides MUST communicate only by shared identifiers and
   asynchronous notifications — neither reads or writes the other's data store directly.
 - **FR-012**: The seeded `DefaultAdmin` MUST already exist (provisioned at startup) and is outside this
@@ -179,7 +180,7 @@ duplicated.
 - **SC-004**: Re-processing the same hire never produces more than one employee or more than one login
   account (0 duplicates across repeated delivery).
 - **SC-005**: A hire targeting an already-used work email never takes over or duplicates the existing
-  account — it always resolves to a *provisioning failed* employee.
+  account — it is rejected, or it resolves to a *provisioning failed* employee.
 
 ## Assumptions
 
@@ -189,11 +190,11 @@ duplicated.
   in a *provisioning failed* state (retained, visible, re-actionable) rather than deleting it, so the
   administrator can see what happened and re-hire; this realizes ADR-0025's "removes or flags" as
   *flags failed*.
-- **Email uniqueness is owned by the credential side**: work-email uniqueness is enforced where login
-  accounts live; the hiring side cannot reserve an email atomically, so duplicate emails surface as a
-  provisioning failure rather than a hire-time rejection.
-- **Re-hiring after failure**: a colleague whose hire failed may be hired again (a new hire); resolving
-  the underlying cause (e.g. freeing the email) is outside this feature.
+- **Email uniqueness is enforced on both sides**: the hiring side has one employee per work email
+  (spec 045); the credential side still reports an email that only it knows as a provisioning failure.
+- **Re-hiring after failure**: a colleague whose hire failed may be hired again. The same employee is used
+  with the newly entered details (spec 045); resolving the underlying cause (e.g. freeing the email) is
+  outside this feature.
 - **Identity credential side already exists**: the downstream account-provisioning capability (creating
   the login from a hire and acknowledging success/failure) is already built and is activated by this
   feature; this feature builds the **hiring side** and completes the round-trip.

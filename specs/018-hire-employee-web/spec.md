@@ -11,6 +11,9 @@ built; `008` explicitly deferred the admin UI to "a separate feature" — this i
 
 > **Amended by spec 048:** `hire()` returns nothing and the `HiredEmployee` view model is removed; the password
 > has a minimum length and can be shown.
+>
+> **Amended by spec 045:** `POST /employees` answers **409** `employee.email_taken` for the email of an active or
+> provisioning employee, and the page says so. With the email of a failed employee it answers **202** as usual.
 
 ## Summary
 
@@ -23,10 +26,10 @@ explicit: a successful hire is acknowledged as *provisioning started*, not *read
 
 The endpoint answers **202 Accepted** with `{ employeeId, userId, state: "Provisioning" }` on success and
 **400** for a missing/invalid field (bad email, empty name, unknown role, empty password). It does **not**
-synchronously detect an email already in use — that surfaces asynchronously during provisioning and is not
-observed here (`008` contract) — so this page must **not** present an "email already taken" result at hire
-time. The route is gated to administrators (`authGuard + adminGuard`); a non-administrator never reaches it,
-and the API independently returns **403** (handled defensively).
+synchronously detect an email that only the login side knows — that surfaces asynchronously during provisioning
+and is not observed here (`008` contract). An email that another employee has is answered with **409** (spec 045).
+The route is gated to administrators (`authGuard + adminGuard`); a non-administrator never reaches it, and the API
+independently returns **403** (handled defensively).
 
 This follows the established `*-web` slice shape (006/007/008-web): a thin **`EmployeesGateway`** facade in
 `@roomy/organization-api` wrapping the generated `hireEmployee` and mapping the DTO to a branded view model
@@ -86,9 +89,9 @@ login account is provisioned for them to sign in with once it is ready.
 
 ### Edge Cases
 
-- **Email already in use:** not detectable at hire time (it fails later, asynchronously, during
-  provisioning and is not observed by this endpoint). The page does **not** present an "email taken" result;
-  a successful **202** is honestly reported as *provisioning started*.
+- **Email already in use:** if another employee has it, the page says so (spec 045). If only the login side
+  knows it, provisioning fails later and is not observed by this endpoint; the **202** is honestly reported as
+  *provisioning started*.
 - **Convergence window:** between hire and provisioning completion the colleague exists but cannot yet sign
   in. The success message communicates this; the page does not poll for or assert *active*.
 - **Non-administrator:** cannot reach the route (admin guard). If the API is hit directly and returns 403,
@@ -108,7 +111,8 @@ login account is provisioned for them to sign in with once it is ready.
   available once provisioning completes), and reset the form. It MUST NOT state the account is ready.
 - **FR-5** On **400** the page MUST show a validation error; on any other error (incl. 403) a generic failure
   message. In neither case may it claim the colleague was hired.
-- **FR-6** The page MUST NOT present an "email already in use" outcome (not observable at hire time).
+- **FR-6** On **409** `employee.email_taken` the page MUST say that an employee with this email exists and keep the
+  entered details (spec 045).
 - **FR-7** The hiring route MUST be gated to administrators (`authGuard + adminGuard`) and MUST declare a
   `data.nav` entry (ADR-0072) so it appears in the admin navigation and dashboard.
 - **FR-8** All text MUST be localized (DE + EN); the screen MUST meet the WCAG 2.2 AA baseline (labelled
@@ -135,7 +139,7 @@ login account is provisioned for them to sign in with once it is ready.
 - [ ] Valid hire posts the exact `{ displayName, email, role, initialPassword }` and honours 202 as
       *provisioning started* (never "ready"); form resets.
 - [ ] Required-field and email validation block the API call; 400 → validation error; other/403 → generic
-      failure; no "email already in use" outcome anywhere.
+      failure; 409 `employee.email_taken` → its own message.
 - [ ] Route is admin-gated and declares `data.nav`; the link appears for admins in sidebar + dashboard and is
       absent for employees.
 - [ ] DE + EN render; no hardcoded strings; no a11y regressions.

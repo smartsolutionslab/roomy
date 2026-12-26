@@ -20,6 +20,9 @@ consistency — the response does **not** mean the login exists yet).
   provisioned asynchronously).
 - **400 Bad Request:** a missing/invalid field (bad email, empty name, unknown role, empty password) —
   matching the organization context's existing validation convention (the office endpoints return 400).
+- **409 Conflict:** `employee.email_taken`, an active or provisioning employee has the email. With the email
+  of an employee whose provisioning failed, the answer is the **202** above with that employee's
+  identifiers (spec 045).
 - **403:** the caller is not an administrator.
 - **401:** no authenticated BFF session.
 
