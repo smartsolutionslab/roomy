@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import type { SelectOption } from '../select/select';
 import { TileGroup } from '../tile-group/tile-group';
+import type { TileOption } from '../tile-group/tile-option';
 
 // One selectable day: the opaque `value` (the day the caller works with, e.g. an ISO date) plus the
 // already-localized `weekday` (first line) and `date` (second line) shown on its tile.
@@ -33,7 +33,7 @@ export class DaySelect {
   readonly value = input<string | null>(null);
   readonly selected = output<string>();
 
-  protected readonly tileOptions = computed<readonly SelectOption[]>(() =>
+  protected readonly tileOptions = computed<readonly TileOption[]>(() =>
     this.options().map((option) => ({
       value: option.value,
       label: option.weekday,
