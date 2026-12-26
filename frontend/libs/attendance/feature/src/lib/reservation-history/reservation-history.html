@@ -19,6 +19,7 @@
             [namespace]="namespace()"
             [showActions]="true"
             [showChange]="showChange()"
+            [pending]="pending()"
             (cancelRequested)="cancelRequested.emit(reservation)"
             (changeRequested)="changeRequested.emit(reservation)"
           />

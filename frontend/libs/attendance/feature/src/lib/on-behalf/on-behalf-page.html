@@ -2,12 +2,16 @@
   <section roomyPage size="content">
     <h1>{{ translate('attendance.onBehalf.title') }}</h1>
 
-    <roomy-message>
-      @if (result(); as message) { {{ translate(message.key, message.params) }} }
-    </roomy-message>
-    @if (errorKey(); as key) {
-    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
-    } @if (employeesList.items(); as items) {
+    <div #feedback tabindex="-1">
+      <roomy-message>
+        @if (cancellation.result(); as message) { {{ translate(message.key, message.params) }} }
+      </roomy-message>
+      @if (cancellation.errorKey(); as key) {
+      <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+      }
+    </div>
+
+    @if (employeesList.items(); as items) {
     <roomy-combobox
       [label]="translate('attendance.onBehalf.employeeLabel')"
       [placeholder]="translate('attendance.onBehalf.searchPlaceholder')"
@@ -45,6 +49,7 @@
         [past]="past()"
         [namespace]="'attendance.onBehalf'"
         [headingLevel]="3"
+        [pending]="cancellation.pending()"
         [hasMore]="reservationsList.hasMore()"
         [loading]="reservationsList.loading()"
         [failed]="reservationsList.failed()"

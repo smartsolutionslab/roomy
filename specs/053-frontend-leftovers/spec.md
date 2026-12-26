@@ -82,5 +82,5 @@ Refines specs 005 (sign-in) and 008 (occupancy web).
 
 - The forms and submits of the offices, hire and accounts pages, the single `errorCode` helper and the accounts-page
   parts of #271: spec 048.
-- The cancel flow that the reservations and on-behalf pages repeat (#276): it changes with #259 and #260.
+- The cancel flow that the reservations and on-behalf pages repeat (#276): spec 054.
 - A company day from the gateway instead of the fixed time zone (#256): spec 049 records the coupling.

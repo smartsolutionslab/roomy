@@ -60,4 +60,4 @@ Enter key and a click before the next rendering do not ask the button.
 
 ## Follow-ups
 
-- Move the reserve, my-reservations and on-behalf pages to `mutation()`; #246 and #259 stay open until then.
+- The reserve, my-reservations and on-behalf pages follow in spec 054, which completes #246 and #259.
