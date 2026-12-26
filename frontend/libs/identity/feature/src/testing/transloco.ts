@@ -43,7 +43,6 @@ const english = {
       statusHeader: 'Status',
       actionsHeader: 'Actions',
       status: {
-        provisioning: 'Provisioning',
         active: 'Active',
       },
     },
@@ -89,7 +88,6 @@ const german = {
       statusHeader: 'Status',
       actionsHeader: 'Aktionen',
       status: {
-        provisioning: 'Wird bereitgestellt',
         active: 'Aktiv',
       },
     },

@@ -40,8 +40,7 @@ public sealed class RegisterUserHandler(
         }
 
         var subject = provisioning.Value;
-        var user = User.Register(userIdentifier, email, displayName, role);
-        user.Activate(subject);
+        var user = User.Register(userIdentifier, email, displayName, role, subject);
 
         await users.AddAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

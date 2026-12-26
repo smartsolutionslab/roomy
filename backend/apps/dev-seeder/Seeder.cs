@@ -114,8 +114,8 @@ internal sealed class Seeder(
                 IdentityUserId.From(userId),
                 Email.From(email),
                 DisplayName.From(seed.DisplayName),
-                Role.Employee);
-            user.Activate(provisioned.Value);
+                Role.Employee,
+                provisioned.Value);
             identityDb.Users.Add(user);
 
             var employee = OrgEmployee.Hire(

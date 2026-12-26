@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Persistence;
@@ -9,7 +10,7 @@ namespace SmartSolutionsLab.Roomy.Identity.IntegrationTests;
 public sealed class PersistenceTests(PostgresDatabaseFixture fixture) : IClassFixture<PostgresDatabaseFixture>
 {
     private static User RegisterEmployee(string email) =>
-        User.Register(Email.From(email), DisplayName.From("Ada Lovelace"), Role.Employee);
+        User.Register(Email.From(email), DisplayName.From("Ada Lovelace"), Role.Employee, KeycloakSubjectIdentifier.New());
 
     private async Task PersistAsync(User user)
     {
@@ -19,7 +20,7 @@ public sealed class PersistenceTests(PostgresDatabaseFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task Round_trips_a_provisioning_user()
+    public async Task Round_trips_an_employee()
     {
         var user = RegisterEmployee("provisioning@example.com");
         await PersistAsync(user);
@@ -32,19 +33,19 @@ public sealed class PersistenceTests(PostgresDatabaseFixture fixture) : IClassFi
         found.Value.Email.ShouldBe(user.Email);
         found.Value.DisplayName.ShouldBe(user.DisplayName);
         found.Value.Role.IsAdministrator.ShouldBeFalse();
-        found.Value.Status.ShouldBe(UserStatus.Provisioning);
-        found.Value.KeycloakSubjectIdentifier.ShouldBeNull();
+        found.Value.Status.ShouldBe(UserStatus.Active);
+        found.Value.KeycloakSubjectIdentifier.ShouldBe(user.KeycloakSubjectIdentifier);
     }
 
     [Fact]
-    public async Task Round_trips_an_activated_administrator()
+    public async Task Round_trips_an_administrator()
     {
+        var subject = KeycloakSubjectIdentifier.New();
         var user = User.Register(
             Email.From("admin@example.com"),
             DisplayName.From("Grace Hopper"),
-            Role.Employee.GrantAdministrator());
-        var subject = KeycloakSubjectIdentifier.New();
-        user.Activate(subject);
+            Role.Employee.GrantAdministrator(),
+            subject);
         await PersistAsync(user);
 
         await using var context = fixture.CreateContext();
@@ -94,21 +95,22 @@ public sealed class PersistenceTests(PostgresDatabaseFixture fixture) : IClassFi
     {
         var subject = KeycloakSubjectIdentifier.New();
 
-        var first = RegisterEmployee("subject-one@example.com");
-        first.Activate(subject);
-        await PersistAsync(first);
+        await PersistAsync(User.Register(Email.From("subject-one@example.com"), DisplayName.From("Ada Lovelace"), Role.Employee, subject));
 
-        var second = RegisterEmployee("subject-two@example.com");
-        second.Activate(subject);
-
-        await Should.ThrowAsync<DbUpdateException>(() => PersistAsync(second));
+        await Should.ThrowAsync<DbUpdateException>(
+            () => PersistAsync(User.Register(Email.From("subject-two@example.com"), DisplayName.From("Ada Lovelace"), Role.Employee, subject)));
     }
 
     [Fact]
-    public async Task Allows_many_provisioning_accounts_without_a_keycloak_subject()
+    public async Task Refuses_to_store_an_account_without_a_keycloak_subject()
     {
-        await PersistAsync(RegisterEmployee("no-subject-one@example.com"));
+        await using var context = fixture.CreateContext();
 
-        await Should.NotThrowAsync(() => PersistAsync(RegisterEmployee("no-subject-two@example.com")));
+        var thrown = await Should.ThrowAsync<PostgresException>(() => context.Database.ExecuteSqlAsync(
+            $"INSERT INTO users (identifier, email, display_name, is_administrator, status) VALUES ({Guid.CreateVersion7()}, 'no-subject@example.com', 'Ada Lovelace', false, 'Active')",
+            TestContext.Current.CancellationToken));
+
+        thrown.SqlState.ShouldBe(PostgresErrorCodes.NotNullViolation);
+        thrown.ColumnName.ShouldBe("keycloak_subject_identifier");
     }
 }

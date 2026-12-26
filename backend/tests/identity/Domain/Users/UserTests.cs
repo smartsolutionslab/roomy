@@ -7,15 +7,17 @@ namespace SmartSolutionsLab.Roomy.Identity.Tests.Domain.Users;
 public sealed class UserTests
 {
     private static User RegisterEmployee() =>
-        User.Register(Email.From("ada@example.com"), DisplayName.From("Ada Lovelace"), Role.Employee);
+        User.Register(Email.From("ada@example.com"), DisplayName.From("Ada Lovelace"), Role.Employee, KeycloakSubjectIdentifier.New());
 
     [Fact]
-    public void Register_starts_a_provisioning_account_with_no_keycloak_link()
+    public void Register_creates_an_active_account_linked_to_the_keycloak_subject()
     {
-        var user = RegisterEmployee();
+        var subject = KeycloakSubjectIdentifier.New();
 
-        user.Status.ShouldBe(UserStatus.Provisioning);
-        user.KeycloakSubjectIdentifier.ShouldBeNull();
+        var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada Lovelace"), Role.Employee, subject);
+
+        user.Status.ShouldBe(UserStatus.Active);
+        user.KeycloakSubjectIdentifier.ShouldBe(subject);
         user.Identifier.Value.ShouldNotBe(Guid.Empty);
         user.Email.Value.ShouldBe("ada@example.com");
         user.DisplayName.Value.ShouldBe("Ada Lovelace");
@@ -38,10 +40,10 @@ public sealed class UserTests
             identifier,
             Email.From("alan@example.com"),
             DisplayName.From("Alan Turing"),
-            Role.Employee);
+            Role.Employee,
+            KeycloakSubjectIdentifier.New());
 
         user.Identifier.ShouldBe(identifier);
-        user.Status.ShouldBe(UserStatus.Provisioning);
     }
 
     [Fact]
@@ -50,31 +52,10 @@ public sealed class UserTests
         var user = User.Register(
             Email.From("grace@example.com"),
             DisplayName.From("Grace Hopper"),
-            Role.Employee.GrantAdministrator());
+            Role.Employee.GrantAdministrator(),
+            KeycloakSubjectIdentifier.New());
 
         user.IsAdministrator.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void Activate_completes_provisioning_and_links_the_keycloak_subject()
-    {
-        var user = RegisterEmployee();
-        var subject = KeycloakSubjectIdentifier.New();
-
-        user.Activate(subject);
-
-        user.Status.ShouldBe(UserStatus.Active);
-        user.KeycloakSubjectIdentifier.ShouldBe(subject);
-    }
-
-    [Fact]
-    public void Activate_rejects_an_account_that_is_not_provisioning()
-    {
-        var user = RegisterEmployee();
-        user.Activate(KeycloakSubjectIdentifier.New());
-
-        Should.Throw<InvalidOperationException>(
-            () => user.Activate(KeycloakSubjectIdentifier.New()));
     }
 
     [Fact]
@@ -117,7 +98,8 @@ public sealed class UserTests
         var user = User.Register(
             Email.From("grace@example.com"),
             DisplayName.From("Grace Hopper"),
-            Role.Employee.GrantAdministrator());
+            Role.Employee.GrantAdministrator(),
+            KeycloakSubjectIdentifier.New());
 
         user.GrantAdministrator(grantedAt);
 
