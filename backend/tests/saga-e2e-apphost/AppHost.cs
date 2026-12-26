@@ -1,5 +1,7 @@
 using Aspire.Hosting.Dotnet;
 
+const string CompanyId = "0199a0b0-0000-7000-8000-000000000001";
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres(
@@ -51,6 +53,7 @@ _ = builder.AddDotnetProject("organization-api", "../../apps/organization-api/Ro
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("Keycloak__BaseAddress", keycloak.GetEndpoint("http"))
     .WithEnvironment("Keycloak__Realm", "roomy")
+    .WithEnvironment("Company__Id", CompanyId)
     .WithEnvironment("Company__Name", "Roomy")
     .WithEnvironment("DefaultAdmin__Email", "admin@roomy.local")
     .WithEnvironment("DefaultAdmin__DisplayName", "Default Admin")
@@ -68,7 +71,7 @@ _ = builder.AddDotnetProject("attendance-api", "../../apps/attendance-api/Roomy.
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("Keycloak__BaseAddress", keycloak.GetEndpoint("http"))
     .WithEnvironment("Keycloak__Realm", "roomy")
-    .WithEnvironment("Attendance__CompanyId", "0199a0b0-0000-7000-8000-000000000001");
+    .WithEnvironment("Attendance__CompanyId", CompanyId);
 
 builder.Build().Run();
 

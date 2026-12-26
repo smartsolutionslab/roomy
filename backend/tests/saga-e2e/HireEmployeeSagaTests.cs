@@ -6,7 +6,7 @@ using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 
 namespace SmartSolutionsLab.Roomy.Saga.E2ETests;
 
-public sealed class HireEmployeeSagaTests(SagaStackFixture fixture) : IClassFixture<SagaStackFixture>
+public sealed class HireEmployeeSagaTests(SagaStackFixture fixture)
 {
     [Fact]
     public async Task Hiring_a_colleague_provisions_their_account_and_lets_them_sign_in()
