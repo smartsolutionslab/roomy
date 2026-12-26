@@ -13,7 +13,6 @@ export type { EmployeeId } from './lib/booking';
 export type { Employee } from './lib/employee';
 export { bookableDaysFrom, todayInBerlin } from './lib/bookable-day';
 export { asUtcDate } from './lib/date-parts';
-export { errorCode } from './lib/gateway-error';
 export type { OccupancyDay, OccupancyScope } from './lib/occupancy';
 export { partitionReservationsByDay } from './lib/reservation-partition';
 export type { DateRange, RangePreset } from './lib/occupancy-range';

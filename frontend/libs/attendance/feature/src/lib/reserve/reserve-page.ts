@@ -22,10 +22,9 @@ import {
   RoomAvailability,
   RoomId,
   bookableDaysFrom,
-  errorCode,
   officeId,
 } from '@roomy/attendance-api';
-import { type ResultMessage } from '@roomy/shared-data-access';
+import { errorCode, type ResultMessage } from '@roomy/shared-data-access';
 import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
 import { map } from 'rxjs';
 
