@@ -21,7 +21,8 @@
     "session": {
       "checking": "Anmeldung wird geprüft…",
       "failed": "Ihre Anmeldung konnte nicht geprüft werden. Bitte erneut versuchen.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "ended": "Ihre Sitzung wurde beendet. Bitte melden Sie sich erneut an. Nicht gespeicherte Eingaben gehen dabei verloren."
     }
   },
   "home": {

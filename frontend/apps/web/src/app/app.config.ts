@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -11,6 +11,7 @@ import {
   withInMemoryScrolling,
   withPreloading,
 } from '@angular/router';
+import { sessionEndedInterceptor } from '@roomy/shared-data-access';
 
 import { appRoutes } from './app.routes';
 import { TranslatedTitleStrategy } from './i18n/translated-title.strategy';
@@ -25,7 +26,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
       withPreloading(PreloadAllModules),
     ),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([sessionEndedInterceptor])),
     provideAppTransloco(),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
