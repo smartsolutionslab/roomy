@@ -79,7 +79,7 @@ describe('App routes', () => {
     },
   );
 
-  it.each(availableLanguages)(
+  it.each(availableLanguages.map(({ code }) => code))(
     'gives every page a translated title of its own in %s',
     (language) => {
       setupRouterForAdministrator();

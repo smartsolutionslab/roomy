@@ -4,16 +4,16 @@
   [attr.aria-label]="translate('shell.languageLabel')"
 >
   <ul class="language-switcher__list">
-    @for (language of languages; track language) {
+    @for (language of languages; track language.code) {
     <li>
       <button
         type="button"
         class="language-switcher__option"
-        [class.language-switcher__option--active]="activeLanguage() === language"
-        [attr.aria-pressed]="activeLanguage() === language"
-        (click)="selectLanguage(language)"
+        [class.language-switcher__option--active]="activeLanguage() === language.code"
+        [attr.aria-pressed]="activeLanguage() === language.code"
+        (click)="selectLanguage(language.code)"
       >
-        {{ translate('shell.language' + (language === 'de' ? 'German' : 'English')) }}
+        {{ translate(language.labelKey) }}
       </button>
     </li>
     }

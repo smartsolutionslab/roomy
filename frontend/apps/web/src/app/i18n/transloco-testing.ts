@@ -10,7 +10,7 @@ export function importTestTransloco(): ModuleWithProviders<TranslocoTestingModul
   return TranslocoTestingModule.forRoot({
     langs: { en: enTranslations, de: deTranslations },
     translocoConfig: {
-      availableLangs: [...availableLanguages],
+      availableLangs: availableLanguages.map((language) => language.code),
       defaultLang: defaultLanguage,
       reRenderOnLangChange: true,
     },

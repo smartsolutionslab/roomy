@@ -5,7 +5,6 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 
-import deTranslations from '../../public/i18n/de.json';
 import enTranslations from '../../public/i18n/en.json';
 
 import { App } from './app';
@@ -29,14 +28,18 @@ async function startApplication(): Promise<{ router: Router; http: HttpTestingCo
 }
 
 describe('Application configuration', () => {
-  afterEach(() => application.destroy());
+  beforeEach(() => localStorage.setItem('roomy.language', 'de'));
+
+  afterEach(() => {
+    application.destroy();
+    localStorage.clear();
+  });
 
   it('titles the page in the active language and follows a language switch', async () => {
     const { router, http } = await startApplication();
     router.resetConfig([{ path: 'mine', title: 'attendance.mine.title', component: TestPage }]);
 
     await router.navigateByUrl('/mine');
-    for (const request of http.match('/i18n/de.json')) request.flush(deTranslations);
     expect(document.title).toBe('Meine Reservierungen - Roomy');
 
     application.injector.get(TranslocoService).setActiveLang('en');

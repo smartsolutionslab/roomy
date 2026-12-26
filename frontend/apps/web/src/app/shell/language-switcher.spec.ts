@@ -34,4 +34,14 @@ describe('LanguageSwitcher', () => {
 
     expect(transloco.getActiveLang()).toBe('en');
   });
+
+  it('follows a language change made elsewhere', async () => {
+    const { fixture, transloco } = await renderSwitcher();
+
+    transloco.setActiveLang('en');
+    await fixture.whenStable();
+
+    expect(screen.getByRole('button', { name: 'English', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'German', pressed: false })).toBeTruthy();
+  });
 });
