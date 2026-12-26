@@ -17,7 +17,7 @@ public sealed class ProvisioningTests
     private static RegisterUser Command(Role role) =>
         new(
             UserIdentifier.New(),
-            EmployeeId: Guid.CreateVersion7(),
+            EmployeeIdentifier.New(),
             Email.From("ada@example.com"),
             DisplayName.From("Ada Lovelace"),
             role,
@@ -51,7 +51,7 @@ public sealed class ProvisioningTests
 
         var registered = published.ShouldHaveSingleItem().ShouldBeOfType<UserRegistered>();
         registered.UserId.ShouldBe(command.UserIdentifier.Value);
-        registered.EmployeeId.ShouldBe(command.EmployeeId);
+        registered.EmployeeId.ShouldBe(command.EmployeeIdentifier.Value);
         registered.Email.ShouldBe("ada@example.com");
         registered.Role.ShouldBe(AccountRole.Employee);
         registered.KeycloakSubjectId.ShouldBe(subject.Value);
@@ -148,7 +148,7 @@ public sealed class ProvisioningTests
 
         var failed = published.ShouldHaveSingleItem().ShouldBeOfType<UserProvisioningFailed>();
         failed.UserId.ShouldBe(command.UserIdentifier.Value);
-        failed.EmployeeId.ShouldBe(command.EmployeeId);
+        failed.EmployeeId.ShouldBe(command.EmployeeIdentifier.Value);
         failed.Reason.ShouldBe(expectedReason);
     }
 
