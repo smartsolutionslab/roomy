@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ThemeToggle } from '@roomy/shared-feature';
+import { ThemeToggle, currentPageLoginUrl } from '@roomy/shared-feature';
 import { Button, RoomyLogo } from '@roomy/shared-ui';
 
 import { LanguageSwitcher } from './language-switcher';
@@ -16,4 +16,6 @@ import { LanguageSwitcher } from './language-switcher';
   templateUrl: './topbar.html',
   styleUrl: './topbar.css',
 })
-export class Topbar {}
+export class Topbar {
+  protected readonly loginUrl = currentPageLoginUrl();
+}
