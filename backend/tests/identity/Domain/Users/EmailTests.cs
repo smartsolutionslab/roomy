@@ -1,30 +1,21 @@
 using Shouldly;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Identity.Tests.Domain.Users;
 
 public sealed class EmailTests
 {
-    [Fact]
-    public void From_trims_and_lower_cases_the_address()
+    [Theory]
+    [MemberData(nameof(EmailSamples.Valid), MemberType = typeof(EmailSamples))]
+    public void From_normalizes_every_valid_sample(string candidate, string normalized)
     {
-        Email.From("  Ada.Lovelace@Example.COM ").Value.ShouldBe("ada.lovelace@example.com");
+        Email.From(candidate).Value.ShouldBe(normalized);
     }
 
     [Theory]
-    [InlineData("not-an-email")]
-    [InlineData("missing@domain")]
-    [InlineData("@example.com")]
-    [InlineData("spaces in@example.com")]
-    public void From_rejects_syntactically_invalid_addresses(string candidate)
-    {
-        Should.Throw<ArgumentException>(() => Email.From(candidate));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void From_rejects_blank_input(string candidate)
+    [MemberData(nameof(EmailSamples.Invalid), MemberType = typeof(EmailSamples))]
+    public void From_rejects_every_invalid_sample(string candidate)
     {
         Should.Throw<ArgumentException>(() => Email.From(candidate));
     }

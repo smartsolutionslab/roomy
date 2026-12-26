@@ -25,6 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Compiled in rather than referenced: the test-support project would bring Aspire into the unit tests. -->
+    <Compile Include="../test-support/EmailSamples.cs" Link="EmailSamples.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
