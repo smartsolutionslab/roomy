@@ -52,7 +52,12 @@ catch.
   Validation lives at the trust boundary (where API data enters); inside the app the
   branded type is trusted.
 - **IDs especially:** every aggregate/entity ID is its own branded type, so a `DeskId`
-  can never be passed where a `UserId` is wanted.
+  can never be passed where a `UserId` is wanted. When another context has an identifier of
+  the same name, the brand starts with the context (`Brand<string, 'attendance/OfficeId'>`);
+  equal brand names are the same type to the compiler.
+- **Role names follow the API that sends or takes them:** the organization API takes `Employee`
+  and `Administrator`; the identity API and the session use `employee` and `administrator`. No
+  code passes a role from one to the other, so there is no mapping between them.
 - Reach for a **value-object class** only when the concept carries real behaviour;
   otherwise a branded type plus standalone functions is lighter and friendlier to
   signals and serialization.
