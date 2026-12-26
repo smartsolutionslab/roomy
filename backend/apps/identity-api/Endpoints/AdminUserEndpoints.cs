@@ -1,5 +1,6 @@
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Identity.Application.Commands;
+using SmartSolutionsLab.Roomy.Identity.Application.Queries;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 using SmartSolutionsLab.Roomy.Web.Http;
@@ -28,20 +29,27 @@ public static class AdminUserEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> ListAccountsAsync(string? cursor, int? limit, IUserRepository users, CancellationToken cancellationToken)
+    private static async Task<IResult> ListAccountsAsync(
+        string? cursor,
+        int? limit,
+        IQueryHandler<ListUsers, Page<User>> queryHandler,
+        CancellationToken cancellationToken)
     {
-        var request = PageRequest.From(cursor, limit);
+        var query = new ListUsers(PageRequest.From(cursor, limit));
+        var result = await queryHandler.HandleAsync(query, cancellationToken);
 
-        var page = await users.GetPageAsync(request, cancellationToken);
-
-        return Results.Ok(page.ToResponse());
+        return result.ToOk(page => page.ToResponse());
     }
 
-    private static async Task<IResult> GetAccountAsync(Guid userId, IUserRepository users, CancellationToken cancellationToken)
+    private static async Task<IResult> GetAccountAsync(
+        Guid userId,
+        IQueryHandler<GetUser, User> queryHandler,
+        CancellationToken cancellationToken)
     {
-        var userIdentifier = UserIdentifier.From(userId);
-        var lookup = await users.GetByIdentifierAsync(userIdentifier, cancellationToken);
-        return lookup.ToOk(user => user.ToAdminUser());
+        var query = new GetUser(UserIdentifier.From(userId));
+        var result = await queryHandler.HandleAsync(query, cancellationToken);
+
+        return result.ToOk(user => user.ToAdminUser());
     }
 
     private static async Task<IResult> GrantAdministratorAsync(
