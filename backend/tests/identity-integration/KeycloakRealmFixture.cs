@@ -17,6 +17,7 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
     public const string AdminUsername = "admin";
     public const string AdminPassword = "admin-test-only-password";
 
+    private readonly KeycloakAdminTokenCache adminTokens = new(TimeProvider.System);
     private DistributedApplication? application;
     private HttpClient? httpClient;
 
@@ -45,6 +46,8 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
                 AdminUsername = AdminUsername,
                 AdminPassword = AdminPassword,
             },
+            adminTokens,
+            TimeProvider.System,
             NullLogger<KeycloakIdentityProvider>.Instance);
 
     public async Task<IReadOnlyList<string>> GetRealmRoleNamesAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken)
@@ -105,6 +108,7 @@ public sealed class KeycloakRealmFixture : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         httpClient?.Dispose();
+        adminTokens.Dispose();
         if (application is not null)
         {
             await application.DisposeAsync();

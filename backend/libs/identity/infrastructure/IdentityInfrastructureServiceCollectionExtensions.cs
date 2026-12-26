@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Identity.Application;
 using SmartSolutionsLab.Roomy.Identity.Application.Commands;
@@ -26,8 +27,14 @@ public static class IdentityInfrastructureServiceCollectionExtensions
 
     public static IServiceCollection AddKeycloakIdentityProvider(this IServiceCollection services, Uri baseAddress, KeycloakAdminOptions options)
     {
+        Ensure.That(options.Realm).IsNotNullOrWhiteSpace();
+        Ensure.That(options.AdminUsername).IsNotNullOrWhiteSpace();
+        Ensure.That(options.AdminPassword).IsNotNullOrWhiteSpace();
+
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(options)
-        .AddHttpClient<IIdentityProviderPort, KeycloakIdentityProvider>(httpClient => httpClient.BaseAddress = baseAddress);
+            .AddSingleton<KeycloakAdminTokenCache>()
+            .AddHttpClient<IIdentityProviderPort, KeycloakIdentityProvider>(httpClient => httpClient.BaseAddress = baseAddress);
 
         return services;
     }
