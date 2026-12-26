@@ -57,6 +57,12 @@ export class App {
     this.session.load();
   }
 
+  // `<base href="/">` turns the link's `#main-content` into `/#main-content`, which would leave the page.
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.document.getElementById('main-content')?.focus();
+  }
+
   protected toggleAdmin(): void {
     this.adminExpanded.update((expanded) => !expanded);
   }

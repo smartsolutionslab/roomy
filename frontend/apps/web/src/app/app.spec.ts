@@ -98,7 +98,7 @@ describe('App shell before the session is decided', () => {
     answerWithUser(ada);
 
     expect(await screen.findByRole('heading', { name: 'Test page' })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: 'Roomy' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeTruthy();
     expect(createdPages).toBe(1);
   });
 
@@ -161,6 +161,31 @@ describe('App shell', () => {
     expect(screen.getByText('Räume buchen war noch nie so einfach.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Zum Hauptinhalt springen' })).toBeTruthy();
     expect(screen.getByRole('main')).toBeTruthy();
+  });
+
+  it.each([
+    { view: 'public', session: null },
+    { view: 'signed-in', session: ada },
+  ])(
+    'moves the focus to the main content of the $view page and stays on it',
+    async ({ session }) => {
+      await renderShell(session);
+      const click = vi.fn((event: Event) => event.defaultPrevented);
+      document.addEventListener('click', click, { once: true });
+
+      await userEvent.click(screen.getByRole('link', { name: 'Zum Hauptinhalt springen' }));
+
+      expect(document.activeElement).toBe(screen.getByRole('main'));
+      expect(click).toHaveReturnedWith(true);
+    },
+  );
+
+  it('has only the main navigation as a navigation landmark', async () => {
+    await renderShell(ada);
+
+    expect(screen.getAllByRole('navigation')).toEqual([
+      screen.getByRole('navigation', { name: 'Hauptnavigation' }),
+    ]);
   });
 
   it('switches the rendered language at runtime', async () => {
