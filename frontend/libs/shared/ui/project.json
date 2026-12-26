@@ -5,6 +5,13 @@
   "prefix": "roomy",
   "projectType": "library",
   "tags": ["type:ui", "context:shared"],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals",
+      "{workspaceRoot}/frontend/apps/web/public/i18n/*.json"
+    ]
+  },
   "targets": {
     "test": {
       "outputs": [

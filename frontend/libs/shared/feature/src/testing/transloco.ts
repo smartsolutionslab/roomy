@@ -1,60 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { ModuleWithProviders } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Translation, TranslocoTestingModule } from '@jsverse/transloco';
 
-// Test-only Transloco setup for this library's components. It carries just the keys the shared
-// screens use, so the library's specs stay independent of the app's global translation files
-// (importing those would cross the context:web boundary). Excluded from the library build.
-const english = {
-  shared: {
-    notAuthorized: {
-      title: 'Not authorized',
-      message: 'You do not have permission to view this page.',
-    },
-    notFound: {
-      title: 'Page not found',
-      message: 'There is no page at this address.',
-      home: 'Go to the start page',
-    },
-    theme: {
-      toLight: 'Switch to light theme',
-      toDark: 'Switch to dark theme',
-    },
-    account: {
-      menu: 'Account menu',
-      roleAdmin: 'Administrator',
-      roleEmployee: 'Employee',
-      signOut: 'Sign out',
-    },
-  },
-};
+const appTexts = resolve(import.meta.dirname, '../../../../../apps/web/public/i18n');
 
-const german = {
-  shared: {
-    notAuthorized: {
-      title: 'Nicht berechtigt',
-      message: 'Sie haben keine Berechtigung, diese Seite anzuzeigen.',
-    },
-    notFound: {
-      title: 'Seite nicht gefunden',
-      message: 'Unter dieser Adresse gibt es keine Seite.',
-      home: 'Zur Startseite',
-    },
-    theme: {
-      toLight: 'Zu hellem Design wechseln',
-      toDark: 'Zu dunklem Design wechseln',
-    },
-    account: {
-      menu: 'Kontomenü',
-      roleAdmin: 'Administrator',
-      roleEmployee: 'Mitarbeiter',
-      signOut: 'Abmelden',
-    },
-  },
-};
+// Only the scopes of this library, so that a component using a text of another one fails its test.
+function textsIn(language: 'en' | 'de'): Translation {
+  const { shared } = JSON.parse(readFileSync(resolve(appTexts, `${language}.json`), 'utf8'));
+  return { shared };
+}
 
 export function importSharedTestTransloco(): ModuleWithProviders<TranslocoTestingModule> {
   return TranslocoTestingModule.forRoot({
-    langs: { en: english, de: german },
+    langs: { en: textsIn('en'), de: textsIn('de') },
     translocoConfig: {
       availableLangs: ['en', 'de'],
       defaultLang: 'en',
