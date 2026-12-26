@@ -113,3 +113,13 @@ We chose **Option C**.
   can follow as separate slices.
 - No taxonomy change to `CLAUDE.md`: `ThemeService` (`data-access`), `ThemeToggle`
   (`feature`), and `RoomyLogo` (`ui`) all sit inside existing `context:shared` rules.
+
+## Amendment (2026-12-26): both theme values in one token, and text on the gradients
+
+A token that differs between the themes now holds both values, `light-dark(<light>, <dark>)`. The two selectors of
+decision 2 only choose the `color-scheme`; the background image is the one token that still has a rule per theme,
+because `light-dark()` takes colours only. The tokens with a dark value are therefore written once, not twice.
+
+The brand gradients carry text (sidebar, avatar initials, accent button), so they follow the contrast rule of the
+text-bearing tone: the sidebar gradient is dark enough for white text in both themes, and `gradient-accent` pairs with
+`on-accent` in each theme. A test measures the contrast along the whole gradient (spec 047).
