@@ -101,6 +101,17 @@ public sealed class AppHostCompositionTests
     }
 
     [Fact]
+    public async Task Organization_and_attendance_get_the_same_company_identifier()
+    {
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(TestContext.Current.CancellationToken);
+        await using var application = await builder.BuildAsync(TestContext.Current.CancellationToken);
+
+        var company = (await EnvironmentOfAsync(application, "organization-api"))["Company__Id"];
+
+        (await EnvironmentOfAsync(application, "attendance-api"))["Attendance__CompanyId"].ShouldBe(company);
+    }
+
+    [Fact]
     public async Task Composes_a_scalar_reference_and_an_openapi_link_for_each_context_api()
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(TestContext.Current.CancellationToken);

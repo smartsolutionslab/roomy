@@ -10,6 +10,9 @@ using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
 using SmartSolutionsLab.Roomy.TestSupport;
 
+// One stack for all test classes of this assembly: starting it takes minutes.
+[assembly: AssemblyFixture(typeof(SmartSolutionsLab.Roomy.Saga.E2ETests.SagaStackFixture))]
+
 namespace SmartSolutionsLab.Roomy.Saga.E2ETests;
 
 public sealed class SagaStackFixture : IAsyncLifetime
@@ -124,6 +127,28 @@ public sealed class SagaStackFixture : IAsyncLifetime
         throw new InvalidOperationException(
             $"Employee {employeeId} never appeared in the attendance directory — the attendance service did not "
             + $"receive EmployeeHired (the per-service-queue fan-out, #189). Last response: {lastResponse}");
+    }
+
+    public async Task WaitForBookableRoomAsync(Guid roomId, CancellationToken cancellationToken)
+    {
+        var token = await AcquireUserTokenAsync(AdminEmail, AdminPassword, cancellationToken);
+        var deadlineAt = DateTimeOffset.UtcNow + TimeSpan.FromMinutes(2);
+        var lastResponse = "(none)";
+        while (DateTimeOffset.UtcNow < deadlineAt)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "rooms");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var response = await Attendance.SendAsync(request, cancellationToken);
+            lastResponse = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            if (response.IsSuccessStatusCode && lastResponse.Contains(roomId.ToString(), StringComparison.Ordinal)) return;
+
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        throw new InvalidOperationException(
+            $"Room {roomId} never became bookable: attendance did not receive the room, or it belongs to a company other than "
+            + $"'Attendance:CompanyId'. Last response: {lastResponse}");
     }
 
     private static async Task WaitUntilServingAsync(ResourceNotificationService notifications, string resource, CancellationToken cancellationToken)
