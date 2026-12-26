@@ -27,6 +27,8 @@ rule and the related invariants on the .NET side — the counterpart to the Nx
   `InfrastructureMessagingConventionTests`.
 - No Roomy assembly anywhere references MediatR ("no MediatR", ADR-0005).
 - No Roomy library declares a type in a `Microsoft` namespace. See `NamespaceConventionTests`.
+- No type in the `Endpoints` namespace of an API host uses a domain repository; endpoints read through an
+  `IQueryHandler` (ADR-0051). See `EndpointDependencyTests`, the only rule that inspects the hosts.
 
 **Convention-based** (by namespace, across every discovered assembly):
 
