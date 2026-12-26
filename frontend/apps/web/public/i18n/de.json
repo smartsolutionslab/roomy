@@ -153,6 +153,7 @@
       "submit": "Einstellen",
       "nameRequired": "Ein Anzeigename ist erforderlich.",
       "emailInvalid": "Eine gültige Arbeits-E-Mail ist erforderlich.",
+      "emailTaken": "Ein Mitarbeiter mit dieser Arbeits-E-Mail existiert bereits.",
       "roleRequired": "Bitte wählen Sie eine Rolle.",
       "passwordRequired": "Ein initiales Passwort ist erforderlich.",
       "passwordTooShort": "Das initiale Passwort muss mindestens {{length}} Zeichen haben.",

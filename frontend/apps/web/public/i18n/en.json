@@ -153,6 +153,7 @@
       "submit": "Hire",
       "nameRequired": "A display name is required.",
       "emailInvalid": "A valid work email is required.",
+      "emailTaken": "An employee with this work email already exists.",
       "roleRequired": "Please choose a role.",
       "passwordRequired": "An initial password is required.",
       "passwordTooShort": "The initial password must have at least {{length}} characters.",
