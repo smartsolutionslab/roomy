@@ -47,7 +47,7 @@
             [roomyHeat]="occupancyRatio(date)"
           >
             @if (isSameMonth(date)) {
-            <span class="calendar__daynum">{{ date.slice(8) }}</span>
+            <span class="calendar__daynum">{{ dayNumber(date) }}</span>
             @if (figureFor(date); as day) {
             <span class="calendar__figure"
               >{{ translate('attendance.calendar.occupied', { occupied: day.office.occupied,

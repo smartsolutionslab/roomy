@@ -29,11 +29,11 @@
       </roomy-form-field>
     </div>
 
-    @if (days(); as result) {
+    @if (listedDays(); as result) {
     <ol class="occupancy__days">
       @for (day of result; track day.date) {
       <li class="occupancy__day">
-        <h2 class="occupancy__date">{{ day.date }}</h2>
+        <h2 class="occupancy__date">{{ day.heading }}</h2>
         <p class="occupancy__rollup">
           {{ translate('attendance.occupancy.officeOccupied', { occupied: day.office.occupied,
           capacity: day.office.capacity }) }}

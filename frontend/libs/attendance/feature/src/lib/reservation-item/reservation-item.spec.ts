@@ -1,4 +1,5 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { MyReservation, officeId, reservationId, roomId } from '@roomy/attendance-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -54,7 +55,25 @@ describe('ReservationItem', () => {
 
     expect(screen.getByText('Munich')).toBeTruthy();
     expect(screen.getByText('A1')).toBeTruthy();
-    expect(screen.getByText('2026-06-10')).toBeTruthy();
+    expect(screen.getByText('Wednesday, June 10, 2026')).toBeTruthy();
+  });
+
+  it('shows and announces the date in the active language, also after a switch', async () => {
+    const { fixture } = await renderHost();
+    expect(
+      screen.getByRole('button', {
+        name: 'Cancel the reservation for A1 on Wednesday, June 10, 2026',
+      }),
+    ).toBeTruthy();
+
+    fixture.debugElement.injector.get(TranslocoService).setActiveLang('de');
+
+    expect(await screen.findByText('Mittwoch, 10. Juni 2026')).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: 'Reservierung für A1 am Mittwoch, 10. Juni 2026 stornieren',
+      }),
+    ).toBeTruthy();
   });
 
   it('offers cancel and change when both are enabled, emitting on click', async () => {

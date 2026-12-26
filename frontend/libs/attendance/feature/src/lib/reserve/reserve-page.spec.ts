@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AttendanceGateway,
   BookableOffice,
@@ -120,7 +121,7 @@ describe('ReservePage', () => {
   it('reserves the chosen room for the chosen day and announces success', async () => {
     const user = userEvent.setup();
     let reservedWith: { room: string; date: string } | undefined;
-    await renderPage([munich], {
+    const { fixture } = await renderPage([munich], {
       occupancy: () => of(allFree),
       reserve: (room, date) => {
         reservedWith = { room, date };
@@ -134,7 +135,11 @@ describe('ReservePage', () => {
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
 
     expect(reservedWith).toEqual({ room: 'r1', date: '2026-06-08' });
-    expect(await screen.findByText('Reserved A1 for 2026-06-08.')).toBeTruthy();
+    expect(await screen.findByText('Reserved A1 for Monday, June 8, 2026.')).toBeTruthy();
+
+    fixture.debugElement.injector.get(TranslocoService).setActiveLang('de');
+
+    expect(await screen.findByText('A1 für Montag, 8. Juni 2026 reserviert.')).toBeTruthy();
   });
 
   const rejections: ReadonlyArray<readonly [number, string, string]> = [

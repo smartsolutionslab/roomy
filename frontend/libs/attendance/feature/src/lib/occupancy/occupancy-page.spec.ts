@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AttendanceGateway,
   BookableOffice,
@@ -151,8 +152,18 @@ describe('OccupancyPage', () => {
     await user.selectOptions(screen.getByLabelText('Range'), 'month');
 
     expect(calls.at(-1)).toEqual({ from: '2026-06-01', to: '2026-06-30' });
-    expect(await screen.findByText('2026-06-08')).toBeTruthy();
-    expect(screen.getByText('2026-06-15')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Monday, June 8, 2026' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Monday, June 15, 2026' })).toBeTruthy();
+  });
+
+  it('switches the day headings with the active language', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await renderPage([munich]);
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    fixture.debugElement.injector.get(TranslocoService).setActiveLang('de');
+
+    expect(await screen.findByRole('heading', { name: 'Montag, 8. Juni 2026' })).toBeTruthy();
   });
 
   it('shows occupant names only where the response carries them', async () => {

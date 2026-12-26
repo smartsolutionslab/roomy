@@ -22,6 +22,7 @@ import {
 import { FormField, UsageBar } from '@roomy/shared-ui';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { localizedDates } from '../localized-dates';
 
 import { OccupancyShell } from './occupancy-shell';
 
@@ -52,6 +53,10 @@ export class OccupancyPage {
   // signal input is bound by the time it is evaluated (a constructor read would see the default).
   protected readonly anchor = signal<string | null>(null);
   protected readonly days = signal<OccupancyDay[] | null>(null);
+  private readonly dates = localizedDates();
+  protected readonly listedDays = computed(
+    () => this.days()?.map((day) => ({ ...day, heading: this.dates().day(day.date) })) ?? null,
+  );
   protected readonly errorKey = signal<string | null>(null);
 
   protected readonly presets: readonly RangePreset[] = ['day', 'week', 'month'];

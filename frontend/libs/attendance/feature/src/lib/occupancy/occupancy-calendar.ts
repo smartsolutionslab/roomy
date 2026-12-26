@@ -7,15 +7,14 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AttendanceGateway,
   MyReservation,
   OccupancyDay,
   OccupancyScope,
   addMonths,
-  asUtcDate,
   isSameMonth,
   monthGrid,
   rangeFor,
@@ -25,13 +24,14 @@ import { Button, Heat, UsageBar } from '@roomy/shared-ui';
 import { EMPTY, expand, reduce } from 'rxjs';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { localizedDates } from '../localized-dates';
 
 import { OccupancyShell } from './occupancy-shell';
 
 // The occupancy calendar: a month grid where each in-month day shows its occupancy figure (the office
 // rollup for the chosen scope) and the days the viewer holds a reservation are highlighted with a
 // non-colour cue. Figures come from one month-range `occupancy` call; the highlight from
-// `myReservations`. Month and weekday names are localised via Intl in the active language.
+// `myReservations`.
 @Component({
   selector: 'roomy-occupancy-calendar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +42,6 @@ import { OccupancyShell } from './occupancy-shell';
 export class OccupancyCalendar {
   private readonly gateway = inject(AttendanceGateway);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly transloco = inject(TranslocoService);
 
   readonly today = input<string>(todayInBerlin());
 
@@ -54,24 +53,16 @@ export class OccupancyCalendar {
   protected readonly occupancyByDate = signal<Map<string, OccupancyDay>>(new Map());
   protected readonly myDays = signal<ReadonlySet<string>>(new Set());
 
-  private readonly activeLang = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
+  private readonly dates = localizedDates();
 
   protected readonly month = computed(
     () => this.anchorMonth() ?? rangeFor('month', this.today()).from,
   );
   protected readonly weeks = computed(() => monthGrid(this.month()));
   protected readonly weekdayLabels = computed(() =>
-    this.weeks()[0].map((date) =>
-      new Intl.DateTimeFormat(this.activeLang(), { weekday: 'short' }).format(asUtcDate(date)),
-    ),
+    this.weeks()[0].map((date) => this.dates().weekday(date)),
   );
-  protected readonly monthLabel = computed(() =>
-    new Intl.DateTimeFormat(this.activeLang(), { month: 'long', year: 'numeric' }).format(
-      asUtcDate(this.month()),
-    ),
-  );
+  protected readonly monthLabel = computed(() => this.dates().month(this.month()));
 
   protected onScope(scope: OccupancyScope | null): void {
     this.scope.set(scope);
@@ -103,6 +94,10 @@ export class OccupancyCalendar {
     if (day === undefined) return null;
 
     return day.office.capacity > 0 ? day.office.occupied / day.office.capacity : 0;
+  }
+
+  protected dayNumber(date: string): number {
+    return Number(date.slice(8));
   }
 
   protected isMine(date: string): boolean {

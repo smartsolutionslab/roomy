@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MyReservation } from '@roomy/attendance-api';
 import { Button } from '@roomy/shared-ui';
+
+import { localizedDates } from '../localized-dates';
 
 @Component({
   selector: 'roomy-reservation-item',
@@ -17,4 +19,7 @@ export class ReservationItem {
   readonly showChange = input(false);
   readonly cancelRequested = output();
   readonly changeRequested = output();
+
+  private readonly dates = localizedDates();
+  protected readonly date = computed(() => this.dates().day(this.reservation().date));
 }
