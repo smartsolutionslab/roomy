@@ -9,6 +9,9 @@ provisioned). The backend, the User↔Employee provisioning saga (ADR-0025), and
 (`hireEmployee`, `HireEmployeeRequest`, `HiredEmployeeResponse` in `@roomy/organization-api`) are already
 built; `008` explicitly deferred the admin UI to "a separate feature" — this is that feature.
 
+> **Amended by spec 048:** `hire()` returns nothing and the `HiredEmployee` view model is removed; the password
+> has a minimum length and can be shown.
+
 ## Summary
 
 The administrator-only screen that lets an admin **hire a colleague**: a form for the colleague's display
