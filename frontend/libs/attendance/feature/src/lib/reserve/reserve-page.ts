@@ -1,8 +1,6 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
@@ -11,7 +9,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AttendanceGateway,
@@ -24,7 +21,7 @@ import {
   bookableDaysFrom,
   officeId,
 } from '@roomy/attendance-api';
-import { errorCode, type ResultMessage } from '@roomy/shared-data-access';
+import { errorKeyFor, mutation } from '@roomy/shared-data-access';
 import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
 import { map } from 'rxjs';
 
@@ -35,6 +32,14 @@ import { localizedDates } from '../localized-dates';
 import { officeOptions } from '../office-options';
 
 import { RoomCell } from './room-cell';
+
+const reserveErrorKeys = {
+  room_full: 'attendance.reserve.errors.roomFull',
+  already_reserved_today: 'attendance.reserve.errors.alreadyReserved',
+  not_bookable: 'attendance.reserve.errors.notBookable',
+  unknown_room: 'attendance.reserve.errors.unknownRoom',
+  concurrency_retry_exhausted: 'attendance.reserve.errors.retry',
+};
 
 // The reserve flow: pick an office, then a day, then a room with a remaining place, then confirm. The
 // day chooser offers only bookable days, so a past/weekend/out-of-window day cannot be picked, and a
@@ -49,7 +54,6 @@ import { RoomCell } from './room-cell';
 })
 export class ReservePage {
   private readonly gateway = inject(AttendanceGateway);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly dates = localizedDates();
 
   readonly today = input<string>();
@@ -66,19 +70,14 @@ export class ReservePage {
   protected readonly catalogue = bookableOfficesCatalogue();
 
   protected readonly selectedOfficeId = signal<OfficeId | null>(null);
-  protected readonly selectedRoomId = signal<RoomId | null>(null);
 
+  protected readonly reserving = mutation();
   private readonly reservedPlace = signal<{ room: string; day: string } | null>(null);
-  protected readonly result = computed<ResultMessage | null>(() => {
+  // Not part of the result message, so that the date follows a language switch.
+  protected readonly reservedTexts = computed(() => {
     const place = this.reservedPlace();
-    if (place === null) return null;
-
-    return {
-      key: 'attendance.reserve.reserved',
-      params: { room: place.room, date: this.dates().day(place.day) },
-    };
+    return place === null ? {} : { room: place.room, date: this.dates().day(place.day) };
   });
-  protected readonly errorKey = signal<string | null>(null);
 
   protected readonly bookableDays = computed(() => bookableDaysFrom(this.currentDay()));
   // The chosen day, dropped once it is no longer bookable.
@@ -106,6 +105,17 @@ export class ReservePage {
       .occupancyForOffice(request.office, request.day)
       .pipe(map((rooms) => new Map(rooms.map((room) => [room.roomId, room])))),
   );
+  // The chosen room, dropped once the availability shows that it is full.
+  protected readonly selectedRoomId = linkedSignal<
+    ReadonlyMap<RoomId, RoomAvailability> | null,
+    RoomId | null
+  >({
+    source: this.availability.value,
+    computation: (availability, previous) => {
+      const room = previous?.value ?? null;
+      return room !== null && availability?.get(room)?.isFull ? null : room;
+    },
+  });
 
   constructor() {
     const office = computed(() => this.selectedOffice()?.id ?? null);
@@ -149,46 +159,33 @@ export class ReservePage {
     const day = this.selectedDay();
     if (office === null || room === null || day === null) return;
 
-    this.reservedPlace.set(null);
-    this.errorKey.set(null);
     const roomName = office.rooms.find((candidate) => candidate.id === room)?.name ?? '';
 
-    this.gateway
-      .reserve(room, day, this.onBehalfOf() ?? undefined)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.reservedPlace.set({ room: roomName, day });
-          this.selectedRoomId.set(null);
+    this.reserving.run(() => this.gateway.reserve(room, day, this.onBehalfOf() ?? undefined), {
+      succeeded: () => {
+        this.reservedPlace.set({ room: roomName, day });
+        this.selectedRoomId.set(null);
+        this.availability.reload();
+        this.reserved.emit();
+        return { key: 'attendance.reserve.reserved' };
+      },
+      failed: (error) => {
+        const key = errorKeyFor(error, reserveErrorKeys, 'attendance.reserve.errors.generic');
+        if (key === reserveErrorKeys.room_full) {
+          this.letGoOf(room);
           this.availability.reload();
-          this.reserved.emit();
-        },
-        error: (error: HttpErrorResponse) => this.handleReserveError(error),
-      });
+        }
+        if (key === reserveErrorKeys.unknown_room) {
+          this.letGoOf(room);
+          this.catalogue.reload();
+        }
+        return key;
+      },
+    });
   }
 
-  private handleReserveError(error: HttpErrorResponse): void {
-    const code = errorCode(error);
-    switch (code) {
-      case 'room_full':
-        this.errorKey.set('attendance.reserve.errors.roomFull');
-        this.availability.reload();
-        break;
-      case 'already_reserved_today':
-        this.errorKey.set('attendance.reserve.errors.alreadyReserved');
-        break;
-      case 'not_bookable':
-        this.errorKey.set('attendance.reserve.errors.notBookable');
-        break;
-      case 'unknown_room':
-        this.errorKey.set('attendance.reserve.errors.unknownRoom');
-        this.catalogue.reload();
-        break;
-      case 'concurrency_retry_exhausted':
-        this.errorKey.set('attendance.reserve.errors.retry');
-        break;
-      default:
-        this.errorKey.set('attendance.reserve.errors.generic');
-    }
+  // Another room may have been chosen while the request was running; that choice stays.
+  private letGoOf(room: RoomId): void {
+    this.selectedRoomId.update((selected) => (selected === room ? null : selected));
   }
 }
