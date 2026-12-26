@@ -1,5 +1,5 @@
 import { computed, provideZonelessChangeDetection, signal } from '@angular/core';
-import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { provideRouter, Router, withDisabledInitialNavigation } from '@angular/router';
 import { CurrentUser, SessionService } from '@roomy/shared-data-access';
 import { render, screen } from '@testing-library/angular';
 
@@ -62,5 +62,16 @@ describe('Home dashboard', () => {
 
     expect(screen.getByRole('link', { name: 'Anmelden' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Platz reservieren/ })).toBeNull();
+  });
+
+  it('keeps the query of the start page through the sign-in', async () => {
+    const { fixture } = await renderHome(null);
+
+    await fixture.debugElement.injector.get(Router).navigateByUrl('/?from=mail');
+    await fixture.whenStable();
+
+    expect(screen.getByRole('link', { name: 'Anmelden' }).getAttribute('href')).toBe(
+      '/bff/login?returnUrl=%2F%3Ffrom%3Dmail',
+    );
   });
 });
