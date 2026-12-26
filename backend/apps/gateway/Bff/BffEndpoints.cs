@@ -6,13 +6,15 @@ namespace SmartSolutionsLab.Roomy.Gateway.Bff;
 
 public static class BffEndpoints
 {
+    public const string LogoutPath = "/bff/logout";
+
     public static IEndpointRouteBuilder MapBffEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/bff");
 
         group.MapGet("/login", Login);
-        group.MapPost("/logout", Logout).RequireAuthorization();
         group.MapGet("/user", WhoAmI);
+        endpoints.MapPost(LogoutPath, Logout).RequireAuthorization();
 
         return endpoints;
     }
