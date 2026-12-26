@@ -13,7 +13,7 @@ public sealed class MyReservationsReadModelTests(PostgresEventStoreFixture fixtu
     : IClassFixture<PostgresEventStoreFixture>
 {
     [Fact]
-    public async Task It_returns_the_employees_reservations_past_and_future_ordered_by_day_with_names()
+    public async Task It_returns_the_employees_reservations_past_and_future_latest_day_first_with_names()
     {
         var company = Guid.CreateVersion7();
         var officeId = Guid.CreateVersion7();
@@ -34,8 +34,8 @@ public sealed class MyReservationsReadModelTests(PostgresEventStoreFixture fixtu
 
         var reservations = page.Items;
         reservations.Count.ShouldBe(2);
-        reservations[0].Date.Value.ShouldBe(past);
-        reservations[1].Date.Value.ShouldBe(future);
+        reservations[0].Date.Value.ShouldBe(future);
+        reservations[1].Date.Value.ShouldBe(past);
         reservations[0].OfficeName.ShouldBe("Munich");
         reservations[0].RoomName.ShouldBe("A1");
         page.NextCursor.ShouldBeNull();
@@ -66,7 +66,7 @@ public sealed class MyReservationsReadModelTests(PostgresEventStoreFixture fixtu
             Page(limit: 2),
             TestContext.Current.CancellationToken);
 
-        first.Items.Select(reservation => reservation.Date.Value).ShouldBe([days[0], days[1]]);
+        first.Items.Select(reservation => reservation.Date.Value).ShouldBe([days[2], days[1]]);
         first.NextCursor.ShouldNotBeNull();
 
         var second = await readModel.GetAsync(
@@ -74,7 +74,7 @@ public sealed class MyReservationsReadModelTests(PostgresEventStoreFixture fixtu
             Page(limit: 2, cursor: first.NextCursor),
             TestContext.Current.CancellationToken);
 
-        second.Items.Select(reservation => reservation.Date.Value).ShouldBe([days[2]]);
+        second.Items.Select(reservation => reservation.Date.Value).ShouldBe([days[0]]);
         second.NextCursor.ShouldBeNull();
     }
 
