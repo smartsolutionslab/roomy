@@ -7,16 +7,16 @@ import type {
 } from './generated';
 
 // Backend uuids are trusted, so these mint the brand without re-validating.
-export type OfficeId = Brand<string, 'OfficeId'>;
+export type OfficeId = Brand<string, 'attendance/OfficeId'>;
 export const officeId = (value: string): OfficeId => value as OfficeId;
 
-export type RoomId = Brand<string, 'RoomId'>;
+export type RoomId = Brand<string, 'attendance/RoomId'>;
 export const roomId = (value: string): RoomId => value as RoomId;
 
-export type ReservationId = Brand<string, 'ReservationId'>;
+export type ReservationId = Brand<string, 'attendance/ReservationId'>;
 export const reservationId = (value: string): ReservationId => value as ReservationId;
 
-export type EmployeeId = Brand<string, 'EmployeeId'>;
+export type EmployeeId = Brand<string, 'attendance/EmployeeId'>;
 export const employeeId = (value: string): EmployeeId => value as EmployeeId;
 
 export interface BookableRoom {
