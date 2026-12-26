@@ -1,5 +1,5 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import type { SelectOption } from '../select/select-option';
@@ -19,6 +19,9 @@ const hannah: SelectOption = { value: 'e3', label: 'Hannah' };
     searchingText="Searching…"
     [options]="options()"
     [loading]="loading()"
+    [hasMore]="hasMore()"
+    [resultsText]="'Listed: ' + options().length"
+    (moreRequested)="moreRequests = moreRequests + 1"
     [(text)]="text"
     (searched)="searched.push($event)"
     (selected)="chosen.push($event)"
@@ -27,9 +30,11 @@ const hannah: SelectOption = { value: 'e3', label: 'Hannah' };
 class HostComponent {
   readonly options = signal<SelectOption[]>([ada, grace, hannah]);
   readonly loading = signal(false);
+  readonly hasMore = signal(false);
   readonly text = signal('');
   readonly searched: string[] = [];
   readonly chosen: string[] = [];
+  moreRequests = 0;
 }
 
 async function renderCombobox(
@@ -213,6 +218,55 @@ describe('Combobox', () => {
     });
   });
 
+  describe('further options', () => {
+    // jsdom has no layout: a list of 1000 pixels of which 200 are visible.
+    function scrollListTo(position: number): HTMLElement {
+      const listbox = screen.getByRole('listbox');
+      Object.defineProperty(listbox, 'scrollHeight', { value: 1000, configurable: true });
+      Object.defineProperty(listbox, 'clientHeight', { value: 200, configurable: true });
+      listbox.scrollTop = position;
+      fireEvent.scroll(listbox);
+      return listbox;
+    }
+
+    it('are requested once the list is scrolled near its end', async () => {
+      const { user, host } = await renderCombobox();
+      host.hasMore.set(true);
+      await user.click(field());
+
+      scrollListTo(300);
+      expect(host.moreRequests).toBe(0);
+
+      scrollListTo(700);
+      expect(host.moreRequests).toBe(1);
+    });
+
+    it.each([
+      ['there are none', { hasMore: false, loading: false }],
+      ['options are being loaded', { hasMore: true, loading: true }],
+    ])('are not requested while %s', async (_reason, state) => {
+      const { user, host, fixture } = await renderCombobox();
+      host.hasMore.set(state.hasMore);
+      host.loading.set(state.loading);
+      await fixture.whenStable();
+      await user.click(field());
+
+      scrollListTo(800);
+
+      expect(host.moreRequests).toBe(0);
+    });
+
+    it('are out of the way for a new query, whose best match is at the top', async () => {
+      const { user } = await renderCombobox();
+      await user.click(field());
+      const listbox = scrollListTo(800);
+
+      await user.type(field(), 'a');
+
+      expect(listbox.scrollTop).toBe(0);
+    });
+  });
+
   describe('status', () => {
     it('shows and announces the no-results text when a query matches nothing', async () => {
       const { user } = await renderCombobox({ options: [] });
@@ -228,7 +282,7 @@ describe('Combobox', () => {
     it('shows and announces a running search, also next to the previous results', async () => {
       const { user, host, fixture } = await renderCombobox();
       await user.type(field(), 'ad');
-      expect(status()).toBe('');
+      expect(status()).toBe('Listed: 3');
 
       host.loading.set(true);
       await fixture.whenStable();
@@ -243,6 +297,21 @@ describe('Combobox', () => {
       host.loading.set(false);
       await fixture.whenStable();
       expect(status()).toBe('No matches');
+    });
+
+    it('announces how many options are listed whenever that changes', async () => {
+      const { user, host, fixture } = await renderCombobox();
+      expect(status()).toBe('');
+
+      await user.click(field());
+      expect(status()).toBe('Listed: 3');
+
+      host.options.set([hannah]);
+      await fixture.whenStable();
+      expect(status()).toBe('Listed: 1');
+
+      await user.keyboard('{Escape}');
+      expect(status()).toBe('');
     });
 
     it('says nothing about a search while the field is not in use', async () => {

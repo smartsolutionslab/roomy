@@ -217,6 +217,8 @@
       "searchPlaceholder": "Namen eingeben",
       "searching": "Mitarbeiter werden gesucht…",
       "noMatches": "Keine Mitarbeiter entsprechen Ihrer Suche.",
+      "listed": "Angezeigte Mitarbeiter: {{count}}",
+      "listedWithMore": "Angezeigte Mitarbeiter: {{count}}, weitere vorhanden",
       "employeeLabel": "Mitarbeiter",
       "loading": "Wird geladen…",
       "loadError": "Die Mitarbeiter konnten nicht geladen werden.",

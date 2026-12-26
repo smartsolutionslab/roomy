@@ -65,6 +65,12 @@ export class OnBehalfPage {
     })),
   );
 
+  protected readonly listedKey = computed(() =>
+    this.employeesList.hasMore()
+      ? 'attendance.onBehalf.listedWithMore'
+      : 'attendance.onBehalf.listed',
+  );
+
   // The chosen employee's reservations: deferred until a pick, then reloaded from the first page
   // whenever the selection changes (chooseEmployee) or a booking is made (onReserved). The fetch reads
   // the current selection, so reset() re-runs it for the newly picked employee.
