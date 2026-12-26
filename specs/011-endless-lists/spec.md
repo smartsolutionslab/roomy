@@ -6,6 +6,7 @@
 **Updated:** 2026-06-10
 **Realizes:** issue #133 (cursor/keyset pagination for the unbounded list endpoints + web
 infinite-scroll). Convention recorded in **ADR-0044**.
+**Amended by:** spec 051 — `GET /reservations?date=` returns a plain array (scenario 8, FR-005).
 
 ## Summary
 
@@ -31,12 +32,8 @@ tiebreaker is avoided where a unique column exists; C# `Guid` has no comparison 
 - `GET /reservations/mine` (attendance) — sort `Date` (unique per employee — one reservation per day).
 - `GET /reservations/by-employee/{employeeId}` (attendance) — sort `Date` (same invariant).
 
-Envelope only, `nextCursor` always `null` (bounded by daily room capacity; replays the
-`AttendanceDay` aggregate in memory, no SQL projection to keyset — ADR-0044):
-- `GET /reservations?date=` (attendance).
-
-Out of scope (naturally small / no web consumer): `GET /occupancy`, `/rooms`, `/offices`, and the
-organization endpoints.
+Out of scope (naturally small / no web consumer): `GET /reservations?date=`, `/occupancy`, `/rooms`,
+`/offices`, and the organization endpoints.
 
 ## User Scenarios & Testing
 
@@ -83,9 +80,9 @@ a manual page control.
    - THEN an explicit "Load more" control is reachable and operable, and newly-loaded items are
      announced; "end of list" is conveyed when exhausted.
 
-8. **Uniform envelope for the bounded day list**
+8. **No envelope for the bounded day list**
    - WHEN `GET /reservations?date=` is called
-   - THEN it returns `{ items, nextCursor }` with `nextCursor: null` (same shape, one page).
+   - THEN it returns a plain array (spec 051).
 
 9. **Authorization is unchanged**
    - The admin-only reads stay admin-only; pagination adds no access; a non-admin still gets 403.
@@ -109,8 +106,8 @@ a manual page control.
 - **FR-003:** Each list MUST use a stable, total sort order (per the table above) so the cursor is
   deterministic; paging MUST be stable across an insert (no skip/duplicate).
 - **FR-004:** `nextCursor` MUST be `null` exactly when no further items exist.
-- **FR-005:** `GET /reservations?date=` MUST return the same envelope with `nextCursor: null`,
-  without changing its strong-consistency aggregate-replay semantics.
+- **FR-005:** `GET /reservations?date=` MUST NOT use the envelope (spec 051) and keeps its
+  strong-consistency aggregate-replay semantics.
 - **FR-006:** The OpenAPI specs MUST be re-emitted and the generated Angular clients regenerated;
   the drift gate MUST stay green (ADR-0036).
 - **FR-007:** The consuming web list views MUST load the next page on scroll and stop at the end,
