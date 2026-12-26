@@ -11,7 +11,7 @@
       }
     </div>
 
-    @if (list.items(); as items) { @if (items.length === 0) {
+    @if (list.items(); as items) { @if (items.length === 0 && !list.hasMore()) {
     <p>{{ translate('attendance.mine.empty') }}</p>
     <button roomyButton type="button" (click)="goToReserve()">
       {{ translate('attendance.mine.reserveLink') }}
