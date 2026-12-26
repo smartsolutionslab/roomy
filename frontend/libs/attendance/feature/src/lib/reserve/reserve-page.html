@@ -7,10 +7,10 @@
     }
 
     <roomy-message>
-      @if (result(); as message) { {{ translate(message.key, message.params) }} }
+      @if (reserving.result(); as message) { {{ translate(message.key, reservedTexts()) }} }
     </roomy-message>
 
-    @if (errorKey(); as key) {
+    @if (reserving.errorKey(); as key) {
     <roomy-message variant="error">{{ translate(key) }}</roomy-message>
     } @if (catalogue.loadFailed()) {
     <roomy-message variant="error">{{ translate('attendance.reserve.loadError') }}</roomy-message>
@@ -55,7 +55,7 @@
       roomyButton
       variant="accent"
       type="button"
-      [disabled]="!canReserve()"
+      [disabled]="!canReserve() || reserving.pending()"
       (click)="reserve()"
     >
       {{ translate('attendance.reserve.confirm') }}
