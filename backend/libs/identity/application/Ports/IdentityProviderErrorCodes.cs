@@ -1,4 +1,4 @@
-namespace SmartSolutionsLab.Roomy.Identity.Application;
+namespace SmartSolutionsLab.Roomy.Identity.Application.Ports;
 
 public static class IdentityProviderErrorCodes
 {
