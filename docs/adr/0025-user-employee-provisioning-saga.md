@@ -102,3 +102,11 @@ left untouched (no-op). This is a reconvergence step **within** option A's saga 
 point — and heals on the next startup; it does not prevent the first-boot message loss, and the
 silent-failure handling in the credential-side consumer remains a separate follow-up. See
 `specs/021-resilient-admin-provisioning`.
+
+## Amendment (2026-12-26): hiring again after a failure
+
+*Flags* was chosen over *removes* for an abandoned hire, so the failed `Employee` stays and keeps its work email, which
+belongs to one employee only. `HireEmployee` with that email therefore starts a new attempt for the same `Employee`,
+with the newly entered name, role and initial password, and emits `EmployeeHired` again. The identifiers stay the same,
+so the consumers see the employee they already know. An active or still provisioning employee is not hired again. See
+`specs/045-employee-provisioning`.

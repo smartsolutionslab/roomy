@@ -106,6 +106,7 @@ Owned `ICommandHandler` abstractions (ADR-0005); committed through the existing 
 | No half-accounts; failed → `Failed`, never `Active` | FR-007 | `ProvisioningState` invariant + `FailProvisioning` |
 | Idempotent under at-least-once delivery | FR-008 | terminal-state no-ops + Wolverine inbox dedup |
 | Initial password never persisted | FR-009 | not a field; on the event only |
-| Taken email → provisioning failure, no duplicate | FR-010 | identity `email_taken` → `UserProvisioningFailed` → `Failed` (R4) |
+| Taken email → rejected, or a new attempt for a failed employee | FR-010 | `HireEmployeeHandler`, unique index (spec 045) |
+| Email only the login side knows → provisioning failure, no duplicate | FR-010 | identity `email_taken` → `UserProvisioningFailed` → `Failed` (R4) |
 | Communicate only by id + events | FR-011 | outbox/inbox; no cross-DB access |
 | DefaultAdmin pre-exists, outside this flow | FR-012 | startup seeder (out of scope) |
