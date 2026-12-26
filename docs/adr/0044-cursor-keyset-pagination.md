@@ -134,3 +134,8 @@ stopping when `nextCursor` is `null`. The lib fits the existing `type:ui`/`conte
 that is always `null` promised paging that does not exist and invited clients to follow it; nothing used the
 uniformity. The envelope now means that a list pages. The read itself is unchanged: it replays the `AttendanceDay`
 aggregate, and a day is bounded by the capacity of the rooms (spec 051, issue #239).
+
+## Amendment (2026-12-26): the reservation history starts with the latest day
+
+The reservation history (`mine`, `by-employee`) still pages by `Date` alone, but descending, with `Date < @cursor`.
+Ascending pages put the upcoming reservations of a long-standing employee on the last page (spec 061).
