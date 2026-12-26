@@ -12,6 +12,7 @@ import { requiredText } from '../required-text';
 const minimumPasswordLength = 8;
 
 const hireErrorKeys = {
+  'employee.email_taken': 'organization.hire.emailTaken',
   bad_request: 'organization.hire.invalid',
   400: 'organization.hire.invalid',
 };
