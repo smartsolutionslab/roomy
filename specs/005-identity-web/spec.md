@@ -76,6 +76,8 @@ administrator, so that the team's access reflects who should have it.
   MUST be redirected to `/bff/login` with a `returnUrl` back to the attempted route.
 - **FR-002a:** The gateway MUST follow a `returnUrl` only within its own origin: it starts with exactly one `/`.
   Any other value, such as `//evil.example`, leads to `/`. This holds for `/bff/login` and `/bff/logout`.
+- **FR-002b:** Signing out MUST NOT depend on a valid access token. It works when the token has expired and Keycloak
+  does not renew it: the session cookie is removed and the browser goes to Keycloak's end-session page.
 - **FR-003:** The admin user-management route MUST require the Administrator role; a non-administrator
   MUST NOT see it (redirected / not-authorized view) and MUST NOT be offered its navigation entry.
 - **FR-004:** An administrator MUST be able to view the list of accounts (`GET /admin/users`) with
