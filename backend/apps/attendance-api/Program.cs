@@ -27,7 +27,8 @@ builder.Services.AddValidatedOptions<AttendanceApiOptions>(
     options => options.CompanyId != Guid.Empty,
     "Missing configuration 'Attendance:CompanyId'.");
 
-var businessZone = BusinessTimeZone.Resolve(builder.Configuration.GetSection(AttendanceApiOptions.SectionName)["TimeZone"]);
+var attendanceOptions = builder.Configuration.GetSection(AttendanceApiOptions.SectionName).Get<AttendanceApiOptions>();
+var businessZone = BusinessTimeZone.Resolve(attendanceOptions?.TimeZone);
 builder.Services.AddSingleton<IBusinessClock>(serviceProvider => new BusinessClock(serviceProvider.GetRequiredService<TimeProvider>(), businessZone));
 
 var app = builder.Build();
