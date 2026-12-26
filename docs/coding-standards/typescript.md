@@ -124,6 +124,7 @@ catch.
   with own CSS; no styled component library adopted wholesale (ADR-0021).
 - **Localization:** all user-facing text via Transloco (DE + EN), no hardcoded strings,
   runtime language switching; locale-aware date/number formatting via `Intl` (ADR-0024).
+  Every routed page sets `title` to a Transloco key, and no two pages share a title.
 - **Accessibility:** target WCAG 2.2 AA — semantic HTML, labelled controls, keyboard
   support, focus management via the CDK, sufficient contrast (ADR-0024).
 

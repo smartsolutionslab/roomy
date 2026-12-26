@@ -5,11 +5,13 @@ export const identityRoutes: Routes = [
   {
     // Reached from the account menu, not the navigation, so it carries no `data.nav`.
     path: 'account',
+    title: 'account.title',
     canActivate: [authGuard],
     loadComponent: () => import('./account/account-page').then((module) => module.AccountPage),
   },
   {
     path: 'admin/users',
+    title: 'admin.users.title',
     canActivate: [authGuard, adminGuard],
     data: {
       nav: {

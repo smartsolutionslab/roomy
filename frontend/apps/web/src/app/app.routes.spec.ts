@@ -2,12 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Route, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import { SessionService } from '@roomy/shared-data-access';
 import { NavigationService } from '@roomy/shared-feature';
 
 import { appRoutes } from './app.routes';
+import { availableLanguages } from './i18n/available-languages';
 import { importTestTransloco } from './i18n/transloco-testing';
 
 function setupRouterForAdministrator(): Router {
@@ -26,6 +28,10 @@ function setupRouterForAdministrator(): Router {
     .flush({ name: 'Ada Lovelace', roles: ['employee', 'administrator'] });
 
   return TestBed.inject(Router);
+}
+
+function pagesOf(routes: readonly Route[]): Route[] {
+  return routes.flatMap((route) => (route.loadComponent ? [route] : pagesOf(route.children ?? [])));
 }
 
 describe('App routes', () => {
@@ -70,6 +76,21 @@ describe('App routes', () => {
       expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(
         'Seite nicht gefunden',
       );
+    },
+  );
+
+  it.each(availableLanguages)(
+    'gives every page a translated title of its own in %s',
+    (language) => {
+      setupRouterForAdministrator();
+      const transloco = TestBed.inject(TranslocoService);
+      const titleKeys = pagesOf(appRoutes).map((page) => String(page.title));
+
+      const titles = titleKeys.map((titleKey) => transloco.translate(titleKey, {}, language));
+
+      expect(titleKeys).toContain('attendance.mine.title');
+      expect(titles.filter((title) => titleKeys.includes(title))).toEqual([]);
+      expect(new Set(titles).size).toBe(titles.length);
     },
   );
 });

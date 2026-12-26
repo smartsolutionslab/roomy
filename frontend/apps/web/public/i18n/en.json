@@ -25,6 +25,7 @@
     }
   },
   "home": {
+    "pageTitle": "Home",
     "title": "Welcome to Roomy",
     "intro": "Coordinate office attendance across your teams and spaces.",
     "greeting": "Welcome back, {{name}}",
