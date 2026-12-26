@@ -13,7 +13,7 @@ public static class OfficeEndpoints
             .WithName("CreateOffice")
             .Produces<Response.Office>(StatusCodes.Status201Created)
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status409Conflict);
         endpoints.MapGet("/offices", ListOfficesAsync)
             .RequireAuthorization()
             .WithName("ListOffices")
@@ -22,35 +22,35 @@ public static class OfficeEndpoints
             .RequireAuthorization()
             .WithName("GetOffice")
             .Produces<Response.Office>()
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound);
         endpoints.MapPatch("/offices/{officeId:guid}/name", RenameOfficeAsync)
             .RequireAdministrator()
             .WithName("RenameOffice")
             .Produces<Response.Office>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status409Conflict);
         endpoints.MapPatch("/offices/{officeId:guid}/location", ChangeLocationAsync)
             .RequireAdministrator()
             .WithName("ChangeOfficeLocation")
             .Produces<Response.Office>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status409Conflict);
         endpoints.MapPost("/offices/{officeId:guid}/rooms", AddRoomAsync)
             .RequireAdministrator()
             .WithName("AddRoom")
             .Produces<Response.Room>(StatusCodes.Status201Created)
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status409Conflict);
         endpoints.MapPatch("/offices/{officeId:guid}/rooms/{roomId:guid}/name", RenameRoomAsync)
             .RequireAdministrator()
             .WithName("RenameRoom")
             .Produces<Response.Office>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status409Conflict);
 
         return endpoints;
     }
