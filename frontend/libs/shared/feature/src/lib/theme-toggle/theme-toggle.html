@@ -3,7 +3,6 @@
   type="button"
   class="theme-toggle"
   [attr.aria-label]="translate(isDark() ? 'shared.theme.toLight' : 'shared.theme.toDark')"
-  [attr.aria-pressed]="isDark()"
   (click)="toggle()"
 >
   @if (isDark()) {

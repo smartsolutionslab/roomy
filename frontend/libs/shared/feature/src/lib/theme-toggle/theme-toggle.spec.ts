@@ -30,7 +30,7 @@ describe('ThemeToggle', () => {
     await renderToggle();
 
     const button = await screen.findByRole('button', { name: 'Switch to dark theme' });
-    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
   });
 
   it('flips the theme and its accessible name when activated', async () => {
@@ -40,6 +40,6 @@ describe('ThemeToggle', () => {
 
     expect(themeService.theme()).toBe('dark');
     const button = await screen.findByRole('button', { name: 'Switch to light theme' });
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
   });
 });

@@ -4,8 +4,8 @@ import { ThemeService } from '@roomy/shared-data-access';
 import { Icon } from '@roomy/shared-ui';
 
 // A single accessible control that flips the colour theme. The button's accessible name announces the
-// action it performs (switch to the other theme) and `aria-pressed` reflects whether dark is active, so
-// it works for keyboard and screen-reader users (WCAG 2.2 AA). The icon is decorative (aria-hidden).
+// action it performs (switch to the other theme), so it has no pressed state: "switch to light, pressed"
+// would contradict itself. The icon is decorative (aria-hidden).
 @Component({
   selector: 'roomy-theme-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
