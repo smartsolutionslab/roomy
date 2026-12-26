@@ -1,5 +1,7 @@
+using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -225,6 +227,20 @@ public sealed class EmployeesEndpointTests : IClassFixture<PostgresEventStoreFix
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         var error = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
         error.ShouldNotBeNull().Code.ShouldBe("forbidden");
+    }
+
+    [Theory]
+    [InlineData("""{"Date":"2026-06-10","Room":"A1"}""")]
+    [InlineData("{}")]
+    public async Task A_tampered_cursor_is_a_malformed_cursor(string cursorJson)
+    {
+        var cursor = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(cursorJson));
+
+        var response = await AdminClient().GetAsync($"/reservations/by-employee/{Guid.NewGuid()}?cursor={cursor}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        error.ShouldNotBeNull().Message.ShouldStartWith("The pagination cursor is malformed.");
     }
 
     [Fact]

@@ -1,11 +1,19 @@
 using System.Buffers.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 
 public static class CursorCodec
 {
-    private static readonly JsonSerializerOptions serializerOptions = new();
+    private static readonly JsonSerializerOptions serializerOptions = new()
+    {
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new CursorTextConverter() },
+    };
 
     public static string Encode<TKey>(TKey key)
     {
