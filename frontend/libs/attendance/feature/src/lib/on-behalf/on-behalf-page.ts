@@ -14,7 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AttendanceGateway, Employee, MyReservation } from '@roomy/attendance-api';
 import { cursorList } from '@roomy/shared-data-access';
 import { Button, Combobox, Message, Page, type SelectOption } from '@roomy/shared-ui';
-import { EMPTY, Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { EMPTY, Subject, debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
 
 import { currentDay } from '../current-day';
 import { reservationCancellation } from '../reservation-cancellation';
@@ -39,8 +39,9 @@ export class OnBehalfPage {
   readonly today = input<string>();
   protected readonly currentDay = currentDay(this.today);
 
-  // The debounced name search over the on-behalf directory. Blank means "no filter".
-  private readonly searchInput = new Subject<string>();
+  // The debounced name search over the on-behalf directory. Blank means "no filter"; null, sent by a pick,
+  // replaces a search that is still waiting.
+  private readonly searchInput = new Subject<string | null>();
   protected readonly query = signal('');
 
   // The endless employee directory feeding the picker. The fetch reads the current search query, so
@@ -96,6 +97,7 @@ export class OnBehalfPage {
     this.searchInput
       .pipe(
         debounceTime(250),
+        filter((value) => value !== null),
         map((value) => value.trim()),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
@@ -124,6 +126,7 @@ export class OnBehalfPage {
   }
 
   protected chooseEmployee(employeeValue: string): void {
+    this.searchInput.next(null);
     this.selectedEmployee.set(
       this.employeesList.items()?.find((employee) => employee.id === employeeValue) ?? null,
     );
