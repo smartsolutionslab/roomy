@@ -210,8 +210,11 @@ jobs:
               backend/libs/infrastructure-cryptography/tests/Roomy.Infrastructure.Cryptography.Tests.csproj
               backend/libs/web-http/tests/Roomy.Web.Http.Tests.csproj
               backend/tests/attendance-infrastructure/Roomy.Attendance.Infrastructure.Tests.csproj
+          # The gateway sign-in tests need the Keycloak image that the identity suite pulls anyway.
           - shard: identity-integration
-            projects: backend/tests/identity-integration/Roomy.Identity.IntegrationTests.csproj
+            projects: >-
+              backend/tests/identity-integration/Roomy.Identity.IntegrationTests.csproj
+              backend/tests/gateway-integration/Roomy.Gateway.IntegrationTests.csproj
           - shard: organization-integration
             projects: backend/tests/organization-integration/Roomy.Organization.IntegrationTests.csproj
           - shard: attendance-integration

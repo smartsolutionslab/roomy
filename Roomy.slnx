@@ -48,6 +48,7 @@
   <Folder Name="/_Common/Gateway/">
     <Project Path="backend/apps/gateway/Roomy.Gateway.csproj" />
     <Project Path="backend/apps/gateway/tests/Roomy.Gateway.Tests.csproj" />
+    <Project Path="backend/tests/gateway-integration/Roomy.Gateway.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/_Common/Infrastructure/">
     <Project Path="backend/libs/infrastructure-authentication/src/Roomy.Infrastructure.Authentication.csproj" />
