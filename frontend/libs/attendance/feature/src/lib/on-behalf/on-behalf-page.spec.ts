@@ -15,6 +15,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
+import { stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
 import { OnBehalfPage } from './on-behalf-page';
@@ -390,6 +391,29 @@ describe('OnBehalfPage', () => {
 
       expect(await screen.findByRole('option', { name: 'Johanna' })).toBeTruthy();
       expect(requests.at(-1)).toEqual({ query: 'han', cursor: 'cursor-2' });
+    });
+  });
+
+  describe('while a search waits to be sent', () => {
+    beforeEach(() => stopClockBeforeMidnight());
+    afterEach(() => vi.useRealTimers());
+
+    it('keeps an employee picked in the meantime and does not send the search', async () => {
+      const user = userEvent.setup();
+      const queries: string[] = [];
+      await renderPage({
+        employees: (query) => {
+          queries.push(query ?? '');
+          return of(page([ada, hannah]));
+        },
+      });
+      await user.type(await screen.findByRole('combobox', { name: 'Employee' }), 'a');
+      await user.click(screen.getByRole('option', { name: 'Ada' }));
+
+      vi.advanceTimersByTime(1_000);
+
+      expect(await screen.findByRole('heading', { name: 'Their reservations' })).toBeTruthy();
+      expect(queries).toEqual(['']);
     });
   });
 

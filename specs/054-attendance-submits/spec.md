@@ -1,7 +1,7 @@
 # Feature Specification: Reserving, Cancelling and Changing Once, on Purpose
 
 **Feature Branch:** `fix/attendance-submits`
-**Status:** Draft
+**Status:** Implemented
 **Created:** 2026-12-26
 **Bounded context:** `attendance` (frontend only)
 **Issues:** #260, the attendance part of #246 and #259, and the duplicated cancel flow of #276. Amends specs 007
