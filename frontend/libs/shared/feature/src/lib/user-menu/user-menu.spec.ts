@@ -59,4 +59,103 @@ describe('UserMenu', () => {
 
     expect(screen.queryByRole('button', { name: 'Account menu' })).toBeNull();
   });
+
+  describe('as a disclosure', () => {
+    const trigger = () => screen.getByRole('button', { name: 'Account menu' });
+    const signOut = () => screen.queryByRole('button', { name: 'Sign out' });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    async function renderOpenMenuBeside(outside: HTMLElement) {
+      document.body.append(outside);
+      await renderMenu();
+      await userEvent.click(trigger());
+      signOut()?.focus();
+    }
+
+    it('names the panel it controls and announces no menu', async () => {
+      await renderMenu();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+
+      await userEvent.click(trigger());
+
+      expect(trigger().hasAttribute('aria-haspopup')).toBe(false);
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+      const panel = document.getElementById(trigger().getAttribute('aria-controls') ?? '');
+      expect(panel?.contains(signOut())).toBe(true);
+    });
+
+    it('closes on Escape and returns the focus to its button', async () => {
+      await renderMenu();
+      await userEvent.click(trigger());
+      signOut()?.focus();
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(signOut()).toBeNull();
+      expect(document.activeElement).toBe(trigger());
+    });
+
+    it.each([
+      { target: 'plain text', tabIndex: undefined },
+      { target: 'a container that only scripts can focus', tabIndex: -1 },
+    ])('closes on a click on $target and returns the focus', async ({ tabIndex }) => {
+      const outside = document.createElement('p');
+      if (tabIndex !== undefined) outside.tabIndex = tabIndex;
+      await renderOpenMenuBeside(outside);
+
+      await userEvent.click(outside);
+
+      expect(signOut()).toBeNull();
+      expect(document.activeElement).toBe(trigger());
+      outside.remove();
+    });
+
+    it('closes on a click on another control and leaves the focus there', async () => {
+      const outside = document.createElement('input');
+      await renderOpenMenuBeside(outside);
+
+      await userEvent.click(outside);
+
+      expect(signOut()).toBeNull();
+      expect(document.activeElement).toBe(outside);
+      outside.remove();
+    });
+
+    it('stays open on a click inside the panel', async () => {
+      await renderMenu();
+      await userEvent.click(trigger());
+
+      await userEvent.click(screen.getByText('Ada Lovelace'));
+
+      expect(signOut()).toBeTruthy();
+    });
+
+    it('listens to the document only while it is open', async () => {
+      const activeListeners = new Set<string>();
+      const add = document.addEventListener.bind(document);
+      vi.spyOn(document, 'addEventListener').mockImplementation(
+        (type: string, listener: EventListenerOrEventListenerObject, options?: unknown) => {
+          const listenerOptions = options as AddEventListenerOptions | undefined;
+          activeListeners.add(type);
+          listenerOptions?.signal?.addEventListener('abort', () => activeListeners.delete(type));
+          add(type, listener, listenerOptions);
+        },
+      );
+      const { fixture } = await renderMenu();
+      const menuListeners = () =>
+        [...activeListeners].filter((type) => type === 'click' || type.startsWith('keydown'));
+      expect(menuListeners()).toEqual([]);
+
+      await userEvent.click(trigger());
+      expect(menuListeners().sort()).toEqual(['click', 'keydown']);
+
+      await userEvent.click(trigger());
+      expect(menuListeners()).toEqual([]);
+
+      await userEvent.click(trigger());
+      fixture.destroy();
+      expect(menuListeners()).toEqual([]);
+    });
+  });
 });
