@@ -39,11 +39,9 @@ public sealed class SagaStackFixture : IAsyncLifetime
 
         using var readiness = new CancellationTokenSource(TimeSpan.FromMinutes(8));
         var notifications = application.Services.GetRequiredService<ResourceNotificationService>();
-        await notifications.WaitForResourceHealthyAsync("organization-api", readiness.Token);
-        await notifications.WaitForResourceHealthyAsync("identity-api", readiness.Token);
-        await notifications.WaitForResourceHealthyAsync("attendance-api", readiness.Token);
-
-        await Task.Delay(TimeSpan.FromSeconds(30), readiness.Token);
+        await WaitUntilServingAsync(notifications, "organization-api", readiness.Token);
+        await WaitUntilServingAsync(notifications, "identity-api", readiness.Token);
+        await WaitUntilServingAsync(notifications, "attendance-api", readiness.Token);
 
         Organization = new HttpClient { BaseAddress = Endpoint("organization-api") };
         Attendance = new HttpClient { BaseAddress = Endpoint("attendance-api") };
@@ -52,6 +50,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
             ?? throw new InvalidOperationException("No organization connection string.");
 
         await KeycloakAdmin.EnableDirectAccessGrantsAsync(BffClientId, readiness.Token);
+        await WaitForSeededAdministratorAsync(TestContext.Current.CancellationToken);
     }
 
     public async Task<string> AcquireUserTokenAsync(string username, string password, CancellationToken cancellationToken)
@@ -125,6 +124,50 @@ public sealed class SagaStackFixture : IAsyncLifetime
         throw new InvalidOperationException(
             $"Employee {employeeId} never appeared in the attendance directory — the attendance service did not "
             + $"receive EmployeeHired (the per-service-queue fan-out, #189). Last response: {lastResponse}");
+    }
+
+    private static async Task WaitUntilServingAsync(ResourceNotificationService notifications, string resource, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await notifications.WaitForResourceHealthyAsync(resource, cancellationToken);
+        }
+        catch (OperationCanceledException exception)
+        {
+            var lastState = notifications.TryGetCurrentState(resource, out var current)
+                ? $"{current.Snapshot.State?.Text}, health checks: "
+                  + string.Join("; ", current.Snapshot.HealthReports.Select(report => $"{report.Name} = {report.Status} {report.Description}"))
+                : "(never reported)";
+            throw new InvalidOperationException(
+                $"'{resource}' never answered over HTTP. It does so only after Wolverine has declared its queues and "
+                + $"registered its consumers, so look for a failed start in its log. Last state: {lastState}", exception);
+        }
+    }
+
+    private async Task WaitForSeededAdministratorAsync(CancellationToken cancellationToken)
+    {
+        var deadlineAt = DateTimeOffset.UtcNow + TimeSpan.FromMinutes(3);
+        var lastState = "not hired";
+        while (DateTimeOffset.UtcNow < deadlineAt)
+        {
+            await using var context = CreateOrganizationContext();
+            var administrator = await new EmployeeRepository(context).GetByWorkEmailAsync(WorkEmail.From(AdminEmail), cancellationToken);
+
+            if (administrator.IsSuccess)
+            {
+                if (administrator.Value.State == ProvisioningState.Active) return;
+
+                lastState = $"{administrator.Value.State} {administrator.Value.FailureReason}";
+                if (administrator.Value.State == ProvisioningState.Failed) break;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        var keycloakUserExists = await KeycloakAdmin.UserExistsAsync(AdminEmail, cancellationToken);
+        throw new InvalidOperationException(
+            $"The seeded administrator '{AdminEmail}' never became Active, so the hire did not complete its round trip through "
+            + $"the broker. Last state: {lastState}. Keycloak account exists: {keycloakUserExists}.");
     }
 
     private async Task<(string? Token, string Error)> RequestUserTokenAsync(string username, string password, CancellationToken cancellationToken)
