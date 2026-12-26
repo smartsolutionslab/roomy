@@ -8,6 +8,7 @@ import { NavigationService, ThemeToggle, UserMenu } from '@roomy/shared-feature'
 import { AppLayout, Icon, RoomyLogo } from '@roomy/shared-ui';
 
 import { LanguageSwitcher } from './shell/language-switcher';
+import { SessionEndedBanner } from './shell/session-ended-banner';
 import { SessionGate } from './shell/session-gate';
 import { Topbar } from './shell/topbar';
 
@@ -26,6 +27,7 @@ import { Topbar } from './shell/topbar';
     RoomyLogo,
     AppLayout,
     Icon,
+    SessionEndedBanner,
     SessionGate,
     Topbar,
   ],

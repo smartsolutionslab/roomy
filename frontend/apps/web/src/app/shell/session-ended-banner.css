@@ -1,0 +1,13 @@
+:host(.banner) {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--roomy-space-sm) var(--roomy-space-md);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--roomy-space-sm) var(--roomy-space-md);
+  border: 1px solid var(--roomy-color-danger);
+  border-radius: var(--roomy-radius-md);
+  background: var(--roomy-color-danger-subtle);
+  color: var(--roomy-color-text);
+}

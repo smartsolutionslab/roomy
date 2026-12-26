@@ -1,0 +1,7 @@
+<ng-container *transloco="let translate">
+  <!-- Rendered before the session ends: screen readers announce a change inside an existing region. -->
+  <roomy-message>@if (ended()) { {{ translate('shell.session.ended') }} }</roomy-message>
+  @if (ended()) {
+  <a roomyButton variant="accent" [href]="loginUrl()">{{ translate('shell.signIn') }}</a>
+  }
+</ng-container>
