@@ -8,3 +8,6 @@ export { cursorList } from './lib/pagination/cursor-list';
 export type { CursorList, PageFetch } from './lib/pagination/cursor-list';
 export type { ResultMessage } from './lib/result-message';
 export { errorCode } from './lib/error/error-code';
+export { errorKeyFor } from './lib/error/error-key-for';
+export { mutation } from './lib/mutation/mutation';
+export type { Mutation, MutationOutcome } from './lib/mutation/mutation';
