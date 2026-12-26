@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
 using JasperFx.CommandLine;
 
-namespace SmartSolutionsLab.Roomy.Attendance.IntegrationTests;
+namespace SmartSolutionsLab.Roomy.TestSupport;
 
-// The attendance host dispatches startup through JasperFx (RunJasperFxCommands, ADR-0034) so the
+// Each API host dispatches startup through JasperFx (RunJasperFxCommands, ADR-0034) so the
 // Wolverine codegen commands exist. Under WebApplicationFactory the entry point is invoked with no
 // arguments; without this flag JasperFx would not actually start the web host, and the factory's
 // TestServer would never be configured ("The server has not been started"). Setting it once for the

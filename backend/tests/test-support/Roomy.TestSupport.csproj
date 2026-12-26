@@ -19,4 +19,9 @@
     <PackageReference Include="xunit.v3.extensibility.core" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- A module initializer only runs for its own assembly, so the test projects that boot an API host link this file. -->
+    <Compile Remove="Linked/**" />
+  </ItemGroup>
+
 </Project>
