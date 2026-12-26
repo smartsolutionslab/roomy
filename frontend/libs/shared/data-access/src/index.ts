@@ -7,3 +7,4 @@ export type { Page } from './lib/pagination/page';
 export { cursorList } from './lib/pagination/cursor-list';
 export type { CursorList, PageFetch } from './lib/pagination/cursor-list';
 export type { ResultMessage } from './lib/result-message';
+export { errorCode } from './lib/error/error-code';

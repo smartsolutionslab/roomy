@@ -1,12 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Signal, computed, effect, inject } from '@angular/core';
-import {
-  AttendanceGateway,
-  DateRange,
-  OccupancyDay,
-  OccupancyScope,
-  errorCode,
-} from '@roomy/attendance-api';
+import { AttendanceGateway, DateRange, OccupancyDay, OccupancyScope } from '@roomy/attendance-api';
+import { errorCode } from '@roomy/shared-data-access';
 import { tap } from 'rxjs';
 
 import { BookableOfficesCatalogue } from '../bookable-offices-catalogue';

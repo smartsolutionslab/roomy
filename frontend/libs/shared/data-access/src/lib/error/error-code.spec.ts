@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { errorCode } from './gateway-error';
+import { errorCode } from './error-code';
 
 describe('errorCode', () => {
   it('returns the code from the gateway error body', () => {
