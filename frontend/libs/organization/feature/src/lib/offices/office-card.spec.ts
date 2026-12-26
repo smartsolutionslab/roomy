@@ -1,12 +1,12 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Office, Room, officeId, roomId } from '@roomy/organization-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { importOrganizationTestTransloco } from '../../testing/transloco';
 
-import { ActiveEditor, OfficeCard } from './office-card';
+import { NewRoom } from './add-room-form';
+import { ActiveEditor, OfficeCard, RoomRename } from './office-card';
 
 const sky: Room = { id: roomId('0199a0b0-0000-7000-8000-000000000020'), name: 'Sky', capacity: 8 };
 const ground: Room = {
@@ -29,49 +29,29 @@ const berlin: Office = {
       <roomy-office-card
         [office]="office"
         [editor]="editor"
-        [textForm]="textForm"
-        [roomForm]="roomForm"
-        [roomAttempted]="roomAttempted"
-        [editConflict]="editConflict"
-        [editFailed]="editFailed"
-        (renameOpen)="renameOpen = renameOpen + 1"
-        (relocateOpen)="relocateOpen = relocateOpen + 1"
-        (addRoomOpen)="addRoomOpen = addRoomOpen + 1"
-        (nameSave)="nameSave = nameSave + 1"
-        (locationSave)="locationSave = locationSave + 1"
-        (roomAdd)="roomAdd = roomAdd + 1"
-        (roomRenameOpen)="roomRenameOpenRoom = $event"
-        (roomNameSave)="roomNameSaveRoom = $event"
-        (editCancel)="editCancel = editCancel + 1"
+        [pending]="pending"
+        [errorKey]="errorKey"
+        (editOpen)="opened.push($event)"
+        (officeRename)="renamed.push($event)"
+        (officeRelocate)="relocated.push($event)"
+        (roomAdd)="added.push($event)"
+        (roomRename)="roomsRenamed.push($event)"
+        (editCancel)="cancelled = cancelled + 1"
       />
     </li>
   </ul>`,
 })
 class HostComponent {
-  readonly textForm = new FormGroup({
-    value: new FormControl('', { nonNullable: true, validators: Validators.required }),
-  });
-  readonly roomForm = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: Validators.required }),
-    capacity: new FormControl(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
-    }),
-  });
   office: Office = berlin;
   editor: ActiveEditor | null = null;
-  roomAttempted = false;
-  editConflict = false;
-  editFailed = false;
-  renameOpen = 0;
-  relocateOpen = 0;
-  addRoomOpen = 0;
-  nameSave = 0;
-  locationSave = 0;
-  roomAdd = 0;
-  editCancel = 0;
-  roomRenameOpenRoom: Room | null = null;
-  roomNameSaveRoom: Room | null = null;
+  pending = false;
+  errorKey: string | null = null;
+  opened: ActiveEditor[] = [];
+  renamed: string[] = [];
+  relocated: string[] = [];
+  added: NewRoom[] = [];
+  roomsRenamed: RoomRename[] = [];
+  cancelled = 0;
 }
 
 function renderHost(properties: Partial<HostComponent> = {}) {
@@ -93,71 +73,82 @@ describe('OfficeCard', () => {
     expect(screen.getByText('Ground')).toBeTruthy();
   });
 
-  it('emits the open intents for rename, relocate and add room', async () => {
+  it('emits which editor to open', async () => {
     const { fixture } = await renderHost();
 
     await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
     await userEvent.click(screen.getByRole('button', { name: 'Change location' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add room' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rename room Sky' }));
 
-    expect(fixture.componentInstance.renameOpen).toBe(1);
-    expect(fixture.componentInstance.relocateOpen).toBe(1);
-    expect(fixture.componentInstance.addRoomOpen).toBe(1);
+    expect(fixture.componentInstance.opened).toEqual([
+      { kind: 'rename-office', officeId: berlin.id },
+      { kind: 'relocate-office', officeId: berlin.id },
+      { kind: 'add-room', officeId: berlin.id },
+      { kind: 'rename-room', officeId: berlin.id, roomId: sky.id },
+    ]);
   });
 
-  it('shows the rename-office editor and emits nameSave / editCancel', async () => {
+  it('opens no editor while a change is being saved', async () => {
+    await renderHost({ pending: true });
+
+    const openers = screen.getAllByRole<HTMLButtonElement>('button');
+    expect(openers).toHaveLength(5);
+    expect(openers.every((opener) => opener.disabled)).toBe(true);
+  });
+
+  it('starts the rename editor with the name and emits the new one, or a cancel', async () => {
     const { fixture } = await renderHost({
       editor: { kind: 'rename-office', officeId: berlin.id },
     });
 
-    expect(screen.getByLabelText('New name')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('New name'), ' HQ');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(fixture.componentInstance.nameSave).toBe(1);
+    expect(fixture.componentInstance.renamed).toEqual(['Berlin HQ']);
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(fixture.componentInstance.editCancel).toBe(1);
+    expect(fixture.componentInstance.cancelled).toBe(1);
   });
 
-  it('shows the relocate-office editor and emits locationSave', async () => {
+  it('starts the location editor with the location and emits the new one', async () => {
     const { fixture } = await renderHost({
       editor: { kind: 'relocate-office', officeId: berlin.id },
     });
 
-    expect(screen.getByLabelText('New location')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('New location'), ', Mitte');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(fixture.componentInstance.locationSave).toBe(1);
+
+    expect(fixture.componentInstance.relocated).toEqual(['Berlin, DE, Mitte']);
   });
 
-  it('shows the add-room editor with validation messages and emits roomAdd', async () => {
-    const { fixture } = await renderHost({
-      editor: { kind: 'add-room', officeId: berlin.id },
-      roomAttempted: true,
-    });
+  it('emits the new room from the add-room editor', async () => {
+    const { fixture } = await renderHost({ editor: { kind: 'add-room', officeId: berlin.id } });
 
-    expect(screen.getByLabelText('Room name')).toBeTruthy();
-    expect(screen.getByLabelText('Capacity (places)')).toBeTruthy();
-    expect(screen.getByText('A room name is required.')).toBeTruthy();
-
+    await userEvent.type(screen.getByLabelText('Room name'), 'Lab');
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-    expect(fixture.componentInstance.roomAdd).toBe(1);
+
+    expect(fixture.componentInstance.added).toEqual([{ name: 'Lab', capacity: 1 }]);
   });
 
-  it('emits roomRenameOpen with the room when a room rename is requested', async () => {
-    const { fixture } = await renderHost();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Rename room Sky' }));
-
-    expect(fixture.componentInstance.roomRenameOpenRoom).toBe(sky);
-  });
-
-  it('shows the rename editor for the targeted room and emits roomNameSave with it', async () => {
+  it('emits the room with its new name from the room editor', async () => {
     const { fixture } = await renderHost({
       editor: { kind: 'rename-room', officeId: berlin.id, roomId: sky.id },
     });
 
-    expect(screen.getByLabelText('New room name')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('New room name'), ' Lounge');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(fixture.componentInstance.roomNameSaveRoom).toBe(sky);
+    expect(fixture.componentInstance.roomsRenamed).toEqual([
+      { roomId: sky.id, name: 'Sky Lounge' },
+    ]);
+  });
+
+  it('shows the error in the open editor only', async () => {
+    await renderHost({
+      editor: { kind: 'rename-room', officeId: berlin.id, roomId: sky.id },
+      errorKey: 'organization.edit.error',
+    });
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 });

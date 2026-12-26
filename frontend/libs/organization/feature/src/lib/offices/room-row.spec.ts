@@ -1,5 +1,4 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Room, roomId } from '@roomy/organization-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -17,26 +16,22 @@ const sky: Room = { id: roomId('0199a0b0-0000-7000-8000-000000000020'), name: 'S
       <roomy-room-row
         [room]="room"
         [renaming]="renaming"
-        [form]="form"
-        [conflict]="conflict"
-        [failed]="failed"
+        [pending]="pending"
+        [errorKey]="errorKey"
         (rename)="renamed = renamed + 1"
-        (save)="saved = saved + 1"
+        (save)="saved.push($event)"
         (cancelEdit)="cancelled = cancelled + 1"
       />
     </li>
   </ul>`,
 })
 class HostComponent {
-  readonly form = new FormGroup({
-    value: new FormControl('', { nonNullable: true, validators: Validators.required }),
-  });
   room: Room = sky;
   renaming = false;
-  conflict = false;
-  failed = false;
+  pending = false;
+  errorKey: string | null = null;
   renamed = 0;
-  saved = 0;
+  saved: string[] = [];
   cancelled = 0;
 }
 
@@ -65,34 +60,37 @@ describe('RoomRow', () => {
     expect(fixture.componentInstance.renamed).toBe(1);
   });
 
-  it('shows the rename form with Save and Cancel when renaming', async () => {
-    await renderHost({ renaming: true });
+  it('offers no rename while a change is being saved', async () => {
+    await renderHost({ pending: true });
 
-    expect(screen.getByLabelText('New room name')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    const rename = screen.getByRole<HTMLButtonElement>('button', { name: 'Rename room Sky' });
+    expect(rename.disabled).toBe(true);
   });
 
-  it('emits save on submit and cancel on cancel while renaming', async () => {
+  it('emits the new name on save and cancel on cancel while renaming', async () => {
     const { fixture } = await renderHost({ renaming: true });
 
-    await userEvent.type(screen.getByLabelText('New room name'), 'Sky Lounge');
+    await userEvent.type(screen.getByLabelText('New room name'), ' Lounge');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(fixture.componentInstance.saved).toBe(1);
+    expect(fixture.componentInstance.saved).toEqual(['Sky Lounge']);
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(fixture.componentInstance.cancelled).toBe(1);
   });
 
-  it('shows the name-conflict message when conflict is set while renaming', async () => {
-    await renderHost({ renaming: true, conflict: true });
+  it('asks for a room name instead of saving an empty one', async () => {
+    const { fixture } = await renderHost({ renaming: true });
 
-    expect(screen.getByText('A room with that name already exists in this office.')).toBeTruthy();
+    await userEvent.clear(screen.getByLabelText('New room name'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.getByText('A room name is required.')).toBeTruthy();
+    expect(fixture.componentInstance.saved).toEqual([]);
   });
 
-  it('shows the generic error when failed is set while renaming', async () => {
-    await renderHost({ renaming: true, failed: true });
+  it('shows why renaming failed', async () => {
+    await renderHost({ renaming: true, errorKey: 'organization.rooms.nameConflict' });
 
-    expect(screen.getByText('We could not save the change. Please try again.')).toBeTruthy();
+    expect(screen.getByText('A room with that name already exists in this office.')).toBeTruthy();
   });
 });

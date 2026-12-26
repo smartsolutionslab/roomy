@@ -11,13 +11,6 @@
   align-self: flex-end;
 }
 
-/* Save/Cancel pair, grouped at the trailing edge of the edit form. */
-.offices__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--roomy-space-sm);
-}
-
 /* Rooms read as a responsive grid of tiles (about two to three columns, dropping to one as the card
    narrows), mirroring the reserve room picker. */
 .offices__rooms {

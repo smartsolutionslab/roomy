@@ -1,51 +1,29 @@
 <ng-container *transloco="let translate">
   @if (isRenamingOffice()) {
-  <form [formGroup]="textForm()" (ngSubmit)="nameSave.emit()">
-    <roomy-form-field [label]="translate('organization.edit.nameLabel')">
-      <input type="text" formControlName="value" />
-    </roomy-form-field>
-    <roomy-field-error
-      [show]="editConflict()"
-      [message]="translate('organization.edit.nameConflict')"
-    />
-    <roomy-field-error
-      [show]="editConcurrentChange()"
-      [message]="translate('organization.edit.concurrentChange')"
-    />
-    <roomy-field-error [show]="editFailed()" [message]="translate('organization.edit.error')" />
-    <div class="offices__actions">
-      <button roomyButton variant="accent" type="submit">
-        {{ translate('organization.edit.save') }}
-      </button>
-      <button roomyButton type="button" (click)="editCancel.emit()">
-        {{ translate('organization.edit.cancel') }}
-      </button>
-    </div>
-  </form>
+  <roomy-text-editor
+    [label]="translate('organization.edit.nameLabel')"
+    [requiredMessage]="translate('organization.create.nameRequired')"
+    [value]="office().name"
+    [pending]="pending()"
+    [errorKey]="errorKey()"
+    (save)="officeRename.emit($event)"
+    (cancelEdit)="editCancel.emit()"
+  />
   } @else {
   <h2 class="offices__name">{{ office().name }}</h2>
-  <button roomyButton type="button" (click)="renameOpen.emit()">
+  <button roomyButton type="button" [disabled]="pending()" (click)="openEditor('rename-office')">
     {{ translate('organization.edit.rename') }}
   </button>
   } @if (isRelocatingOffice()) {
-  <form [formGroup]="textForm()" (ngSubmit)="locationSave.emit()">
-    <roomy-form-field [label]="translate('organization.edit.locationLabel')">
-      <input type="text" formControlName="value" />
-    </roomy-form-field>
-    <roomy-field-error
-      [show]="editConcurrentChange()"
-      [message]="translate('organization.edit.concurrentChange')"
-    />
-    <roomy-field-error [show]="editFailed()" [message]="translate('organization.edit.error')" />
-    <div class="offices__actions">
-      <button roomyButton variant="accent" type="submit">
-        {{ translate('organization.edit.save') }}
-      </button>
-      <button roomyButton type="button" (click)="editCancel.emit()">
-        {{ translate('organization.edit.cancel') }}
-      </button>
-    </div>
-  </form>
+  <roomy-text-editor
+    [label]="translate('organization.edit.locationLabel')"
+    [requiredMessage]="translate('organization.create.locationRequired')"
+    [value]="office().location"
+    [pending]="pending()"
+    [errorKey]="errorKey()"
+    (save)="officeRelocate.emit($event)"
+    (cancelEdit)="editCancel.emit()"
+  />
   } @else {
   <dl class="roomy-dl">
     <dt>{{ translate('organization.offices.locationLabel') }}</dt>
@@ -53,7 +31,7 @@
     <dt>{{ translate('organization.offices.capacityLabel') }}</dt>
     <dd>{{ office().capacity }}</dd>
   </dl>
-  <button roomyButton type="button" (click)="relocateOpen.emit()">
+  <button roomyButton type="button" [disabled]="pending()" (click)="openEditor('relocate-office')">
     {{ translate('organization.edit.relocate') }}
   </button>
   }
@@ -68,53 +46,24 @@
       <roomy-room-row
         [room]="room"
         [renaming]="isRenamingRoom(room)"
-        [form]="textForm()"
-        [conflict]="editConflict()"
-        [concurrentChange]="editConcurrentChange()"
-        [failed]="editFailed()"
-        (rename)="roomRenameOpen.emit(room)"
-        (save)="roomNameSave.emit(room)"
+        [pending]="pending()"
+        [errorKey]="errorKey()"
+        (rename)="openRoomEditor(room)"
+        (save)="roomRename.emit({ roomId: room.id, name: $event })"
         (cancelEdit)="editCancel.emit()"
       />
     </li>
     }
   </ul>
   } @if (isAddingRoom()) {
-  <form [formGroup]="roomForm()" (ngSubmit)="roomAdd.emit()">
-    <roomy-form-field [label]="translate('organization.rooms.nameLabel')">
-      <input type="text" formControlName="name" />
-    </roomy-form-field>
-    <roomy-form-field [label]="translate('organization.rooms.capacityLabel')">
-      <input type="number" formControlName="capacity" min="1" />
-    </roomy-form-field>
-    <roomy-field-error
-      [show]="roomAttempted() && roomForm().controls.name.invalid"
-      [message]="translate('organization.rooms.nameRequired')"
-    />
-    <roomy-field-error
-      [show]="roomAttempted() && roomForm().controls.capacity.invalid"
-      [message]="translate('organization.rooms.capacityMin')"
-    />
-    <roomy-field-error
-      [show]="editConflict()"
-      [message]="translate('organization.rooms.nameConflict')"
-    />
-    <roomy-field-error
-      [show]="editConcurrentChange()"
-      [message]="translate('organization.edit.concurrentChange')"
-    />
-    <roomy-field-error [show]="editFailed()" [message]="translate('organization.rooms.error')" />
-    <div class="offices__actions">
-      <button roomyButton variant="accent" type="submit">
-        {{ translate('organization.rooms.submit') }}
-      </button>
-      <button roomyButton type="button" (click)="editCancel.emit()">
-        {{ translate('organization.edit.cancel') }}
-      </button>
-    </div>
-  </form>
+  <roomy-add-room-form
+    [pending]="pending()"
+    [errorKey]="errorKey()"
+    (save)="roomAdd.emit($event)"
+    (cancelEdit)="editCancel.emit()"
+  />
   } @else {
-  <button roomyButton type="button" (click)="addRoomOpen.emit()">
+  <button roomyButton type="button" [disabled]="pending()" (click)="openEditor('add-room')">
     {{ translate('organization.rooms.add') }}
   </button>
   }

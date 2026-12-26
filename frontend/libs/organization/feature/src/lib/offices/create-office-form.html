@@ -1,22 +1,24 @@
 <ng-container *transloco="let translate">
-  <form [formGroup]="form()" (ngSubmit)="submitted.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
     <h2>{{ translate('organization.create.heading') }}</h2>
     <roomy-form-field [label]="translate('organization.create.nameLabel')">
       <input type="text" formControlName="name" />
     </roomy-form-field>
+    <roomy-field-error
+      [show]="attempted() && form.controls.name.invalid"
+      [message]="translate('organization.create.nameRequired')"
+    />
     <roomy-form-field [label]="translate('organization.create.locationLabel')">
       <input type="text" formControlName="location" />
     </roomy-form-field>
     <roomy-field-error
-      [show]="conflict()"
-      [message]="translate('organization.create.nameConflict')"
+      [show]="attempted() && form.controls.location.invalid"
+      [message]="translate('organization.create.locationRequired')"
     />
-    <roomy-field-error
-      [show]="concurrentChange()"
-      [message]="translate('organization.edit.concurrentChange')"
-    />
-    <roomy-field-error [show]="failed()" [message]="translate('organization.create.error')" />
-    <button roomyButton variant="accent" type="submit">
+    @if (errorKey(); as key) {
+    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+    }
+    <button roomyButton variant="accent" type="submit" [disabled]="pending()">
       {{ translate('organization.create.submit') }}
     </button>
   </form>

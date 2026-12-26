@@ -1,0 +1,29 @@
+<ng-container *transloco="let translate">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <roomy-form-field [label]="translate('organization.rooms.nameLabel')">
+      <input type="text" formControlName="name" />
+    </roomy-form-field>
+    <roomy-form-field [label]="translate('organization.rooms.capacityLabel')">
+      <input type="number" formControlName="capacity" min="1" />
+    </roomy-form-field>
+    <roomy-field-error
+      [show]="attempted() && form.controls.name.invalid"
+      [message]="translate('organization.rooms.nameRequired')"
+    />
+    <roomy-field-error
+      [show]="attempted() && form.controls.capacity.invalid"
+      [message]="translate('organization.rooms.capacityMin')"
+    />
+    @if (errorKey(); as key) {
+    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+    }
+    <div class="inline-editor__actions">
+      <button roomyButton variant="accent" type="submit" [disabled]="pending()">
+        {{ translate('organization.rooms.submit') }}
+      </button>
+      <button roomyButton type="button" [disabled]="pending()" (click)="cancelEdit.emit()">
+        {{ translate('organization.edit.cancel') }}
+      </button>
+    </div>
+  </form>
+</ng-container>
