@@ -42,5 +42,9 @@ public static class BffEndpoints
         IsSafeRelativeReturnUrl(returnUrl) ? returnUrl : "/";
 
     private static bool IsSafeRelativeReturnUrl([NotNullWhen(true)] string? returnUrl) =>
-        !string.IsNullOrWhiteSpace(returnUrl) && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative);
+        returnUrl is not null
+            && returnUrl.StartsWith('/')
+            // "//host" is a well-formed relative URI too, but a browser follows it to that host.
+            && !returnUrl.StartsWith("//", StringComparison.Ordinal)
+            && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative);
 }
