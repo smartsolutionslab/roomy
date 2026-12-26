@@ -16,7 +16,7 @@ public sealed class IdentityUnitOfWorkTests
     public async Task Saving_drains_administrator_granted_to_the_outbox_then_clears_it()
     {
         await using var context = NewContext();
-        var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee);
+        var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee, KeycloakSubjectIdentifier.New());
         user.GrantAdministrator(occurredAt);
         context.Add(user);
         var outbox = new CapturingOutbox();
@@ -33,7 +33,7 @@ public sealed class IdentityUnitOfWorkTests
     public async Task Saving_with_no_domain_event_publishes_nothing()
     {
         await using var context = NewContext();
-        var user = User.Register(Email.From("noop@example.com"), DisplayName.From("Noop"), Role.Employee);
+        var user = User.Register(Email.From("noop@example.com"), DisplayName.From("Noop"), Role.Employee, KeycloakSubjectIdentifier.New());
         context.Add(user);
         var outbox = new CapturingOutbox();
 
@@ -46,7 +46,7 @@ public sealed class IdentityUnitOfWorkTests
     public async Task A_second_save_does_not_republish_an_already_drained_event()
     {
         await using var context = NewContext();
-        var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee);
+        var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee, KeycloakSubjectIdentifier.New());
         user.GrantAdministrator(occurredAt);
         context.Add(user);
         var outbox = new CapturingOutbox();

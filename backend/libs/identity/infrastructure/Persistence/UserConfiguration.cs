@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 
 namespace SmartSolutionsLab.Roomy.Identity.Infrastructure.Persistence;
@@ -43,9 +42,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired();
 
         builder.Property(user => user.KeycloakSubjectIdentifier)
-            .HasConversion(new ValueConverter<KeycloakSubjectIdentifier, Guid>(
-                subject => subject.Value,
-                value => KeycloakSubjectIdentifier.From(value)));
+            .HasConversion(subject => subject.Value, value => KeycloakSubjectIdentifier.From(value))
+            .IsRequired();
 
         builder.HasIndex(user => user.Email)
             .IsUnique()

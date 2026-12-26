@@ -64,8 +64,8 @@ public sealed class EmployeeLoginTests : IClassFixture<PostgresDatabaseFixture>,
         var user = User.Register(
             Email.From($"employee-login-{Guid.NewGuid():N}@example.com"),
             DisplayName.From("Test Employee"),
-            Role.Employee);
-        user.Activate(subject);
+            Role.Employee,
+            subject);
 
         await using var context = fixture.CreateContext();
         context.Users.Add(user);

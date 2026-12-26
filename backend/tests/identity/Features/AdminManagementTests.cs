@@ -14,12 +14,11 @@ public sealed class AdminManagementTests
 {
     private static User ActiveEmployee()
     {
-        var user = User.Register(
+        return User.Register(
             Email.From("ada@example.com"),
             DisplayName.From("Ada Lovelace"),
-            Role.Employee);
-        user.Activate(KeycloakSubjectIdentifier.New());
-        return user;
+            Role.Employee,
+            KeycloakSubjectIdentifier.New());
     }
 
     private static GrantAdministratorHandler Handler(IUserRepository users, IIdentityProviderPort identityProvider, IUnitOfWork unitOfWork) =>
@@ -41,7 +40,7 @@ public sealed class AdminManagementTests
 
         result.IsSuccess.ShouldBeTrue();
         user.IsAdministrator.ShouldBeTrue();
-        assigned.ShouldHaveSingleItem().ShouldBe(user.KeycloakSubjectIdentifier!.Value);
+        assigned.ShouldHaveSingleItem().ShouldBe(user.KeycloakSubjectIdentifier);
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
 
         var raised = user.DomainEvents.ShouldHaveSingleItem().ShouldBeOfType<AdministratorGranted>();
@@ -54,8 +53,8 @@ public sealed class AdminManagementTests
         var user = User.Register(
             Email.From("grace@example.com"),
             DisplayName.From("Grace Hopper"),
-            Role.Employee.GrantAdministrator());
-        user.Activate(KeycloakSubjectIdentifier.New());
+            Role.Employee.GrantAdministrator(),
+            KeycloakSubjectIdentifier.New());
         var users = Substitute.For<IUserRepository>();
         users.GetByIdentifierAsync(Arg.Any<UserIdentifier>(), Arg.Any<CancellationToken>()).Returns(Result.Success(user));
         var identityProvider = Substitute.For<IIdentityProviderPort>();

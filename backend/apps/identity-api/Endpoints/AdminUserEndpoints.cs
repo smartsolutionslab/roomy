@@ -23,8 +23,7 @@ public static class AdminUserEndpoints
             .RequireAdministrator()
             .WithName("GrantAdministrator")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
         return endpoints;
     }

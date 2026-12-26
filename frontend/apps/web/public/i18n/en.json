@@ -75,7 +75,6 @@
       "statusHeader": "Status",
       "actionsHeader": "Actions",
       "status": {
-        "provisioning": "Provisioning",
         "active": "Active"
       }
     }

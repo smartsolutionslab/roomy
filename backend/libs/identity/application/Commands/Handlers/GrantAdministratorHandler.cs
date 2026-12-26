@@ -18,12 +18,7 @@ public sealed class GrantAdministratorHandler(
         var user = lookup.Value;
         if (user.IsAdministrator) return Result.Success();
 
-        if (user.KeycloakSubjectIdentifier is not { } subject)
-        {
-            return Error.Validation("user.not_active", "Only an activated account can be elevated to administrator.");
-        }
-
-        var sync = await identityProvider.AssignAdministratorRoleAsync(subject, cancellationToken);
+        var sync = await identityProvider.AssignAdministratorRoleAsync(user.KeycloakSubjectIdentifier, cancellationToken);
         if (sync.IsFailure) return sync.Error;
 
         user.GrantAdministrator(timeProvider.GetUtcNow());

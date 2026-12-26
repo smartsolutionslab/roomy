@@ -44,8 +44,7 @@ public sealed class AccountMeTests : IClassFixture<PostgresDatabaseFixture>, IDi
     private async Task<KeycloakSubjectIdentifier> SeedActiveUserAsync(Email email, Role role)
     {
         var subject = KeycloakSubjectIdentifier.New();
-        var user = User.Register(email, DisplayName.From("Test User"), role);
-        user.Activate(subject);
+        var user = User.Register(email, DisplayName.From("Test User"), role, subject);
 
         await using var context = fixture.CreateContext();
         context.Users.Add(user);

@@ -56,8 +56,8 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
         var user = User.Register(
             Email.From($"admin-ep-{Guid.NewGuid():N}@example.com"),
             DisplayName.From("Test User"),
-            role);
-        user.Activate(KeycloakSubjectIdentifier.New());
+            role,
+            KeycloakSubjectIdentifier.New());
 
         await using var context = fixture.CreateContext();
         context.Users.Add(user);
@@ -70,8 +70,8 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
         var user = User.Register(
             Email.From(email),
             DisplayName.From("Test User"),
-            Role.Employee);
-        user.Activate(KeycloakSubjectIdentifier.New());
+            Role.Employee,
+            KeycloakSubjectIdentifier.New());
 
         await using var context = fixture.CreateContext();
         context.Users.Add(user);
@@ -224,31 +224,11 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
             TestContext.Current.CancellationToken);
 
         grant.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        identityProvider.AssignedSubjects.ShouldContain(employee.KeycloakSubjectIdentifier!.Value);
+        identityProvider.AssignedSubjects.ShouldContain(employee.KeycloakSubjectIdentifier);
 
         await using var context = fixture.CreateContext();
         var reloaded = await context.Users.SingleAsync(user => user.Identifier == employee.Identifier, TestContext.Current.CancellationToken);
         reloaded.IsAdministrator.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task Granting_administrator_to_a_provisioning_account_is_422_not_active()
-    {
-        var provisioning = User.Register(
-            Email.From($"prov-{Guid.NewGuid():N}@example.com"),
-            DisplayName.From("Pending"),
-            Role.Employee);
-        await using (var context = fixture.CreateContext())
-        {
-            context.Users.Add(provisioning);
-            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
-
-        var response = await AdministratorClient().PostAsync($"/admin/users/{provisioning.Identifier.Value}:grant-administrator", content: null, TestContext.Current.CancellationToken);
-
-        response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
-        var body = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
-        body.ShouldNotBeNull().Code.ShouldBe("user.not_active");
     }
 
     [Fact]
@@ -278,8 +258,6 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
     }
 
     public void Dispose() => app.Dispose();
-
-    private sealed record ErrorDto(string Code, string Message);
 
     private sealed class SavingOnlyOutbox : IIntegrationEventOutbox
     {

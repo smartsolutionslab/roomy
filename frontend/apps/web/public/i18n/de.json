@@ -75,7 +75,6 @@
       "statusHeader": "Status",
       "actionsHeader": "Aktionen",
       "status": {
-        "provisioning": "Wird bereitgestellt",
         "active": "Aktiv"
       }
     }
