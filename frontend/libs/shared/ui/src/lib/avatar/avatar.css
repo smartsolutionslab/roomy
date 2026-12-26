@@ -4,7 +4,7 @@
   justify-content: center;
   border-radius: var(--roomy-radius-full);
   background: var(--roomy-gradient-accent);
-  color: #ffffff;
+  color: var(--roomy-color-on-accent);
   font-weight: var(--roomy-font-weight-semibold);
   line-height: 1;
   user-select: none;

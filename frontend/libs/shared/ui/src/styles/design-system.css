@@ -40,9 +40,15 @@
   --roomy-color-danger: light-dark(#dc2626, #f87171);
   --roomy-color-danger-subtle: light-dark(#fef2f2, #2a1416);
 
-  /* Sunset gradients + glow */
-  --roomy-gradient-accent: linear-gradient(135deg, #fb923c 0%, #f97316 45%, #f43f5e 100%);
-  --roomy-gradient-sidebar: linear-gradient(180deg, #fb923c 0%, #f97316 52%, #ea580c 100%);
+  /* Sunset gradients + glow. Both carry text: `gradient-accent` pairs with `on-accent`, the sidebar
+     with white in either theme, also translucent and on its translucent highlights. */
+  --roomy-gradient-accent: linear-gradient(
+    135deg,
+    light-dark(#c2410c, #fb923c) 0%,
+    light-dark(#c2410c, #f97316) 45%,
+    light-dark(#be123c, #f43f5e) 100%
+  );
+  --roomy-gradient-sidebar: linear-gradient(180deg, #9a3412 0%, #7c2d12 100%);
   --roomy-shadow-glow: 0 18px 50px -12px rgba(249, 115, 22, 0.45);
 
   /* Logo mark gradient stops — an SVG <stop> paints from its own colour, not the CSS gradient
