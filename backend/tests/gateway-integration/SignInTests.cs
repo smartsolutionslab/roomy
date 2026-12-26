@@ -115,6 +115,49 @@ public sealed class SignInTests : IClassFixture<KeycloakFixture>, IDisposable
         answers.ShouldNotContain(tokens.RefreshToken);
     }
 
+    [Fact]
+    public async Task After_signing_out_keycloak_refuses_the_refresh_token()
+    {
+        await SignInAsync(await keycloak.CreateUserAsync("employee"));
+        var refreshToken = gateway.IssuedTokens.ShouldHaveSingleItem().RefreshToken;
+        (await keycloak.RefreshAsync(refreshToken)).ShouldBe(HttpStatusCode.OK);
+
+        await SignOutAsync();
+
+        (await keycloak.RefreshAsync(refreshToken)).ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task After_signing_out_the_sign_in_asks_for_the_password_again()
+    {
+        await SignInAsync(await keycloak.CreateUserAsync("employee"));
+
+        await SignOutAsync();
+
+        (await OpenSignInPageAsync("/")).Body.ShouldContain("name=\"password\"");
+    }
+
+    [Fact]
+    public async Task Losing_only_the_gateway_session_does_not_cost_a_password()
+    {
+        await SignInAsync(await keycloak.CreateUserAsync("employee"));
+        browser.TakeCookie($"{SessionCookie}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; secure");
+        (await browser.OpenAsync("/bff/user")).Status.ShouldBe(HttpStatusCode.Unauthorized);
+
+        var result = await OpenSignInPageAsync("/");
+        result.Body.ShouldNotContain("name=\"password\"");
+        await browser.SubmitAsync(result);
+
+        (await browser.OpenAsync("/bff/user")).Status.ShouldBe(HttpStatusCode.OK);
+    }
+
+    private async Task SignOutAsync()
+    {
+        var signOut = await browser.PostAsync("/bff/logout");
+        var endSession = await browser.OpenAsync(signOut.RedirectsTo.ShouldNotBeNull());
+        endSession.RedirectsTo.ShouldNotBeNull().AbsolutePath.ShouldBe("/signout-callback-oidc");
+    }
+
     private async Task<Page> SignInAsync(KeycloakUser user, string returnUrl = "/")
     {
         var signInPage = await OpenSignInPageAsync(returnUrl);

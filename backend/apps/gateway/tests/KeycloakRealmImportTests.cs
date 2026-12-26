@@ -10,21 +10,27 @@ namespace SmartSolutionsLab.Roomy.Gateway.Tests;
 // session reports no roles and administrators lose their admin views even though Keycloak granted the role.
 public sealed class KeycloakRealmImportTests
 {
-    private static JsonElement RealmRolesMapperConfig()
+    private static JsonElement Realm()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "keycloak", "roomy-realm.json");
         using var document = JsonDocument.Parse(File.ReadAllText(path));
 
-        var bff = document.RootElement
+        return document.RootElement.Clone();
+    }
+
+    private static JsonElement BffClient() =>
+        Realm()
             .GetProperty("clients")
             .EnumerateArray()
             .Single(client => client.GetProperty("clientId").GetString() == "roomy-bff");
 
-        var mapper = bff.GetProperty("protocolMappers")
+    private static JsonElement RealmRolesMapperConfig()
+    {
+        var mapper = BffClient().GetProperty("protocolMappers")
             .EnumerateArray()
             .Single(candidate => candidate.GetProperty("protocolMapper").GetString() == "oidc-usermodel-realm-role-mapper");
 
-        return mapper.GetProperty("config").Clone();
+        return mapper.GetProperty("config");
     }
 
     [Fact]
@@ -36,5 +42,22 @@ public sealed class KeycloakRealmImportTests
         // The fix: realm_access must reach the ID token and UserInfo, not only the access token.
         config.GetProperty("id.token.claim").GetString().ShouldBe("true");
         config.GetProperty("userinfo.token.claim").GetString().ShouldBe("true");
+    }
+
+    [Theory]
+    [InlineData("ssoSessionIdleTimeout")]
+    [InlineData("ssoSessionMaxLifespan")]
+    public void A_sign_in_lasts_ten_hours(string sessionTime)
+    {
+        var realm = Realm();
+
+        realm.TryGetProperty(sessionTime, out var seconds).ShouldBeTrue();
+        TimeSpan.FromSeconds(seconds.GetInt32()).ShouldBe(TimeSpan.FromHours(10));
+    }
+
+    [Fact]
+    public void Bff_client_may_not_request_offline_access()
+    {
+        BffClient().GetProperty("optionalClientScopes").EnumerateArray().ShouldBeEmpty();
     }
 }

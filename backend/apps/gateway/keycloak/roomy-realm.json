@@ -7,6 +7,8 @@
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "passwordPolicy": "length(8)",
+  "ssoSessionIdleTimeout": 36000,
+  "ssoSessionMaxLifespan": 36000,
   "roles": {
     "realm": [
       {
@@ -38,7 +40,7 @@
         "post.logout.redirect.uris": "https://localhost:7443/signout-callback-oidc"
       },
       "defaultClientScopes": ["basic", "web-origins", "profile", "roles", "email"],
-      "optionalClientScopes": ["offline_access"],
+      "optionalClientScopes": [],
       "protocolMappers": [
         {
           "name": "roomy user id",
