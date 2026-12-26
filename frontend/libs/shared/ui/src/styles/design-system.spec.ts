@@ -97,3 +97,26 @@ describe.each<Theme>(['light', 'dark'])('text on the brand gradients in the %s t
     ).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('reduced motion', () => {
+  const reducedMotion = designSystem.slice(
+    designSystem.indexOf('@media (prefers-reduced-motion: reduce)'),
+  );
+
+  it('stops every transition and animation, also those of component styles', () => {
+    const everything = rule(reducedMotion, '*,\n  *::before,\n  *::after');
+
+    expect(everything).toContain('transition: none !important');
+    expect(everything).toContain('animation: none !important');
+  });
+
+  it('keeps hovered buttons and cards in place', () => {
+    expect(
+      declaration(
+        reducedMotion,
+        '.roomy-button--accent:hover,\n  .roomy-card--interactive:hover',
+        'transform',
+      ).trim(),
+    ).toBe('none');
+  });
+});
