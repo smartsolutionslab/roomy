@@ -44,16 +44,12 @@ a real Keycloak work together: a wrong redirect address, scope, role mapper or c
 - **Without Docker the tests fail**, like every other integration test here (issue #73 allowed a skip). A skipped test
   would let CI pass without the check. When Keycloak does not start in time, the message names Docker.
 
-## Known gap
+## Known gap (closed)
 
-Signing out does not end the user's session in Keycloak. The gateway asks for the scope `offline_access`, so Keycloak
-26.8 keeps an offline session for the sign-in and no online one, and its end-session page ends only online sessions.
-The refresh token still works after the sign-out. The browser never had it, and the gateway forgets it, but the
-sessions pile up in Keycloak. No test here claims otherwise. The remedy is open, because it decides how long a session
-lasts: revoke the refresh token when signing out, or stop asking for `offline_access`.
+Signing out did not end the user's session in Keycloak, because the gateway asked for `offline_access`. Spec 062 closes
+the gap and adds the tests for it here.
 
 ## Out of scope
 
-- The remedy for the known gap.
 - The refresh of an expired access token, and calls through the gateway to the APIs.
 - The SPA; the Playwright journeys cover it.

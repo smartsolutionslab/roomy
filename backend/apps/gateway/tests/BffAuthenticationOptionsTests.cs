@@ -31,6 +31,14 @@ public sealed class BffAuthenticationOptionsTests
     }
 
     [Fact]
+    public void Requests_no_offline_access()
+    {
+        var options = ResolveOidcOptions();
+
+        string.Join(' ', options.Scope).ShouldBe("openid profile email");
+    }
+
+    [Fact]
     public async Task A_validated_token_carries_its_realm_roles_as_role_claims()
     {
         var principal = await ValidateAsync("""{"roles":["employee","administrator"]}""");

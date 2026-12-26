@@ -74,7 +74,6 @@ public static class BffAuthenticationExtensions
         options.Scope.Clear();
         options.Scope.Add(OpenIdConnectScope.OpenIdProfile);
         options.Scope.Add("email");
-        options.Scope.Add(OpenIdConnectScope.OfflineAccess);
 
         options.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.PreferredUsername;
         options.TokenValidationParameters.RoleClaimType = ClaimTypes.Role;
