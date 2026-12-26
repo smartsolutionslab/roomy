@@ -22,21 +22,15 @@ public sealed class MyReservationsReadModel(AttendanceDbContext context) : IMyRe
         }
 
         var rows = await reservations
-            .GroupJoin(
+            .LeftJoin(
                 context.Offices.AsNoTracking(),
                 reservation => reservation.OfficeId,
                 office => office.OfficeId,
-                (reservation, offices) => new { reservation, offices })
-            .SelectMany(
-                joined => joined.offices.DefaultIfEmpty(),
-                (joined, office) => new { joined.reservation, office })
-            .GroupJoin(
+                (reservation, office) => new { reservation, office })
+            .LeftJoin(
                 context.Rooms.AsNoTracking(),
                 joined => joined.reservation.RoomId,
                 room => room.RoomId,
-                (joined, rooms) => new { joined.reservation, joined.office, rooms })
-            .SelectMany(
-                joined => joined.rooms.DefaultIfEmpty(),
                 (joined, room) => new { joined.reservation, joined.office, room })
             .OrderBy(row => row.reservation.Date)
             .Select(row => new

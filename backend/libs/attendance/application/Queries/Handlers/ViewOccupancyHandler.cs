@@ -51,14 +51,12 @@ public sealed class ViewOccupancyHandler(IOccupancyReadModel readModel, IBusines
         var booked = bookings[(room.Room, date)].ToList();
         var capacity = room.Capacity.Value;
 
-        // Zero capacity means not bookable, so never full — the same rule the office rollup applies. A
-        // real room is always >= 1 (RoomCapacity), so the guard is defensive symmetry, not a live branch.
         return new RoomOccupancy(
             room.Room,
             room.RoomName,
             booked.Count,
             capacity,
-            IsFull: capacity > 0 && booked.Count >= capacity,
+            IsFull: booked.Count >= capacity,
             Occupants: showNames
                 ? booked.Select(occupant => new Occupant(occupant.Employee, occupant.EmployeeName)).ToList()
                 : null);
