@@ -112,7 +112,8 @@ roomy/
 │     └─ architecture/            # NetArchTest rules enforcing the dependency rule
 └─ frontend/                      # ALL Angular/Nx projects live here (ADR-0016/0035)
    ├─ apps/
-   │  └─ web/                     # Angular app (the single SPA)
+   │  ├─ web/                     # Angular app (the single SPA)
+   │  └─ web-e2e/                 # Playwright smoke test against the whole stack
    └─ libs/
       ├─ <context>/
       │  ├─ feature/              # routed feature areas / smart components  (type:feature)
