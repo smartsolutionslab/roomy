@@ -22,6 +22,7 @@ public sealed class RoomyAssembliesTests
         "SmartSolutionsLab.Roomy.Organization.Application",
         "SmartSolutionsLab.Roomy.Organization.Domain",
         "SmartSolutionsLab.Roomy.Organization.Infrastructure",
+        "SmartSolutionsLab.Roomy.ServiceDefaults",
         "SmartSolutionsLab.Roomy.SharedKernel",
         "SmartSolutionsLab.Roomy.Web.Http",
     ];

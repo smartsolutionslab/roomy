@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using SmartSolutionsLab.Roomy.Infrastructure.Persistence;
 
 namespace SmartSolutionsLab.Roomy.Attendance.Infrastructure;
 
