@@ -11,7 +11,7 @@ public sealed class OfficeRepository(OrganizationDbContext context) : IOfficeRep
     public Task<Result<Office>> GetByIdentifierAsync(OfficeIdentifier identifier, CancellationToken cancellationToken) =>
         context.Offices.SingleOrNotFoundAsync(
             candidate => candidate.Identifier == identifier,
-            Error.NotFound("office.not_found", $"No office exists with identifier '{identifier}'."),
+            OfficeErrors.NotFound(identifier),
             cancellationToken);
 
     public Task<bool> ExistsByNameAsync(CompanyIdentifier companyIdentifier, OfficeName name, CancellationToken cancellationToken) =>

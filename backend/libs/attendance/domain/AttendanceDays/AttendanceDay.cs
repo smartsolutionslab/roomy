@@ -31,18 +31,18 @@ public sealed class AttendanceDay : EventSourcedAggregate
     {
         if (!BookingWindow.IsBookable(Date, today))
         {
-            return Error.Validation("not_bookable", "Only working days within the next two weeks can be reserved.");
+            return AttendanceDayErrors.NotBookable();
         }
 
         if (reservations.Exists(reservation => reservation.Employee == employee))
         {
-            return Error.Conflict("already_reserved_today", "The employee already holds a reservation for this day.");
+            return AttendanceDayErrors.AlreadyReservedToday();
         }
 
         var placesTaken = reservations.Count(reservation => reservation.Room == room.Room);
         if (placesTaken >= capacity.Value)
         {
-            return Error.Conflict("room_full", "The room has no remaining places for this day.");
+            return AttendanceDayErrors.RoomFull();
         }
 
         var reservationId = ReservationIdentifier.New();
@@ -64,9 +64,9 @@ public sealed class AttendanceDay : EventSourcedAggregate
         DateTimeOffset occurredAt)
     {
         var existing = reservations.Find(held => held.Identifier == reservation);
-        if (existing is null) return Error.NotFound("reservation_not_found", "No such reservation for this day.");
+        if (existing is null) return AttendanceDayErrors.ReservationNotFound();
 
-        if (Date.Value < today.Value) return Error.Validation("past_immutable", "A reservation in the past cannot be cancelled.");
+        if (Date.Value < today.Value) return AttendanceDayErrors.PastImmutable();
 
         Raise(new ReservationCancelled(
             existing.Identifier.Value,

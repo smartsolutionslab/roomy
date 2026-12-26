@@ -23,7 +23,7 @@ public sealed class CancelReservationHandler(IAttendanceDayRepository attendance
                 var existing = attendanceDay.Reservations.SingleOrDefault(held => held.Identifier == reservation);
                 if (existing is not null && !(actorIsAdmin || existing.Employee == actor))
                 {
-                    return Error.Forbidden("not_authorized", "Only an administrator may cancel another employee's reservation.");
+                    return AttendanceDayErrors.NotAuthorizedToCancel();
                 }
 
                 return attendanceDay.Cancel(reservation, today, occurredAt);

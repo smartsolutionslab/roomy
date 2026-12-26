@@ -9,4 +9,7 @@ internal static class AttendanceReadModelErrors
 
     public static Error UnknownRoom() =>
         Error.NotFound("unknown_room", "The room is not known to the attendance service yet.");
+
+    public static Error UnknownEmployee() =>
+        Error.NotFound("unknown_employee", "The user is not known to the attendance service yet.");
 }
