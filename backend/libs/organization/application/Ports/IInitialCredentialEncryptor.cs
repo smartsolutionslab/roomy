@@ -1,6 +1,6 @@
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 
-namespace SmartSolutionsLab.Roomy.Organization.Application;
+namespace SmartSolutionsLab.Roomy.Organization.Application.Ports;
 
 public interface IInitialCredentialEncryptor
 {
