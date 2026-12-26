@@ -419,3 +419,18 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* !important reaches the transitions that components declare in their own, more specific styles. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .roomy-button--accent:hover,
+  .roomy-card--interactive:hover {
+    transform: none;
+  }
+}
