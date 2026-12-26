@@ -36,7 +36,7 @@ updates:
       opentelemetry:
         patterns:
           - OpenTelemetry*
-      # xunit.v3.mtp-off, xunit.v3.extensibility.core and xunit.runner.visualstudio must move together,
+      # The xunit.v3.* packages and xunit.runner.visualstudio must move together,
       # majors included; apart they fail restore with NU1608 (#303, ADR-0074).
       test-tooling:
         patterns:
@@ -93,6 +93,10 @@ updates:
         patterns:
           - typescript-eslint
           - '@typescript-eslint/*'
+      # The runner accepts only the core of its own exact version.
+      stryker:
+        patterns:
+          - '@stryker-mutator/*'
       # Dependabot puts a dependency in the most specific group, not the first one listed. A group
       # without patterns counts as more specific than a wildcard pattern such as `@analogjs/*`, so this
       # catch-all would take the lockstep sets' minors and split their majors into single PRs. It
@@ -112,6 +116,7 @@ updates:
           - '@analogjs/*'
           - typescript-eslint
           - '@typescript-eslint/*'
+          - '@stryker-mutator/*'
     ignore:
       # Angular and Nx majors go through `ng update` / `nx migrate`, which run their migrations
       # (ADR-0065). angular-eslint's major follows Angular's.
