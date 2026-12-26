@@ -6,6 +6,8 @@
 **Updated:** 2026-06-27
 **Realizes:** corrects the deferred follow-up flagged in ADR-0046 (shared domain-`Error` → HTTP mapping);
 honours ADR-0036 (build-time OpenAPI emit + drift-gated client codegen)
+**Amended by:** spec 051 — the policy `403`s and the `/account/me` `401` now carry an `ErrorResponse`, which
+replaces scenarios 3 and 4, FR-004 and FR-005.
 
 ## Summary
 
