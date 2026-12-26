@@ -1,6 +1,7 @@
-import { DestroyRef, Signal, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Signal, computed, inject } from '@angular/core';
 import { AttendanceGateway, BookableOffice } from '@roomy/attendance-api';
+
+import { latestLoad } from './latest-load';
 
 // The bookable-offices catalogue shared by the reserve and occupancy pages: loads the catalogue once
 // and exposes it with a load-failed flag, so each page declares only how it uses the offices, not how
@@ -15,25 +16,14 @@ export interface BookableOfficesCatalogue {
 
 export function bookableOfficesCatalogue(): BookableOfficesCatalogue {
   const gateway = inject(AttendanceGateway);
-  const destroyRef = inject(DestroyRef);
 
-  const offices = signal<BookableOffice[] | null>(null);
-  const loadFailed = signal(false);
+  const catalogue = latestLoad<void, BookableOffice[]>(() => gateway.listBookableOffices());
+  const loadFailed = computed(() => catalogue.failure() !== null);
 
-  function reload(): void {
-    loadFailed.set(false);
-    gateway
-      .listBookableOffices()
-      .pipe(takeUntilDestroyed(destroyRef))
-      .subscribe({
-        next: (loaded) => offices.set(loaded),
-        error: () => {
-          loadFailed.set(true);
-          offices.set([]);
-        },
-      });
-  }
-
-  reload();
-  return { offices, loadFailed, reload };
+  catalogue.load();
+  return {
+    offices: computed(() => (loadFailed() ? [] : catalogue.value())),
+    loadFailed,
+    reload: () => catalogue.reload(),
+  };
 }

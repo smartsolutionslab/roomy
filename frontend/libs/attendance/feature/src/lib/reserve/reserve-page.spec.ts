@@ -15,7 +15,7 @@ import {
 } from '@roomy/attendance-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
@@ -197,5 +197,60 @@ describe('ReservePage', () => {
     await user.click(screen.getByRole('button', { name: 'Reserve' }));
 
     expect(received).toEqual(['r1', '2026-06-08', 'e9']);
+  });
+
+  describe('while the availability is loading', () => {
+    async function renderWithPendingAvailability() {
+      const user = userEvent.setup();
+      const responses: Subject<RoomAvailability[]>[] = [];
+      await renderPage([munich], {
+        occupancy: () => {
+          const response = new Subject<RoomAvailability[]>();
+          responses.push(response);
+          return response;
+        },
+      });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
+      return { user, responses };
+    }
+
+    const partlyTaken: RoomAvailability[] = [
+      { roomId: roomId('r1'), occupied: 3, capacity: 8, isFull: false },
+    ];
+
+    it('ignores the late response for an earlier day', async () => {
+      const { user, responses } = await renderWithPendingAvailability();
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-09');
+
+      responses[1].next(partlyTaken);
+      responses[0].next(allFree);
+
+      expect(await screen.findByText('5 of 8 free')).toBeTruthy();
+      expect(screen.queryByText('8 of 8 free')).toBeNull();
+    });
+
+    it('ignores the availability requested before a reservation', async () => {
+      const { user, responses } = await renderWithPendingAvailability();
+      await user.click(screen.getByRole('button', { name: /A1/ }));
+      await user.click(screen.getByRole('button', { name: 'Reserve' }));
+
+      responses[1].next(partlyTaken);
+      responses[0].next(allFree);
+
+      expect(await screen.findByText('5 of 8 free')).toBeTruthy();
+      expect(screen.queryByText('8 of 8 free')).toBeNull();
+    });
+
+    it('shows the capacity when a load fails, and the availability of the next day', async () => {
+      const { user, responses } = await renderWithPendingAvailability();
+      responses[0].error(new Error('offline'));
+      expect(await screen.findByText('8 places')).toBeTruthy();
+
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-09');
+      responses[1].next(partlyTaken);
+
+      expect(await screen.findByText('5 of 8 free')).toBeTruthy();
+    });
   });
 });

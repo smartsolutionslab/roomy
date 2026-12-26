@@ -3,8 +3,8 @@
     [titleKey]="'attendance.occupancy.title'"
     [offices]="catalogue.offices()"
     [loadFailed]="catalogue.loadFailed()"
-    [errorKey]="errorKey()"
-    (scopeChange)="onScope($event)"
+    [errorKey]="occupancy.errorKey()"
+    (scopeChange)="scope.set($event)"
   >
     @if (scope()) {
     <div class="occupancy__controls">
@@ -28,6 +28,10 @@
         />
       </roomy-form-field>
     </div>
+
+    <roomy-message>
+      @if (occupancy.loading()) { {{ translate('attendance.occupancy.loading') }} }
+    </roomy-message>
 
     @if (listedDays(); as result) {
     <ol class="occupancy__days">

@@ -59,4 +59,21 @@ describe('bookableOfficesCatalogue', () => {
     expect(catalogue.offices()).toEqual([munich]);
     expect(catalogue.loadFailed()).toBe(false);
   });
+
+  it('ignores the late response of a load that a reload has replaced', () => {
+    const responses: Subject<BookableOffice[]>[] = [];
+    const catalogue = create({
+      listBookableOffices: () => {
+        const response = new Subject<BookableOffice[]>();
+        responses.push(response);
+        return response;
+      },
+    });
+
+    catalogue.reload();
+    responses[1].next([munich]);
+    responses[0].next([]);
+
+    expect(catalogue.offices()).toEqual([munich]);
+  });
 });
