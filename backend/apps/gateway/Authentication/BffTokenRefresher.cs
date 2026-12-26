@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
+using SmartSolutionsLab.Roomy.Gateway.Bff;
 
 namespace SmartSolutionsLab.Roomy.Gateway.Authentication;
 
@@ -14,6 +15,9 @@ public static class BffTokenRefresher
 
     public static async Task ValidateOrRefreshAsync(CookieValidatePrincipalContext context)
     {
+        // Signing out sends no token to an API. If it depended on a renewal, nobody could sign out while Keycloak is down.
+        if (context.Request.Path.Equals(BffEndpoints.LogoutPath, StringComparison.OrdinalIgnoreCase)) return;
+
         var expiresAtValue = context.Properties.GetTokenValue(OidcTokenNames.ExpiresAt);
         if (expiresAtValue is null) return;
 
