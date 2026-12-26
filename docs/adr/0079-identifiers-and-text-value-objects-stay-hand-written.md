@@ -1,11 +1,8 @@
 # 0079. Identifiers and text value objects stay hand-written
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Deciders:** Heiko Weiß
-
-> **To decide:** leave the repeated identifier and text value objects as they are? **Yes** closes #204 and rejects
-> spec 029. **No** means building the source generator and the text helper that spec 029 describes.
 
 ## Context and problem statement
 
@@ -60,7 +57,7 @@ the blank check and the trim move, and those are two short lines.
 
 ## Decision
 
-We propose **option C**. The numbers do not support a tool:
+We choose **option C**. The numbers do not support a tool:
 
 - A generator replaces 14 trivial files that nobody has to change with one non-trivial project that has to follow
   every .NET upgrade. The repository has no generator or analyzer of its own yet.
@@ -83,9 +80,7 @@ We look at this again when one of these happens:
 - A copied file can keep the old type name in its error message. Nothing checks the text today.
 
 **Follow-ups**
-- On **yes**: close #204 and mark spec 029 as rejected, with a link to this ADR.
-- On **no**: accept option A in a new version of this ADR and correct spec 029 first: it counts 13 identifiers
-  instead of 14, and its rename argument is wrong.
+- Close #204 and mark spec 029 as rejected, with a link to this ADR.
 
 ## The types
 
