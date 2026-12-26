@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Infrastructure.Persistence.EfCore;
-using SmartSolutionsLab.Roomy.Organization.Application;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands.Handlers;
+using SmartSolutionsLab.Roomy.Organization.Application.Ports;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;

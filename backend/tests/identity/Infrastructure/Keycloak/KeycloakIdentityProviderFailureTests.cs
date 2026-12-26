@@ -1,6 +1,6 @@
 using System.Net;
 using Shouldly;
-using SmartSolutionsLab.Roomy.Identity.Application;
+using SmartSolutionsLab.Roomy.Identity.Application.Ports;
 
 namespace SmartSolutionsLab.Roomy.Identity.Tests.Infrastructure.Keycloak;
 

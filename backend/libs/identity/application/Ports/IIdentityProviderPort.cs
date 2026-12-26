@@ -1,7 +1,7 @@
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
-namespace SmartSolutionsLab.Roomy.Identity.Application;
+namespace SmartSolutionsLab.Roomy.Identity.Application.Ports;
 
 public interface IIdentityProviderPort
 {

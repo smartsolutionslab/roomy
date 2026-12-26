@@ -1,5 +1,5 @@
 using SmartSolutionsLab.Roomy.Infrastructure.Cryptography;
-using SmartSolutionsLab.Roomy.Organization.Application;
+using SmartSolutionsLab.Roomy.Organization.Application.Ports;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 
 namespace SmartSolutionsLab.Roomy.Organization.Infrastructure.Security;
