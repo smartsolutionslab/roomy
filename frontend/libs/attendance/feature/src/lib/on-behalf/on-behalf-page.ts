@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,12 +12,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AttendanceGateway, Employee, MyReservation } from '@roomy/attendance-api';
-import { cursorList, type ResultMessage } from '@roomy/shared-data-access';
+import { cursorList } from '@roomy/shared-data-access';
 import { Button, Combobox, Message, Page, type SelectOption } from '@roomy/shared-ui';
 import { EMPTY, Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
 
-import { cancelErrorKey } from '../cancel-error-key';
 import { currentDay } from '../current-day';
+import { reservationCancellation } from '../reservation-cancellation';
 import { ReservationHistory } from '../reservation-history/reservation-history';
 import { reservationSchedule } from '../reservation-schedule';
 import { ReservePage } from '../reserve/reserve-page';
@@ -55,8 +54,6 @@ export class OnBehalfPage {
   // The picked employee itself, not a lookup in the directory: a search answered after the pick may no
   // longer contain them.
   protected readonly selectedEmployee = signal<Employee | null>(null);
-  protected readonly result = signal<ResultMessage | null>(null);
-  protected readonly errorKey = signal<string | null>(null);
 
   protected readonly employeeOptions = computed<SelectOption[]>(() =>
     (this.employeesList.items() ?? []).map((employee) => ({
@@ -84,6 +81,13 @@ export class OnBehalfPage {
     { autoLoad: false },
   );
 
+  private readonly feedback = viewChild.required<ElementRef<HTMLElement>>('feedback');
+  protected readonly cancellation = reservationCancellation(
+    this.reservationsList,
+    'attendance.onBehalf',
+    this.feedback,
+  );
+
   private readonly schedule = reservationSchedule(this.reservationsList.items, this.currentDay);
   protected readonly upcoming = this.schedule.upcoming;
   protected readonly past = this.schedule.past;
@@ -109,7 +113,7 @@ export class OnBehalfPage {
     this.query.set(query);
     this.selectedEmployee.set(null);
     this.reservationsList.clear();
-    this.clearFeedback();
+    this.cancellation.clear();
     this.employeesList.reload();
   }
 
@@ -123,7 +127,7 @@ export class OnBehalfPage {
     this.selectedEmployee.set(
       this.employeesList.items()?.find((employee) => employee.id === employeeValue) ?? null,
     );
-    this.clearFeedback();
+    this.cancellation.clear();
     if (this.selectedEmployee() === null) {
       this.reservationsList.clear();
     } else {
@@ -138,25 +142,6 @@ export class OnBehalfPage {
   }
 
   protected cancel(reservation: MyReservation): void {
-    this.clearFeedback();
-
-    this.gateway
-      .cancel(reservation.id, reservation.date)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.reservationsList.update((items) =>
-            items.filter((candidate) => candidate.id !== reservation.id),
-          );
-          this.result.set({ key: 'attendance.onBehalf.cancelled' });
-        },
-        error: (error: HttpErrorResponse) =>
-          this.errorKey.set(cancelErrorKey(error, 'attendance.onBehalf')),
-      });
-  }
-
-  private clearFeedback(): void {
-    this.result.set(null);
-    this.errorKey.set(null);
+    this.cancellation.cancel(reservation);
   }
 }

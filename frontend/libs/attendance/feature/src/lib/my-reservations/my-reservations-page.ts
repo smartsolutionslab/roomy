@@ -1,21 +1,19 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
+  ElementRef,
   inject,
   input,
-  signal,
+  viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AttendanceGateway, MyReservation } from '@roomy/attendance-api';
-import { cursorList, type ResultMessage } from '@roomy/shared-data-access';
+import { cursorList } from '@roomy/shared-data-access';
 import { Button, Message, Page } from '@roomy/shared-ui';
 
-import { cancelErrorKey } from '../cancel-error-key';
 import { currentDay } from '../current-day';
+import { reservationCancellation } from '../reservation-cancellation';
 import { ReservationHistory } from '../reservation-history/reservation-history';
 import { reservationSchedule } from '../reservation-schedule';
 
@@ -30,7 +28,6 @@ import { reservationSchedule } from '../reservation-schedule';
 })
 export class MyReservationsPage {
   private readonly gateway = inject(AttendanceGateway);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -43,44 +40,31 @@ export class MyReservationsPage {
     this.gateway.myReservations(cursor),
   );
 
-  protected readonly result = signal<ResultMessage | null>(null);
-  protected readonly errorKey = signal<string | null>(null);
+  private readonly feedback = viewChild.required<ElementRef<HTMLElement>>('feedback');
+  protected readonly cancellation = reservationCancellation(
+    this.list,
+    'attendance.mine',
+    this.feedback,
+  );
 
   private readonly schedule = reservationSchedule(this.list.items, this.currentDay);
   protected readonly upcoming = this.schedule.upcoming;
   protected readonly past = this.schedule.past;
 
   protected cancel(reservation: MyReservation): void {
-    this.cancelThen(reservation, () => this.result.set({ key: 'attendance.mine.cancelled' }));
+    this.cancellation.cancel(reservation);
   }
 
   // Change = cancel + re-reserve: cancel the existing reservation, then go to the reserve flow to book
-  // the new room/office/day. There is no single combined edit step.
+  // the new room/office/day. There is no single combined edit step; the row has warned about this.
   protected change(reservation: MyReservation): void {
-    this.cancelThen(reservation, () => this.goToReserve());
-  }
-
-  private cancelThen(reservation: MyReservation, onSuccess: () => void): void {
-    this.result.set(null);
-    this.errorKey.set(null);
-
-    this.gateway
-      .cancel(reservation.id, reservation.date)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.list.update((items) => items.filter((candidate) => candidate.id !== reservation.id));
-          onSuccess();
-        },
-        error: (error: HttpErrorResponse) => this.handleCancelError(error),
-      });
+    this.cancellation.cancel(reservation, () => {
+      this.goToReserve();
+      return null;
+    });
   }
 
   protected goToReserve(): void {
     void this.router.navigate(['..', 'reserve'], { relativeTo: this.route });
-  }
-
-  private handleCancelError(error: HttpErrorResponse): void {
-    this.errorKey.set(cancelErrorKey(error, 'attendance.mine'));
   }
 }

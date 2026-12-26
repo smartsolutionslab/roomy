@@ -1,7 +1,7 @@
 # Feature Specification: Admin Forms That Answer
 
 **Feature Branch:** `fix/admin-forms`
-**Status:** Implemented for the organization and identity pages; the attendance pages follow (see Out of Scope)
+**Status:** Implemented for the organization and identity pages; spec 054 covers the attendance pages
 **Created:** 2026-12-26
 **Bounded context:** `organization` and `identity` (frontend), with helpers in the `shared` frontend library
 **Issues:** #248, #249, #273, #274, #275, parts of #246, #259 and #271. Amends specs 018 and 020.
@@ -88,8 +88,8 @@
 
 ## Out of Scope
 
-- The mutations of the attendance pages (reserve, cancel, change). They only take over the moved `errorCode`; #246
-  and #259 stay open until they use `mutation()`.
+- The mutations of the attendance pages (reserve, cancel, change): spec 054. Here they only take over the moved
+  `errorCode`.
 - Unifying the error codes of the backend (#209).
 - Field errors by server code, until the backend names the field.
 - Linking a field to its error message with `aria-describedby`; the messages are announced when they appear.

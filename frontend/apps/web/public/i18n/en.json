@@ -197,7 +197,12 @@
       "pastHeading": "Past",
       "cancel": "Cancel",
       "cancelReservation": "Cancel the reservation for {{room}} on {{date}}",
+      "cancelQuestion": "Cancel this reservation?",
+      "confirmCancel": "Yes, cancel",
+      "keep": "Keep reservation",
       "change": "Change",
+      "changeWarning": "Changing cancels this reservation now, before you reserve a new place. Do you want to continue?",
+      "confirmChange": "Cancel and reserve again",
       "cancelled": "Reservation cancelled.",
       "errors": {
         "pastImmutable": "Past reservations cannot be changed.",
@@ -250,6 +255,9 @@
       "reservationsLoadError": "We could not load the reservations.",
       "cancel": "Cancel",
       "cancelReservation": "Cancel the reservation for {{room}} on {{date}}",
+      "cancelQuestion": "Cancel this reservation?",
+      "confirmCancel": "Yes, cancel",
+      "keep": "Keep reservation",
       "cancelled": "Reservation cancelled.",
       "errors": {
         "pastImmutable": "Past reservations cannot be changed.",

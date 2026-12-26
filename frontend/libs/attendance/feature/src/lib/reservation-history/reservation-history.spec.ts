@@ -31,6 +31,7 @@ const past = reservation('past', 'B1', '2026-06-05');
     [hasMore]="hasMore"
     [loading]="loading"
     [headingLevel]="headingLevel"
+    [pending]="pending"
     (loadMore)="loadMores = loadMores + 1"
     (cancelRequested)="cancelled = $event"
     (changeRequested)="changed = $event"
@@ -44,6 +45,7 @@ class HostComponent {
   hasMore = false;
   loading = false;
   headingLevel: 2 | 3 = 2;
+  pending = false;
   loadMores = 0;
   cancelled: MyReservation | null = null;
   changed: MyReservation | null = null;
@@ -67,14 +69,28 @@ describe('ReservationHistory', () => {
     expect(screen.getByText('B1')).toBeTruthy();
   });
 
-  it('offers cancel and change on upcoming rows and emits the reservation', async () => {
+  it('offers cancel and change on upcoming rows and emits the confirmed reservation', async () => {
     const { fixture } = await renderHost();
 
     await userEvent.click(screen.getByRole('button', { name: /Cancel the reservation for A1/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
-
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, cancel' }));
     expect(fixture.componentInstance.cancelled).toBe(upcoming);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Keep reservation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel and reserve again' }));
     expect(fixture.componentInstance.changed).toBe(upcoming);
+  });
+
+  it('disables the actions of every row while a cancellation is pending', async () => {
+    await renderHost({
+      upcomingRows: [upcoming, reservation('up-2', 'C1', '2026-06-12')],
+      showChange: false,
+      pending: true,
+    });
+
+    const buttons = screen.getAllByRole<HTMLButtonElement>('button', { name: /^Cancel the/ });
+    expect(buttons.map((button) => button.disabled)).toEqual([true, true]);
   });
 
   it('shows past rows without actions', async () => {

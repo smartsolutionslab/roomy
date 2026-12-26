@@ -1,4 +1,9 @@
-/* Past reservations are dimmed; the list, list items, and headings come from the shared design system. */
+/* Past reservations are dimmed, and a row wraps to make room for its question; the list, list items, and
+   headings come from the shared design system. */
+.reservation-history__group .roomy-list-item {
+  flex-wrap: wrap;
+}
+
 .reservation-history__past {
   opacity: 0.7;
 }

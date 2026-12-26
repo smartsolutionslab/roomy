@@ -2,23 +2,51 @@
   <span>{{ reservation().officeName }}</span>
   <span>{{ reservation().roomName }}</span>
   <span>{{ date() }}</span>
-  @if (showActions()) {
+  @if (showActions()) { @if (confirming(); as action) {
+  <div
+    #question
+    class="reservation-item__question"
+    role="group"
+    tabindex="-1"
+    [attr.aria-labelledby]="questionId"
+  >
+    <p class="reservation-item__question-text" [id]="questionId">
+      @if (action === 'cancel') { {{ translate(namespace() + '.cancelQuestion') }} } @else { {{
+      translate(namespace() + '.changeWarning') }} }
+    </p>
+    <button
+      roomyButton
+      variant="accent"
+      type="button"
+      [disabled]="pending()"
+      (click)="confirm(action)"
+    >
+      @if (action === 'cancel') { {{ translate(namespace() + '.confirmCancel') }} } @else { {{
+      translate(namespace() + '.confirmChange') }} }
+    </button>
+    <button roomyButton type="button" [disabled]="pending()" (click)="keep(action)">
+      {{ translate(namespace() + '.keep') }}
+    </button>
+  </div>
+  } @else {
   <button
+    #cancelButton
     roomyButton
     type="button"
+    [disabled]="pending()"
     [attr.aria-label]="
       translate(namespace() + '.cancelReservation', {
         room: reservation().roomName,
         date: date()
       })
     "
-    (click)="cancelRequested.emit()"
+    (click)="ask('cancel')"
   >
     {{ translate(namespace() + '.cancel') }}
   </button>
   @if (showChange()) {
-  <button roomyButton type="button" (click)="changeRequested.emit()">
+  <button #changeButton roomyButton type="button" [disabled]="pending()" (click)="ask('change')">
     {{ translate(namespace() + '.change') }}
   </button>
-  } }
+  } } }
 </ng-container>

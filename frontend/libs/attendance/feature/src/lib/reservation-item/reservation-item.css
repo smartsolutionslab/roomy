@@ -1,3 +1,17 @@
 :host {
   display: contents;
 }
+
+/* A line of its own below the reservation; the list item wraps. */
+.reservation-item__question {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--roomy-space-sm);
+}
+
+.reservation-item__question-text {
+  flex-basis: 100%;
+  margin: 0;
+}

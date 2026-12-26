@@ -8,7 +8,8 @@ import { ReservationItem } from '../reservation-item/reservation-item';
 // The booking history shared by the my-reservations and on-behalf pages: an endless list of the
 // upcoming reservations (cancellable, optionally changeable) and the past ones (read-only), under their
 // headings. The caller owns the cursor list and the upcoming/past split; this renders them and bubbles
-// the row intents. `namespace` selects the translation keys; `headingLevel` fits the surrounding outline.
+// the confirmed row actions, which are disabled while one of them is `pending`. `namespace` selects the
+// translation keys; `headingLevel` fits the surrounding outline.
 @Component({
   selector: 'roomy-reservation-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +22,7 @@ export class ReservationHistory {
   readonly past = input.required<readonly MyReservation[]>();
   readonly namespace = input.required<string>();
   readonly showChange = input(false);
+  readonly pending = input(false);
   readonly hasMore = input(false);
   readonly loading = input(false);
   readonly failed = input(false);
