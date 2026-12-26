@@ -15,7 +15,9 @@ public readonly struct Result
     public bool IsFailure => !IsSuccess;
 
     public Error Error =>
-        IsFailure ? error! : throw new InvalidOperationException("A successful result has no error.");
+        IsSuccess
+            ? throw new InvalidOperationException("A successful result has no error.")
+            : error ?? throw new InvalidOperationException("The result was never initialized.");
 
     public static Result Success() => new(true, null);
 
@@ -28,7 +30,7 @@ public readonly struct Result
     public static implicit operator Result(Error error) => Failure(error);
 
     public TResult Match<TResult>(Func<TResult> onSuccess, Func<Error, TResult> onFailure) =>
-        IsSuccess ? onSuccess() : onFailure(error!);
+        IsSuccess ? onSuccess() : onFailure(Error);
 }
 
 public readonly struct Result<T>
@@ -51,7 +53,9 @@ public readonly struct Result<T>
         IsSuccess ? value! : throw new InvalidOperationException("A failed result has no value.");
 
     public Error Error =>
-        IsFailure ? error! : throw new InvalidOperationException("A successful result has no error.");
+        IsSuccess
+            ? throw new InvalidOperationException("A successful result has no error.")
+            : error ?? throw new InvalidOperationException("The result was never initialized.");
 
     public static Result<T> Success(T value) => new(true, value, null);
 
@@ -62,5 +66,5 @@ public readonly struct Result<T>
     public static implicit operator Result<T>(Error error) => Failure(error);
 
     public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<Error, TResult> onFailure) =>
-        IsSuccess ? onSuccess(value!) : onFailure(error!);
+        IsSuccess ? onSuccess(value!) : onFailure(Error);
 }

@@ -32,6 +32,24 @@ public class ResultTests
     }
 
     [Fact]
+    public void A_result_that_was_never_initialized_says_so()
+    {
+        Result result = default;
+
+        Should.Throw<InvalidOperationException>(() => result.Error).Message.ShouldBe("The result was never initialized.");
+        Should.Throw<InvalidOperationException>(() => result.Match(() => "ok", _ => "err")).Message.ShouldBe("The result was never initialized.");
+    }
+
+    [Fact]
+    public void A_result_of_a_value_that_was_never_initialized_says_so()
+    {
+        Result<int> result = default;
+
+        Should.Throw<InvalidOperationException>(() => result.Error).Message.ShouldBe("The result was never initialized.");
+        Should.Throw<InvalidOperationException>(() => result.Match(_ => "ok", _ => "err")).Message.ShouldBe("The result was never initialized.");
+    }
+
+    [Fact]
     public void Match_selects_the_branch()
     {
         Result<int> success = 10;
