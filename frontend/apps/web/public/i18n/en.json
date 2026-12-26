@@ -153,6 +153,8 @@
       "emailInvalid": "A valid work email is required.",
       "roleRequired": "Please choose a role.",
       "passwordRequired": "An initial password is required.",
+      "passwordTooShort": "The initial password must have at least {{length}} characters.",
+      "showPassword": "Show password",
       "started": "{{name}} was hired. Their login is being provisioned — they can sign in once it is ready.",
       "invalid": "Please check the details and try again.",
       "error": "We could not complete the hire. Please try again."

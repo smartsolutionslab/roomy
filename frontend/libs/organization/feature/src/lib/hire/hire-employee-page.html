@@ -35,22 +35,38 @@
       />
 
       <roomy-form-field [label]="translate('organization.hire.passwordLabel')">
-        <input type="password" formControlName="initialPassword" autocomplete="new-password" />
+        <input
+          [type]="passwordShown() ? 'text' : 'password'"
+          formControlName="initialPassword"
+          autocomplete="new-password"
+          autocapitalize="off"
+          spellcheck="false"
+        />
       </roomy-form-field>
+      <button
+        roomyButton
+        type="button"
+        class="hire__show-password"
+        [attr.aria-pressed]="passwordShown()"
+        (click)="togglePassword()"
+      >
+        {{ translate('organization.hire.showPassword') }}
+      </button>
       <roomy-field-error
         [show]="attempted() && hireForm.controls.initialPassword.invalid"
-        [message]="translate('organization.hire.passwordRequired')"
+        [message]="translate(passwordErrorKey(), { length: minimumPasswordLength })"
       />
-      <roomy-field-error [show]="invalid()" [message]="translate('organization.hire.invalid')" />
-      <roomy-field-error [show]="failed()" [message]="translate('organization.hire.error')" />
 
-      <button roomyButton variant="accent" type="submit">
+      @if (hiring.errorKey(); as key) {
+      <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+      }
+      <button roomyButton variant="accent" type="submit" [disabled]="hiring.pending()">
         {{ translate('organization.hire.submit') }}
       </button>
     </form>
 
-    @if (hiredName(); as name) {
-    <roomy-message>{{ translate('organization.hire.started', { name: name }) }}</roomy-message>
-    }
+    <roomy-message>
+      @if (hiring.result(); as message) { {{ translate(message.key, message.params) }} }
+    </roomy-message>
   </section>
 </ng-container>

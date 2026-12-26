@@ -6,8 +6,7 @@ import { map } from 'rxjs/operators';
 
 import { toDirectoryEmployee } from './directory-employee';
 import type { DirectoryEmployee } from './directory-employee';
-import { toHiredEmployee } from './employee';
-import type { HireEmployeeDetails, HiredEmployee } from './employee';
+import type { HireEmployeeDetails } from './employee';
 import { ApiConfiguration, hireEmployee, listEmployees } from './generated';
 
 @Injectable({ providedIn: 'root' })
@@ -23,9 +22,9 @@ export class EmployeesGateway {
   }
 
   // Resolves on 202: the employee is recorded and provisioning has started; convergence is async and not observed here.
-  hire(details: HireEmployeeDetails): Observable<HiredEmployee> {
+  hire(details: HireEmployeeDetails): Observable<void> {
     return hireEmployee(this.http, this.config.rootUrl, { body: details }).pipe(
-      map((response) => toHiredEmployee(response.body)),
+      map(() => undefined),
     );
   }
 }

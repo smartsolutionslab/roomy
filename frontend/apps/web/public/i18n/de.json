@@ -153,6 +153,8 @@
       "emailInvalid": "Eine gültige Arbeits-E-Mail ist erforderlich.",
       "roleRequired": "Bitte wählen Sie eine Rolle.",
       "passwordRequired": "Ein initiales Passwort ist erforderlich.",
+      "passwordTooShort": "Das initiale Passwort muss mindestens {{length}} Zeichen haben.",
+      "showPassword": "Passwort anzeigen",
       "started": "{{name}} wurde eingestellt. Der Zugang wird bereitgestellt — die Anmeldung ist möglich, sobald er bereit ist.",
       "invalid": "Bitte überprüfen Sie die Angaben und versuchen Sie es erneut.",
       "error": "Die Einstellung konnte nicht abgeschlossen werden. Bitte erneut versuchen."

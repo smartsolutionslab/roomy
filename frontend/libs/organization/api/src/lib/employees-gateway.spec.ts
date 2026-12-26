@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import type { Page } from '@roomy/shared-data-access';
 
 import type { DirectoryEmployee } from './directory-employee';
-import type { HiredEmployee } from './employee';
 import { EmployeesGateway } from './employees-gateway';
 
 describe('EmployeesGateway', () => {
@@ -71,8 +70,8 @@ describe('EmployeesGateway', () => {
     );
   });
 
-  it('maps the 202 response to a branded hired-employee view model', () => {
-    let received: HiredEmployee | undefined;
+  it('says nothing about the account, which is still being provisioned', () => {
+    const received = vi.fn();
 
     gateway
       .hire({
@@ -81,7 +80,7 @@ describe('EmployeesGateway', () => {
         role: 'Administrator',
         initialPassword: 'first-password',
       })
-      .subscribe((hired) => (received = hired));
+      .subscribe(received);
 
     httpController.expectOne('/employees').flush(
       {
@@ -92,11 +91,7 @@ describe('EmployeesGateway', () => {
       { status: 202, statusText: 'Accepted' },
     );
 
-    expect(received).toEqual({
-      employeeId: '0199a0b0-0000-7000-8000-0000000000aa',
-      userId: '0199a0b0-0000-7000-8000-0000000000bb',
-      state: 'Provisioning',
-    });
+    expect(received).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 
   it('carries the chosen administrator role in the request body', () => {
