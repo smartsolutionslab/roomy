@@ -1,37 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { ModuleWithProviders } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Translation, TranslocoTestingModule } from '@jsverse/transloco';
 
-// Test-only Transloco setup for this library's components. It carries just the keys the shared UI
-// primitives use, so the library's specs stay independent of the app's global translation files
-// (importing those would cross the context:web boundary). Excluded from the library build. Kept in key
-// parity with apps/web/public/i18n/{en,de}.json under shared.list.
-const english = {
-  shared: {
-    list: {
-      loadMore: 'Load more',
-      loading: 'Loading…',
-      endOfList: 'End of list',
-      loadMoreError: 'We could not load more entries.',
-      retry: 'Try again',
-    },
-  },
-};
+const appTexts = resolve(import.meta.dirname, '../../../../../apps/web/public/i18n');
 
-const german = {
-  shared: {
-    list: {
-      loadMore: 'Mehr laden',
-      loading: 'Wird geladen…',
-      endOfList: 'Ende der Liste',
-      loadMoreError: 'Weitere Einträge konnten nicht geladen werden.',
-      retry: 'Erneut versuchen',
-    },
-  },
-};
+// Only the scopes of this library, so that a component using a text of another one fails its test.
+function textsIn(language: 'en' | 'de'): Translation {
+  const { shared } = JSON.parse(readFileSync(resolve(appTexts, `${language}.json`), 'utf8'));
+  return { shared: { list: shared.list } };
+}
 
 export function importSharedUiTestTransloco(): ModuleWithProviders<TranslocoTestingModule> {
   return TranslocoTestingModule.forRoot({
-    langs: { en: english, de: german },
+    langs: { en: textsIn('en'), de: textsIn('de') },
     translocoConfig: {
       availableLangs: ['en', 'de'],
       defaultLang: 'en',
