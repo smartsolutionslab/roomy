@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionService } from '@roomy/shared-data-access';
-import { NavigationService } from '@roomy/shared-feature';
+import { NavigationService, currentPageLoginUrl } from '@roomy/shared-feature';
 import { Card, Icon, RoomyLogo } from '@roomy/shared-ui';
 
 @Component({
@@ -18,4 +18,5 @@ export class Home {
 
   protected readonly currentUser = this.session.currentUser;
   protected readonly navItems = this.navigation.items;
+  protected readonly loginUrl = currentPageLoginUrl();
 }

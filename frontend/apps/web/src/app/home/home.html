@@ -28,7 +28,7 @@
       <p class="hero__eyebrow">{{ translate('home.hero.eyebrow') }}</p>
       <h1 class="hero__title">{{ translate('home.hero.title') }}</h1>
       <p class="hero__subtitle">{{ translate('home.hero.subtitle') }}</p>
-      <a class="hero__cta" href="/bff/login?returnUrl=/">{{ translate('shell.signIn') }}</a>
+      <a class="hero__cta" [href]="loginUrl()">{{ translate('shell.signIn') }}</a>
     </div>
   </section>
   }
