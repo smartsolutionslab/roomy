@@ -172,6 +172,7 @@ describe('App shell', () => {
     await fixture.whenStable();
 
     expect(screen.getByText('Booking rooms has never been this easy.')).toBeTruthy();
+    expect(document.documentElement.lang).toBe('en');
   });
 
   it('offers a sign-in link when there is no session', async () => {
