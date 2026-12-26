@@ -14,21 +14,11 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.ToTable(TableName);
 
-        builder.Ignore(user => user.DomainEvents);
-
         builder.HasKey(user => user.Identifier);
 
-        builder.Property(user => user.Identifier)
-            .HasConversion(identifier => identifier.Value, value => UserIdentifier.From(value))
-            .ValueGeneratedNever();
+        builder.Property(user => user.Email).IsRequired();
 
-        builder.Property(user => user.Email)
-            .HasConversion(email => email.Value, value => Email.From(value))
-            .IsRequired();
-
-        builder.Property(user => user.DisplayName)
-            .HasConversion(displayName => displayName.Value, value => DisplayName.From(value))
-            .IsRequired();
+        builder.Property(user => user.DisplayName).IsRequired();
 
         builder.Property(user => user.Role)
             .HasColumnName("IsAdministrator")
@@ -41,9 +31,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasConversion<string>()
             .IsRequired();
 
-        builder.Property(user => user.KeycloakSubjectIdentifier)
-            .HasConversion(subject => subject.Value, value => KeycloakSubjectIdentifier.From(value))
-            .IsRequired();
+        builder.Property(user => user.KeycloakSubjectIdentifier).IsRequired();
 
         builder.HasIndex(user => user.Email)
             .IsUnique()
