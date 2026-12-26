@@ -218,6 +218,8 @@
       "searchPlaceholder": "Type a name",
       "searching": "Searching for employees…",
       "noMatches": "No employees match your search.",
+      "listed": "Employees listed: {{count}}",
+      "listedWithMore": "Employees listed: {{count}}, more available",
       "employeeLabel": "Employee",
       "loading": "Loading…",
       "loadError": "We could not load the employees.",

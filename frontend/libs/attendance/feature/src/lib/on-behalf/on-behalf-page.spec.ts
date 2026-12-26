@@ -11,7 +11,7 @@ import {
   roomId,
 } from '@roomy/attendance-api';
 import type { Page } from '@roomy/shared-data-access';
-import { render, screen, waitFor } from '@testing-library/angular';
+import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
@@ -288,6 +288,61 @@ describe('OnBehalfPage', () => {
     expect(await screen.findByText('No employees match your search.')).toBeTruthy();
     // The search box stays so the query can be refined or cleared.
     expect(screen.getByRole('combobox', { name: 'Employee' })).toBeTruthy();
+  });
+
+  describe('when a search has more matches than one page', () => {
+    // jsdom has no layout, so every scroll event is one at the end of the list.
+    async function searchAndScroll(nextPages: Observable<Page<Employee>>[]) {
+      const user = userEvent.setup();
+      const requests: { query?: string; cursor?: string }[] = [];
+      await renderPage({
+        employees: (query, cursor) => {
+          if (!query) return of(page([ada]));
+          requests.push({ query, cursor });
+          return cursor === undefined
+            ? of(page([hannah], 'cursor-2'))
+            : (nextPages.shift() ?? of(page<Employee>([])));
+        },
+      });
+      await user.type(await screen.findByRole('combobox', { name: 'Employee' }), 'han');
+      await screen.findByRole('option', { name: 'Hannah' });
+      expect(screen.getByText('Employees listed: 1, more available')).toBeTruthy();
+      fireEvent.scroll(screen.getByRole('listbox'));
+      return { user, requests };
+    }
+
+    it('appends the next matches while the list is scrolled and announces the count', async () => {
+      const { requests } = await searchAndScroll([
+        of(page([{ id: employeeId('e3'), name: 'Johanna' }])),
+      ]);
+
+      expect(await screen.findByRole('option', { name: 'Johanna' })).toBeTruthy();
+      expect(screen.getAllByRole('option').map((option) => option.textContent.trim())).toEqual([
+        'Hannah',
+        'Johanna',
+      ]);
+      expect(screen.getByText('Employees listed: 2')).toBeTruthy();
+      expect(requests).toEqual([
+        { query: 'han', cursor: undefined },
+        { query: 'han', cursor: 'cursor-2' },
+      ]);
+    });
+
+    it('repeats a failed page only on Try again', async () => {
+      const { user, requests } = await searchAndScroll([
+        throwError(() => new Error('offline')),
+        of(page([{ id: employeeId('e3'), name: 'Johanna' }])),
+      ]);
+      await screen.findByText('We could not load the employees.');
+
+      fireEvent.scroll(screen.getByRole('listbox'));
+      expect(requests).toHaveLength(2);
+
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByRole('option', { name: 'Johanna' })).toBeTruthy();
+      expect(requests.at(-1)).toEqual({ query: 'han', cursor: 'cursor-2' });
+    });
   });
 
   describe('while a search is in flight', () => {
