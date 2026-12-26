@@ -19,8 +19,19 @@ public sealed class HireEmployeeHandler(
         var company = await companies.GetSeededAsync(cancellationToken);
         if (company.IsFailure) return company.Error;
 
+        var initialCredential = credentialEncryptor.Encrypt(initialPassword);
+        var existing = await employees.GetByWorkEmailAsync(email, cancellationToken);
+        if (existing.IsSuccess)
+        {
+            var rehiring = existing.Value.HireAgain(name, role, initialCredential);
+            if (rehiring.IsFailure) return rehiring.Error;
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            return new HiredEmployee(existing.Value.Identifier, existing.Value.UserIdentifier);
+        }
+
         var user = UserIdentifier.New();
-        var employee = Employee.Hire(company.Value.Identifier, user, name, email, role, credentialEncryptor.Encrypt(initialPassword));
+        var employee = Employee.Hire(company.Value.Identifier, user, name, email, role, initialCredential);
 
         await employees.AddAsync(employee, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

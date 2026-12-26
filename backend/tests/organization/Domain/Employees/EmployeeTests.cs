@@ -140,6 +140,50 @@ public sealed class EmployeeTests
     }
 
     [Fact]
+    public void Hiring_a_failed_employee_again_takes_over_the_new_details_and_requests_provisioning_for_the_same_employee()
+    {
+        var user = UserIdentifier.New();
+        var employee = Hire(user);
+        var identifier = employee.Identifier;
+        employee.FailProvisioning(ProvisioningFailureReason.PasswordRejected);
+        employee.ClearDomainEvents();
+
+        var result = employee.HireAgain(EmployeeName.From("Grace Hopper"), EmployeeRole.Administrator, EncryptedCredential.From("fresh-credential"));
+
+        result.IsSuccess.ShouldBeTrue();
+        employee.State.ShouldBe(ProvisioningState.Provisioning);
+        employee.FailureReason.ShouldBeNull();
+        employee.DomainEvents.ShouldHaveSingleItem().ShouldBe(new EmployeeHired(
+            identifier,
+            company,
+            user,
+            EmployeeName.From("Grace Hopper"),
+            WorkEmail.From("ada@example.com"),
+            EmployeeRole.Administrator,
+            EncryptedCredential.From("fresh-credential")));
+    }
+
+    [Theory]
+    [InlineData(ProvisioningState.Provisioning)]
+    [InlineData(ProvisioningState.Active)]
+    public void Hiring_an_employee_again_who_has_not_failed_is_a_conflict_and_changes_nothing(ProvisioningState state)
+    {
+        var employee = Hire();
+        if (state == ProvisioningState.Active) employee.CompleteProvisioning();
+        employee.ClearDomainEvents();
+
+        var result = employee.HireAgain(EmployeeName.From("Grace Hopper"), EmployeeRole.Administrator, EncryptedCredential.From("fresh-credential"));
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.email_taken");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        employee.State.ShouldBe(state);
+        employee.Name.ShouldBe(EmployeeName.From("Ada Lovelace"));
+        employee.Role.ShouldBe(EmployeeRole.Employee);
+        employee.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Resuming_a_provisioning_employee_re_raises_employee_hired()
     {
         var user = UserIdentifier.New();

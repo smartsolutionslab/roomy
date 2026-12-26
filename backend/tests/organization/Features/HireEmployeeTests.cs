@@ -19,7 +19,7 @@ public sealed class HireEmployeeTests
     public async Task Hiring_records_a_provisioning_employee_under_the_seeded_company_and_commits()
     {
         var saved = new List<Employee>();
-        var employees = Substitute.For<IEmployeeRepository>();
+        var employees = Without(WorkEmail.From("ada@example.com"));
         _ = employees.AddAsync(Arg.Do<Employee>(saved.Add), Arg.Any<CancellationToken>());
         var unitOfWork = Substitute.For<IUnitOfWork>();
         var handler = new HireEmployeeHandler(SeededCompany(), employees, EncryptingTo("encrypted-pw"), unitOfWork);
@@ -41,6 +41,53 @@ public sealed class HireEmployeeTests
         employee.DomainEvents.OfType<EmployeeHired>().ShouldHaveSingleItem()
             .InitialCredential.ShouldBe(EncryptedCredential.From("encrypted-pw"));
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Hiring_with_the_email_of_a_failed_employee_starts_a_new_attempt_for_them_with_the_new_details()
+    {
+        var failed = Hire();
+        failed.FailProvisioning(ProvisioningFailureReason.PasswordRejected);
+        failed.ClearDomainEvents();
+        var employees = Holding(failed);
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new HireEmployeeHandler(SeededCompany(), employees, EncryptingTo("encrypted-new-pw"), unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new HireEmployee(EmployeeName.From("Ada Lovelace"), failed.Email, EmployeeRole.Administrator, "new-pw"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(new HiredEmployee(failed.Identifier, failed.UserIdentifier));
+        failed.State.ShouldBe(ProvisioningState.Provisioning);
+        var hired = failed.DomainEvents.OfType<EmployeeHired>().ShouldHaveSingleItem();
+        hired.Name.ShouldBe(EmployeeName.From("Ada Lovelace"));
+        hired.Role.ShouldBe(EmployeeRole.Administrator);
+        hired.InitialCredential.ShouldBe(EncryptedCredential.From("encrypted-new-pw"));
+        await employees.DidNotReceive().AddAsync(Arg.Any<Employee>(), Arg.Any<CancellationToken>());
+        await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(ProvisioningState.Provisioning)]
+    [InlineData(ProvisioningState.Active)]
+    public async Task Hiring_with_the_email_of_an_employee_who_has_not_failed_is_a_conflict_and_nothing_is_persisted(ProvisioningState state)
+    {
+        var existing = Hire();
+        if (state == ProvisioningState.Active) existing.CompleteProvisioning();
+        var employees = Holding(existing);
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new HireEmployeeHandler(SeededCompany(), employees, EncryptingTo("encrypted-pw"), unitOfWork);
+
+        var result = await handler.HandleAsync(
+            new HireEmployee(EmployeeName.From("Ada Lovelace"), existing.Email, EmployeeRole.Employee, "pw"),
+            TestContext.Current.CancellationToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.email_taken");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        await employees.DidNotReceive().AddAsync(Arg.Any<Employee>(), Arg.Any<CancellationToken>());
+        await unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -184,6 +231,21 @@ public sealed class HireEmployeeTests
             EmployeeName.From("Ada"),
             WorkEmail.From("ada@example.com"),
             EmployeeRole.Employee, EncryptedCredential.From("pw"));
+
+    private static IEmployeeRepository Holding(Employee employee)
+    {
+        var employees = Substitute.For<IEmployeeRepository>();
+        employees.GetByWorkEmailAsync(employee.Email, Arg.Any<CancellationToken>()).Returns(Result.Success(employee));
+        return employees;
+    }
+
+    private static IEmployeeRepository Without(WorkEmail email)
+    {
+        var employees = Substitute.For<IEmployeeRepository>();
+        employees.GetByWorkEmailAsync(email, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Employee>(Error.NotFound(EmployeeErrors.NotFoundCode, "No employee has that work email.")));
+        return employees;
+    }
 
     private static ICompanyRepository SeededCompany()
     {

@@ -78,6 +78,9 @@ public sealed class SagaStackFixture : IAsyncLifetime
         return (await RequestUserTokenAsync(username, password, cancellationToken)).Token is not null;
     }
 
+    public Task CreateKeycloakAccountAsync(string email, CancellationToken cancellationToken) =>
+        KeycloakAdmin.CreateUserAsync(email, cancellationToken);
+
     public async Task<Employee> WaitForTerminalStateAsync(Guid employeeId, string email, CancellationToken cancellationToken)
     {
         var deadlineAt = DateTimeOffset.UtcNow + TimeSpan.FromMinutes(2);

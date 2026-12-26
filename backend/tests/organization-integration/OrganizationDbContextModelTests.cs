@@ -29,7 +29,7 @@ public sealed class OrganizationDbContextModelTests
     }
 
     [Fact]
-    public void Enforces_unique_office_and_room_names_with_indexes()
+    public void Enforces_unique_names_and_work_emails_with_indexes()
     {
         using var context = BuildContext();
 
@@ -41,6 +41,7 @@ public sealed class OrganizationDbContextModelTests
 
         uniqueIndexNames.ShouldContain("ux_offices_company_identifier_name");
         uniqueIndexNames.ShouldContain("ux_rooms_office_identifier_name");
+        uniqueIndexNames.ShouldContain("ux_employees_email");
     }
 
     [Fact]

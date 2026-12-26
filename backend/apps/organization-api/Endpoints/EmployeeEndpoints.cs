@@ -16,7 +16,8 @@ public static class EmployeeEndpoints
             .RequireAdministrator()
             .WithName("HireEmployee")
             .Produces<Response.HiredEmployee>(StatusCodes.Status202Accepted)
-            .ProducesError(StatusCodes.Status400BadRequest);
+            .ProducesError(StatusCodes.Status400BadRequest)
+            .ProducesError(StatusCodes.Status409Conflict);
         endpoints.MapGet("/employees", ListEmployeesAsync)
             .RequireAdministrator()
             .WithName("ListEmployees")
