@@ -43,7 +43,7 @@ attendance for colleagues who cannot do it themselves.
 
 3. **Cancel on behalf**
    - GIVEN an administrator viewing an employee's upcoming reservation
-   - WHEN they cancel it
+   - WHEN they cancel it and confirm the question that follows (spec 054)
    - THEN the reservation is removed and the place is freed
 
 4. **The same booking rules apply**
