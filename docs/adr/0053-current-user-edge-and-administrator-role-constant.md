@@ -100,3 +100,10 @@ architecture layer rules.
   are a separate, smaller auth-claims dedup — out of scope here, noted for a later slice.
 - csharp.md and CLAUDE.md record the "read the caller at the edge via `CurrentUser`; one
   `RoomyRoles` constant" convention.
+
+## Update (050, `RoomyRoles` moves to `infrastructure-authentication`)
+
+The Keycloak adapter of identity assigns the same realm roles that the hosts check, and it kept its own copies of the
+names. `RoomyRoles` now lives in `infrastructure-authentication`, next to the code that reads realm roles from a token,
+and also names the `employee` role. `web-http` already references that library, so the rule of one constant is
+unchanged; an infrastructure library does not have to depend on `web-http` for a role name.

@@ -58,3 +58,9 @@ on a claim that is not valid JSON. ADR-0053 noted the duplicate as a follow-up. 
 by the API hosts only" above: the library is referenced by the API hosts and the gateway. The gateway does not
 call `AddKeycloakJwtBearer`; it keeps its own cookie and OIDC setup. The library still has no messaging or EF
 dependency. Its role tests moved from the identity integration suite into its own test project.
+
+## Update (050, identity infrastructure uses the shared Keycloak settings)
+
+`KeycloakAdminConfiguration` in identity infrastructure read the Keycloak address and realm with its own copy of the
+rules. It now calls `ReadKeycloak` and adds only the admin credentials, and it uses the shared `RoomyRoles`. So
+`infrastructure-authentication` is also referenced by `Roomy.Identity.Infrastructure`, and through it by `dev-seeder`.
