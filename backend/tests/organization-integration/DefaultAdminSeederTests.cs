@@ -2,6 +2,7 @@ using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Api.Seeding;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
+using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
@@ -16,40 +17,77 @@ public sealed class DefaultAdminSeederTests
         InitialPassword = "DevAdmin.23456",
     };
 
+    private readonly RecordingHire hire = new();
+    private readonly Recording<RetryEmployeeProvisioning> retry = new();
+    private readonly Recording<ResumeEmployeeProvisioning> resume = new();
+
     [Fact]
     public async Task Hires_the_default_admin_as_an_administrator_when_absent()
     {
-        var hire = new RecordingHire();
-        var retry = new RecordingRetry();
-
-        await new DefaultAdminSeeder(new StubEmployees(exists: false), hire, retry, Options())
-            .SeedAsync(TestContext.Current.CancellationToken);
+        await SeedAsync(new StubEmployees(admin: null));
 
         hire.Calls.ShouldBe(1);
         hire.Last.ShouldNotBeNull();
         hire.Last.Role.ShouldBe(EmployeeRole.Administrator);
         hire.Last.Email.Value.ShouldBe("admin@roomy.local");
         hire.Last.Name.Value.ShouldBe("Default Admin");
-        retry.Calls.ShouldBe(0);
+        retry.Command.ShouldBeNull();
+        resume.Command.ShouldBeNull();
     }
 
     [Fact]
-    public async Task Re_drives_provisioning_when_the_admin_already_exists()
+    public async Task Resumes_provisioning_when_the_admin_is_still_provisioning()
     {
-        var hire = new RecordingHire();
-        var retry = new RecordingRetry();
+        await SeedAsync(new StubEmployees(Admin()));
 
-        await new DefaultAdminSeeder(new StubEmployees(exists: true), hire, retry, Options())
-            .SeedAsync(TestContext.Current.CancellationToken);
-
+        var command = resume.Command.ShouldNotBeNull();
+        command.Email.Value.ShouldBe("admin@roomy.local");
+        command.InitialPassword.ShouldBe("DevAdmin.23456");
         hire.Calls.ShouldBe(0);
-        retry.Calls.ShouldBe(1);
-        retry.Last.ShouldNotBeNull();
-        retry.Last.Email.Value.ShouldBe("admin@roomy.local");
-        retry.Last.InitialPassword.ShouldBe("DevAdmin.23456");
+        retry.Command.ShouldBeNull();
     }
 
-    private sealed class StubEmployees(bool exists) : IEmployeeRepository
+    [Fact]
+    public async Task Retries_provisioning_when_it_failed_for_the_admin()
+    {
+        var admin = Admin();
+        admin.FailProvisioning(ProvisioningFailureReason.ProviderError);
+
+        await SeedAsync(new StubEmployees(admin));
+
+        var command = retry.Command.ShouldNotBeNull();
+        command.Email.Value.ShouldBe("admin@roomy.local");
+        command.InitialPassword.ShouldBe("DevAdmin.23456");
+        hire.Calls.ShouldBe(0);
+        resume.Command.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Leaves_an_active_admin_alone()
+    {
+        var admin = Admin();
+        admin.CompleteProvisioning();
+
+        await SeedAsync(new StubEmployees(admin));
+
+        hire.Calls.ShouldBe(0);
+        retry.Command.ShouldBeNull();
+        resume.Command.ShouldBeNull();
+    }
+
+    private Task SeedAsync(IEmployeeRepository employees) =>
+        new DefaultAdminSeeder(employees, hire, retry, resume, Options()).SeedAsync(TestContext.Current.CancellationToken);
+
+    private static Employee Admin() =>
+        Employee.Hire(
+            CompanyIdentifier.New(),
+            UserIdentifier.New(),
+            EmployeeName.From("Default Admin"),
+            WorkEmail.From("admin@roomy.local"),
+            EmployeeRole.Administrator,
+            EncryptedCredential.From("first-credential"));
+
+    private sealed class StubEmployees(Employee? admin) : IEmployeeRepository
     {
         public Task AddAsync(Employee employee, CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -57,10 +95,12 @@ public sealed class DefaultAdminSeederTests
             throw new NotSupportedException();
 
         public Task<Result<Employee>> GetByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
+            Task.FromResult(admin is null
+                ? Result.Failure<Employee>(Error.NotFound("employee.not_found", "No employee has that work email."))
+                : Result.Success(admin));
 
         public Task<bool> ExistsByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>
-            Task.FromResult(exists);
+            throw new NotSupportedException();
     }
 
     private sealed class RecordingHire : ICommandHandler<HireEmployee, HiredEmployee>
@@ -76,15 +116,14 @@ public sealed class DefaultAdminSeederTests
         }
     }
 
-    private sealed class RecordingRetry : ICommandHandler<RetryEmployeeProvisioning>
+    private sealed class Recording<TCommand> : ICommandHandler<TCommand>
+        where TCommand : ICommand
     {
-        public int Calls { get; private set; }
-        public RetryEmployeeProvisioning? Last { get; private set; }
+        public TCommand? Command { get; private set; }
 
-        public Task<Result> HandleAsync(RetryEmployeeProvisioning command, CancellationToken cancellationToken)
+        public Task<Result> HandleAsync(TCommand command, CancellationToken cancellationToken)
         {
-            Calls++;
-            Last = command;
+            Command = command;
             return Task.FromResult(Result.Success());
         }
     }

@@ -38,7 +38,8 @@ public static class OrganizationInfrastructureServiceCollectionExtensions
             .AddScoped<ICommandHandler<HireEmployee, HiredEmployee>, HireEmployeeHandler>()
             .AddScoped<ICommandHandler<CompleteEmployeeProvisioning>, CompleteEmployeeProvisioningHandler>()
             .AddScoped<ICommandHandler<FailEmployeeProvisioning>, FailEmployeeProvisioningHandler>()
-            .AddScoped<ICommandHandler<RetryEmployeeProvisioning>, RetryEmployeeProvisioningHandler>();
+            .AddScoped<ICommandHandler<RetryEmployeeProvisioning>, RetryEmployeeProvisioningHandler>()
+            .AddScoped<ICommandHandler<ResumeEmployeeProvisioning>, ResumeEmployeeProvisioningHandler>();
 
         services.AddScoped<IInitialCredentialEncryptor, CredentialEncryptor>();
 

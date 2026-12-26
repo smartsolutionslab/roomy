@@ -57,7 +57,7 @@ public sealed class Employee : Aggregate
     {
         if (State == ProvisioningState.Active) return Result.Success();
 
-        if (State == ProvisioningState.Failed) return Error.Conflict("employee.terminal", "A failed employee cannot be activated.");
+        if (State == ProvisioningState.Failed) return EmployeeErrors.Terminal("A failed employee cannot be activated.");
 
         State = ProvisioningState.Active;
         return Result.Success();
@@ -67,7 +67,7 @@ public sealed class Employee : Aggregate
     {
         if (State == ProvisioningState.Failed) return Result.Success();
 
-        if (State == ProvisioningState.Active) return Error.Conflict("employee.terminal", "An active employee cannot be failed.");
+        if (State == ProvisioningState.Active) return EmployeeErrors.Terminal("An active employee cannot be failed.");
 
         State = ProvisioningState.Failed;
         FailureReason = reason;
@@ -76,10 +76,23 @@ public sealed class Employee : Aggregate
 
     public Result RetryProvisioning(EncryptedCredential initialCredential)
     {
-        if (State == ProvisioningState.Active) return Result.Success();
+        if (State != ProvisioningState.Failed) return EmployeeErrors.NotFailed;
 
         State = ProvisioningState.Provisioning;
         FailureReason = null;
+        RequestProvisioning(initialCredential);
+        return Result.Success();
+    }
+
+    public Result ResumeProvisioning(EncryptedCredential initialCredential)
+    {
+        if (State != ProvisioningState.Provisioning) return EmployeeErrors.Terminal("Provisioning has already finished for this employee.");
+
+        RequestProvisioning(initialCredential);
+        return Result.Success();
+    }
+
+    private void RequestProvisioning(EncryptedCredential initialCredential) =>
         RaiseDomainEvent(new EmployeeHired(
             Identifier,
             CompanyIdentifier,
@@ -88,6 +101,4 @@ public sealed class Employee : Aggregate
             Email,
             Role,
             initialCredential));
-        return Result.Success();
-    }
 }

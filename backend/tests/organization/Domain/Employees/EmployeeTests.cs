@@ -2,6 +2,7 @@ using Shouldly;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees.Events;
+using SmartSolutionsLab.Roomy.SharedKernel.Results;
 
 namespace SmartSolutionsLab.Roomy.Organization.Tests.Domain.Employees;
 
@@ -97,15 +98,90 @@ public sealed class EmployeeTests
     }
 
     [Fact]
-    public void Retrying_a_provisioning_employee_re_raises_employee_hired()
+    public void Retrying_a_failed_employee_returns_it_to_provisioning_and_re_raises()
     {
         var user = UserIdentifier.New();
         var employee = Hire(user);
+        employee.FailProvisioning(ProvisioningFailureReason.ProviderError);
         employee.ClearDomainEvents();
 
         employee.RetryProvisioning(EncryptedCredential.From("fresh-credential")).IsSuccess.ShouldBeTrue();
 
         employee.State.ShouldBe(ProvisioningState.Provisioning);
+        employee.FailureReason.ShouldBeNull();
+        ShouldRequestProvisioningAgain(employee, user);
+    }
+
+    [Fact]
+    public void Retrying_while_an_attempt_may_still_run_is_a_conflict_and_raises_nothing()
+    {
+        var employee = Hire();
+        employee.ClearDomainEvents();
+
+        var result = employee.RetryProvisioning(EncryptedCredential.From("fresh-credential"));
+
+        ShouldBeNotFailedConflict(result);
+        employee.State.ShouldBe(ProvisioningState.Provisioning);
+        employee.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Retrying_an_active_employee_is_a_conflict_and_raises_nothing()
+    {
+        var employee = Hire();
+        employee.CompleteProvisioning();
+        employee.ClearDomainEvents();
+
+        var result = employee.RetryProvisioning(EncryptedCredential.From("fresh-credential"));
+
+        ShouldBeNotFailedConflict(result);
+        employee.State.ShouldBe(ProvisioningState.Active);
+        employee.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Resuming_a_provisioning_employee_re_raises_employee_hired()
+    {
+        var user = UserIdentifier.New();
+        var employee = Hire(user);
+        employee.ClearDomainEvents();
+
+        employee.ResumeProvisioning(EncryptedCredential.From("fresh-credential")).IsSuccess.ShouldBeTrue();
+
+        employee.State.ShouldBe(ProvisioningState.Provisioning);
+        ShouldRequestProvisioningAgain(employee, user);
+    }
+
+    [Fact]
+    public void Resuming_an_active_employee_is_a_conflict_and_raises_nothing()
+    {
+        var employee = Hire();
+        employee.CompleteProvisioning();
+        employee.ClearDomainEvents();
+
+        var result = employee.ResumeProvisioning(EncryptedCredential.From("fresh-credential"));
+
+        result.Error.Code.ShouldBe("employee.terminal");
+        employee.State.ShouldBe(ProvisioningState.Active);
+        employee.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Resuming_a_failed_employee_is_a_conflict_and_raises_nothing()
+    {
+        var employee = Hire();
+        employee.FailProvisioning(ProvisioningFailureReason.EmailTaken);
+        employee.ClearDomainEvents();
+
+        var result = employee.ResumeProvisioning(EncryptedCredential.From("fresh-credential"));
+
+        result.Error.Code.ShouldBe("employee.terminal");
+        employee.State.ShouldBe(ProvisioningState.Failed);
+        employee.DomainEvents.ShouldBeEmpty();
+    }
+
+    private static void ShouldRequestProvisioningAgain(Employee employee, UserIdentifier user)
+    {
         var hired = employee.DomainEvents.OfType<EmployeeHired>().ShouldHaveSingleItem();
         hired.Employee.ShouldBe(employee.Identifier);
         hired.Company.ShouldBe(company);
@@ -116,31 +192,11 @@ public sealed class EmployeeTests
         hired.InitialCredential.Value.ShouldBe("fresh-credential");
     }
 
-    [Fact]
-    public void Retrying_a_failed_employee_returns_it_to_provisioning_and_re_raises()
+    private static void ShouldBeNotFailedConflict(Result result)
     {
-        var employee = Hire();
-        employee.FailProvisioning(ProvisioningFailureReason.ProviderError);
-        employee.ClearDomainEvents();
-
-        employee.RetryProvisioning(EncryptedCredential.From("fresh-pw")).IsSuccess.ShouldBeTrue();
-
-        employee.State.ShouldBe(ProvisioningState.Provisioning);
-        employee.FailureReason.ShouldBeNull();
-        employee.DomainEvents.OfType<EmployeeHired>().ShouldHaveSingleItem();
-    }
-
-    [Fact]
-    public void Retrying_an_already_active_employee_is_an_idempotent_no_op()
-    {
-        var employee = Hire();
-        employee.CompleteProvisioning();
-        employee.ClearDomainEvents();
-
-        employee.RetryProvisioning(EncryptedCredential.From("fresh-pw")).IsSuccess.ShouldBeTrue();
-
-        employee.State.ShouldBe(ProvisioningState.Active);
-        employee.DomainEvents.ShouldBeEmpty();
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("employee.not_failed");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
     }
 
     private static Employee Hire(UserIdentifier? user = null) =>
