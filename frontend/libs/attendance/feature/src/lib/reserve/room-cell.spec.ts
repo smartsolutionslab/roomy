@@ -43,7 +43,7 @@ describe('RoomCell', () => {
 
     expect(screen.getByText('A1')).toBeTruthy();
     expect(container.querySelector('roomy-usage-bar')).toBeNull();
-    expect((screen.getByRole('button', { name: /A1/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /A1/ }).hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('shows the free places and a usage bar when not full', async () => {
@@ -53,16 +53,30 @@ describe('RoomCell', () => {
 
     expect(screen.getByText('4 of 5 free')).toBeTruthy();
     expect(container.querySelector('roomy-usage-bar')).not.toBeNull();
-    expect((screen.getByRole('button', { name: /A1/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /A1/ }).hasAttribute('aria-disabled')).toBe(false);
   });
 
-  it('marks a full room as Full and disables it', async () => {
+  it('keeps a full room focusable and announces it as unavailable', async () => {
     await renderHost({
       availability: { roomId: room.id, occupied: 5, capacity: 5, isFull: true },
     });
 
-    expect(screen.getByText('Full')).toBeTruthy();
-    expect((screen.getByRole('button', { name: /A1/ }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.tab();
+
+    const tile = screen.getByRole('button', { name: /A1.*Full/ });
+    expect(document.activeElement).toBe(tile);
+    expect(tile.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('ignores a click and the keyboard on a full room', async () => {
+    const { fixture } = await renderHost({
+      availability: { roomId: room.id, occupied: 5, capacity: 5, isFull: true },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /A1/ }));
+    await userEvent.keyboard('{Enter} ');
+
+    expect(fixture.componentInstance.chosen).toBe(0);
   });
 
   it('reflects the selected state via aria-pressed', async () => {
