@@ -1,14 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
-using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Api;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
@@ -21,35 +17,21 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 {
     private readonly PostgresDatabaseFixture fixture;
     private readonly WebApplicationFactory<OrganizationApiHost> app;
-    private readonly CapturingOutbox outbox = new();
+    private readonly CapturingOutbox outbox = new(saveChanges: true);
 
     public EmployeeEndpointsTests(PostgresDatabaseFixture fixture)
     {
         this.fixture = fixture;
         SeedCompany(fixture);
 
-        app = new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:organization", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Company:Name", "Roomy Test Company");
-            webHost.UseSetting("DefaultAdmin:Email", "default-admin@roomy.test");
-            webHost.UseSetting("DefaultAdmin:DisplayName", "Default Admin");
-            webHost.UseSetting("DefaultAdmin:InitialPassword", "default-admin-password");
-            webHost.UseSetting("CredentialEncryption:ActiveKeyId", "test");
-            webHost.UseSetting("CredentialEncryption:Keys:test", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IHostedService>();
-                services.RemoveAll<IIntegrationEventOutbox>();
-                services.AddSingleton<IIntegrationEventOutbox>(outbox);
-                services.AddAuthentication(TestAuthHandler.SchemeName)
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseOrganizationSettings(fixture.ConnectionString)
+            .UseTestCredentialEncryption()
+            .WithoutHostedServices()
+            .WithTestAuthentication()
+            .ConfigureTestServices(services => services
+                .RemoveAll<IIntegrationEventOutbox>()
+                .AddSingleton<IIntegrationEventOutbox>(outbox)));
     }
 
     [Fact]
@@ -268,17 +250,7 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 
     private static HireDto Hire(string email) => new("Ada Lovelace", email, "Employee", "transient-pw");
 
-    private HttpClient ClientWithRoles(params string[] roles)
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        if (roles.Length > 0)
-        {
-            client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', roles));
-        }
-
-        return client;
-    }
+    private HttpClient ClientWithRoles(params string[] roles) => app.CreateClient().AuthenticateAs(Guid.NewGuid(), roles);
 
     private static void SeedCompany(PostgresDatabaseFixture fixture)
     {
@@ -290,20 +262,6 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 
         context.Add(Company.Create(CompanyName.From("Roomy Test Company")));
         context.SaveChanges();
-    }
-
-    private sealed class CapturingOutbox : IIntegrationEventOutbox
-    {
-        public List<IIntegrationEvent> Published { get; } = [];
-
-        public Task SaveAndPublishAsync(
-            DbContext context,
-            IReadOnlyCollection<IIntegrationEvent> integrationEvents,
-            CancellationToken cancellationToken)
-        {
-            Published.AddRange(integrationEvents);
-            return context.SaveChangesAsync(cancellationToken);
-        }
     }
 
     private sealed record HireDto(string DisplayName, string Email, string Role, string InitialPassword);

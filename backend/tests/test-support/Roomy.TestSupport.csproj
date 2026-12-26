@@ -7,16 +7,23 @@
   </PropertyGroup>
 
   <!--
-    Shared test utilities (context-agnostic): the test auth scheme, a fixed clock, date helpers, and the
-    Aspire-Postgres fixture mechanics. Deliberately a library (no test runner) and IsPackable=false, so it is
+    Shared test utilities (context-agnostic): the API test host settings and test auth scheme, the capturing outbox
+    and command handlers, the Keycloak admin client, a fixed clock, date helpers, and the Aspire-Postgres fixture
+    mechanics. Deliberately a library (no test runner) and IsPackable=false, so it is
     never discovered or run as a test assembly. Its namespace avoids the .Domain/.Application/.Infrastructure
     segments, so the architecture tests never select it (and it is not referenced by Roomy.ArchitectureTests).
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="xunit.v3.extensibility.core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../libs/application-contracts/src/Roomy.Application.Contracts.csproj" />
+    <ProjectReference Include="../../libs/infrastructure-messaging/src/Roomy.Infrastructure.Messaging.csproj" />
   </ItemGroup>
 
   <ItemGroup>

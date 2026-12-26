@@ -1,11 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Identity.Api;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
@@ -21,24 +16,10 @@ public sealed class AccountMeTests : IClassFixture<PostgresDatabaseFixture>, IDi
     public AccountMeTests(PostgresDatabaseFixture fixture)
     {
         this.fixture = fixture;
-        app = new WebApplicationFactory<IdentityApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:identity", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:AdminUsername", "admin");
-            webHost.UseSetting("Keycloak:AdminPassword", "admin");
-            webHost.UseSetting("DefaultAdmin:Email", "default-admin@roomy.test");
-            webHost.UseSetting("DefaultAdmin:DisplayName", "Default Admin");
-            webHost.UseSetting("DefaultAdmin:InitialPassword", "default-admin-password");
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IHostedService>()
-                    .AddAuthentication(TestAuthHandler.SchemeName)
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<IdentityApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseIdentitySettings(fixture.ConnectionString)
+            .WithoutHostedServices()
+            .WithTestAuthentication());
     }
 
     private async Task<KeycloakSubjectIdentifier> SeedActiveUserAsync(Email email, Role role)
@@ -52,12 +33,7 @@ public sealed class AccountMeTests : IClassFixture<PostgresDatabaseFixture>, IDi
         return subject;
     }
 
-    private HttpClient ClientForSubject(KeycloakSubjectIdentifier subject)
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, subject.Value.ToString());
-        return client;
-    }
+    private HttpClient ClientForSubject(KeycloakSubjectIdentifier subject) => app.CreateClient().AuthenticateAs(subject.Value);
 
     [Fact]
     public async Task Returns_the_administrator_projection_for_an_authenticated_admin()

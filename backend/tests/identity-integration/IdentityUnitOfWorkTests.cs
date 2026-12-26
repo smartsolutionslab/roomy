@@ -1,9 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
-using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Identity.Domain.Users;
 using SmartSolutionsLab.Roomy.Identity.Infrastructure.Persistence;
-using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Identity.IntegrationTests;
@@ -19,7 +17,7 @@ public sealed class IdentityUnitOfWorkTests
         var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee, KeycloakSubjectIdentifier.New());
         user.GrantAdministrator(occurredAt);
         context.Add(user);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
 
         await new IdentityUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -35,7 +33,7 @@ public sealed class IdentityUnitOfWorkTests
         await using var context = NewContext();
         var user = User.Register(Email.From("noop@example.com"), DisplayName.From("Noop"), Role.Employee, KeycloakSubjectIdentifier.New());
         context.Add(user);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
 
         await new IdentityUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt)).SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -49,7 +47,7 @@ public sealed class IdentityUnitOfWorkTests
         var user = User.Register(Email.From("ada@example.com"), DisplayName.From("Ada"), Role.Employee, KeycloakSubjectIdentifier.New());
         user.GrantAdministrator(occurredAt);
         context.Add(user);
-        var outbox = new CapturingOutbox();
+        var outbox = new CapturingOutbox(saveChanges: false);
         var unitOfWork = new IdentityUnitOfWork(context, outbox, new FixedTimeProvider(occurredAt));
 
         await unitOfWork.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -62,15 +60,4 @@ public sealed class IdentityUnitOfWorkTests
         new(new DbContextOptionsBuilder<IdentityDbContext>()
             .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
             .Options);
-
-    private sealed class CapturingOutbox : IIntegrationEventOutbox
-    {
-        public List<IIntegrationEvent> Published { get; } = [];
-
-        public Task SaveAndPublishAsync(DbContext context, IReadOnlyCollection<IIntegrationEvent> integrationEvents, CancellationToken cancellationToken)
-        {
-            Published.AddRange(integrationEvents);
-            return Task.CompletedTask;
-        }
-    }
 }
