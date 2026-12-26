@@ -15,7 +15,7 @@ public sealed class SagaStackFixture : IAsyncLifetime
 {
     private const string Realm = "roomy";
     private const string BffClientId = "roomy-bff";
-    private const string BffClientSecret = "dev-only-bff-secret-change-me";
+    private const string BffClientSecret = "saga-test-only-bff-secret";
     private const string MasterAdminUsername = "admin";
     private const string MasterAdminPassword = "admin-test-only-password";
 

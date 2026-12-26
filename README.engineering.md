@@ -78,6 +78,12 @@ Existing dev volumes need no reset for the move to Wolverine 7, EF Core 11 and N
 AppHost start, each API migrates its own Wolverine message store, and there is no new EF migration
 ([ADR-0069](docs/adr/0069-wolverine-7-ef-core-11-npgsql-11-in-lockstep.md)).
 
+The local credentials that must be the same in several places (demo password, credential encryption key, BFF client
+secret) are in `backend/apps/apphost/appsettings.Development.json`. Override one with `Parameters:<name>`, for example
+`dotnet user-secrets set "Parameters:demo-password" "<value>" --project backend/apps/apphost`. Keycloak imports the
+realm only into an empty volume, so after changing `bff-client-secret` remove the volume `roomy-keycloak-data`
+(this deletes the local accounts).
+
 ## Building, testing, and linting
 
 The quality gates below are what CI enforces on every pull request. Run them locally

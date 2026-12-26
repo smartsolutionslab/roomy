@@ -32,15 +32,21 @@ var keycloakUser = builder.AddParameter("keycloak-username", "admin", publishVal
 var keycloakPassword = builder.AddParameter(
     "keycloak-password", GeneratedSecret(), secret: true, persist: true);
 
-// Shared password for the seeded demo accounts (DefaultAdmin + seeded employees). A fixed, well-known
-// default so local sign-in is predictable; override per environment via the `demo-password` parameter.
-var demoPassword = builder.AddParameter("demo-password", "Test1234!", secret: true);
+// The next three have fixed development values in appsettings.Development.json, so a local start needs no setup.
+// Override them with `Parameters:<name>` (user secrets, environment variable or command line).
+
+// Shared password for the seeded demo accounts (DefaultAdmin + seeded employees), fixed so local sign-in is
+// predictable.
+var demoPassword = builder.AddParameter("demo-password", secret: true);
 
 // Shared AES-GCM key for encrypting the initial employee credential on the bus (ADR-0063): organization
 // encrypts before publishing and identity decrypts at the Keycloak call with the SAME key, so no plaintext
-// credential reaches the outbox, broker, or inbox. A fixed local-dev key; override per environment as a secret.
-var credentialEncryptionKey = builder.AddParameter(
-    "credential-encryption-key", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=", secret: true);
+// credential reaches the outbox, broker, or inbox.
+var credentialEncryptionKey = builder.AddParameter("credential-encryption-key", secret: true);
+
+// The gateway signs in to Keycloak with this secret, and the realm import gives it to the client. Keycloak imports a
+// realm only once, so a changed value needs a new Keycloak volume or the same change in Keycloak.
+var bffClientSecret = builder.AddParameter("bff-client-secret", secret: true);
 
 // The well-known seeded company id, shared by the attendance context and the dev seeder.
 const string SeedCompanyId = "0199a0b0-0000-7000-8000-000000000001";
@@ -49,6 +55,7 @@ var keycloak = builder.AddKeycloak("keycloak", adminUsername: keycloakUser, admi
     .WithDataVolume("roomy-keycloak-data")
     .WithContainerName("roomy-keycloak")
     .WithRealmImport("../gateway/keycloak")
+    .WithEnvironment("ROOMY_BFF_CLIENT_SECRET", bffClientSecret)
     .WithLifetime(ContainerLifetime.Persistent);
 
 builder.AddExecutable(
@@ -130,7 +137,7 @@ var gateway = builder.AddDotnetProject(
     .WithReference(keycloak)
     .WaitFor(keycloak)
     .WithEnvironment("Authentication__Keycloak__Authority", keycloak.GetEndpoint("http"))
-    .WithEnvironment("Authentication__Keycloak__ClientSecret", "dev-only-bff-secret-change-me")
+    .WithEnvironment("Authentication__Keycloak__ClientSecret", bffClientSecret)
     .WithReference(identityApi)
     .WaitFor(identityApi)
     .WithReference(organizationApi)

@@ -1,3 +1,4 @@
+using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,6 +69,38 @@ public sealed class AppHostCompositionTests
     }
 
     [Fact]
+    public async Task Keycloak_and_the_gateway_get_the_client_secret_from_one_parameter()
+    {
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(
+            ["--Parameters:bff-client-secret=overridden-secret"], TestContext.Current.CancellationToken);
+        await using var application = await builder.BuildAsync(TestContext.Current.CancellationToken);
+
+        var model = application.Services.GetRequiredService<DistributedApplicationModel>();
+        var secret = model.Resources.OfType<ParameterResource>().Single(parameter => parameter.Name == "bff-client-secret");
+
+        secret.Secret.ShouldBeTrue();
+        (await secret.GetValueAsync(TestContext.Current.CancellationToken)).ShouldBe("overridden-secret");
+        (await EnvironmentOfAsync(application, "keycloak"))["ROOMY_BFF_CLIENT_SECRET"].ShouldBeSameAs(secret);
+        (await EnvironmentOfAsync(application, "gateway"))["Authentication__Keycloak__ClientSecret"].ShouldBeSameAs(secret);
+    }
+
+    [Theory]
+    [InlineData("bff-client-secret")]
+    [InlineData("demo-password")]
+    [InlineData("credential-encryption-key")]
+    public async Task A_local_start_needs_no_setup_for_the_shared_credentials(string parameterName)
+    {
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(TestContext.Current.CancellationToken);
+        await using var application = await builder.BuildAsync(TestContext.Current.CancellationToken);
+
+        var model = application.Services.GetRequiredService<DistributedApplicationModel>();
+        var parameter = model.Resources.OfType<ParameterResource>().Single(candidate => candidate.Name == parameterName);
+
+        parameter.Secret.ShouldBeTrue();
+        (await parameter.GetValueAsync(TestContext.Current.CancellationToken)).ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
     public async Task Composes_a_scalar_reference_and_an_openapi_link_for_each_context_api()
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(TestContext.Current.CancellationToken);
@@ -97,5 +130,22 @@ public sealed class AppHostCompositionTests
             var api = model.Resources.Single(resource => resource.Name == apiName);
             api.Annotations.OfType<EndpointAnnotation>().ShouldContain(endpoint => endpoint.Name == "http");
         }
+    }
+
+    private static async Task<Dictionary<string, object>> EnvironmentOfAsync(DistributedApplication application, string resourceName)
+    {
+        var resource = application.Services.GetRequiredService<DistributedApplicationModel>().Resources
+            .Single(candidate => candidate.Name == resourceName);
+        var context = new EnvironmentCallbackContext(
+            application.Services.GetRequiredService<DistributedApplicationExecutionContext>(),
+            resource,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        foreach (var annotation in resource.Annotations.OfType<EnvironmentCallbackAnnotation>())
+        {
+            await annotation.Callback(context);
+        }
+
+        return context.EnvironmentVariables;
     }
 }
