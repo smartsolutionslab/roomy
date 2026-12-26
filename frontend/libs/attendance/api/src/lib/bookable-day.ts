@@ -33,11 +33,6 @@ export function isPastDay(date: string, today: string): boolean {
   return epochDay(date) < epochDay(today);
 }
 
-export function isBookable(date: string, today: string): boolean {
-  const offset = epochDay(date) - epochDay(today);
-  return offset >= 0 && offset <= BOOKING_WINDOW_DAYS && isWorkingDay(date);
-}
-
 export function bookableDaysFrom(today: string): string[] {
   const days: string[] = [];
   for (let offset = 0; offset <= BOOKING_WINDOW_DAYS; offset++) {
