@@ -29,6 +29,7 @@
     <ProjectReference Include="../../../libs/infrastructure-cryptography/src/Roomy.Infrastructure.Cryptography.csproj" />
     <ProjectReference Include="../../../libs/infrastructure-messaging/src/Roomy.Infrastructure.Messaging.csproj" />
     <ProjectReference Include="../../../libs/infrastructure-persistence/src/Roomy.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="../../../libs/service-defaults/Roomy.ServiceDefaults.csproj" />
     <ProjectReference Include="../../../libs/shared-kernel/src/Roomy.SharedKernel.csproj" />
     <ProjectReference Include="../../../libs/web-http/src/Roomy.Web.Http.csproj" />
   </ItemGroup>

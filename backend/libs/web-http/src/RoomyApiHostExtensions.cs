@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using SmartSolutionsLab.Roomy.Infrastructure.Authentication;
+using SmartSolutionsLab.Roomy.ServiceDefaults;
 
 namespace SmartSolutionsLab.Roomy.Web.Http;
 

@@ -26,6 +26,7 @@ rule and the related invariants on the .NET side — the counterpart to the Nx
   includes `Wolverine` — by `ApplicationContractsPurityTests`. See
   `InfrastructureMessagingConventionTests`.
 - No Roomy assembly anywhere references MediatR ("no MediatR", ADR-0005).
+- No Roomy library declares a type in a `Microsoft` namespace. See `NamespaceConventionTests`.
 
 **Convention-based** (by namespace, across every discovered assembly):
 

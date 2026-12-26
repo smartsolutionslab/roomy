@@ -6,6 +6,7 @@ using SmartSolutionsLab.Roomy.Infrastructure.Cryptography;
 using SmartSolutionsLab.Roomy.Infrastructure.Persistence.EfCore;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
+using SmartSolutionsLab.Roomy.ServiceDefaults;
 
 namespace SmartSolutionsLab.Roomy.DevSeeder;
 

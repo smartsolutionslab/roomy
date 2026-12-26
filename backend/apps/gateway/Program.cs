@@ -1,6 +1,7 @@
 using SmartSolutionsLab.Roomy.Gateway.Authentication;
 using SmartSolutionsLab.Roomy.Gateway.Bff;
 using SmartSolutionsLab.Roomy.Gateway.Proxy;
+using SmartSolutionsLab.Roomy.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 

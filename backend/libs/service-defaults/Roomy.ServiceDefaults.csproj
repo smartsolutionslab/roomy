@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <RootNamespace>SmartSolutionsLab.Roomy.ServiceDefaults</RootNamespace>
+    <AssemblyName>SmartSolutionsLab.Roomy.ServiceDefaults</AssemblyName>
     <IsAspireSharedProject>true</IsAspireSharedProject>
   </PropertyGroup>
 
