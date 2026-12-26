@@ -12,16 +12,8 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
     {
         builder.ToTable(TableName);
 
-        builder.Ignore(company => company.DomainEvents);
-
         builder.HasKey(company => company.Identifier);
 
-        builder.Property(company => company.Identifier)
-            .HasConversion(identifier => identifier.Value, value => CompanyIdentifier.From(value))
-            .ValueGeneratedNever();
-
-        builder.Property(company => company.Name)
-            .HasConversion(name => name.Value, value => CompanyName.From(value))
-            .IsRequired();
+        builder.Property(company => company.Name).IsRequired();
     }
 }

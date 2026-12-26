@@ -17,31 +17,19 @@ public sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
     {
         builder.ToTable(TableName);
 
-        builder.Ignore(office => office.DomainEvents);
         builder.Ignore(office => office.Capacity);
 
         builder.HasKey(office => office.Identifier);
 
-        builder.Property(office => office.Identifier)
-            .HasConversion(identifier => identifier.Value, value => OfficeIdentifier.From(value))
-            .ValueGeneratedNever();
+        builder.Property(office => office.CompanyIdentifier).IsRequired();
 
-        builder.Property(office => office.CompanyIdentifier)
-            .HasConversion(identifier => identifier.Value, value => CompanyIdentifier.From(value))
-            .IsRequired();
-
-        builder.Property(office => office.Name)
-            .HasConversion(name => name.Value, value => OfficeName.From(value))
-            .IsRequired();
+        builder.Property(office => office.Name).IsRequired();
 
         builder.Property(office => office.NameVersion)
-            .HasConversion(version => version.Value, value => NameVersion.From(value))
             .IsConcurrencyToken()
             .IsRequired();
 
-        builder.Property(office => office.Location)
-            .HasConversion(location => location.Value, value => Location.From(value))
-            .IsRequired();
+        builder.Property(office => office.Location).IsRequired();
 
         builder.HasIndex(office => new { office.CompanyIdentifier, office.Name })
             .IsUnique()
@@ -54,22 +42,13 @@ public sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
 
             room.HasKey(entity => entity.Identifier);
 
-            room.Property(entity => entity.Identifier)
-                .HasConversion(identifier => identifier.Value, value => RoomIdentifier.From(value))
-                .ValueGeneratedNever();
-
-            room.Property(entity => entity.Name)
-                .HasConversion(name => name.Value, value => RoomName.From(value))
-                .IsRequired();
+            room.Property(entity => entity.Name).IsRequired();
 
             room.Property(entity => entity.NameVersion)
-                .HasConversion(version => version.Value, value => NameVersion.From(value))
                 .IsConcurrencyToken()
                 .IsRequired();
 
-            room.Property(entity => entity.Capacity)
-                .HasConversion(capacity => capacity.Value, value => Capacity.From(value))
-                .IsRequired();
+            room.Property(entity => entity.Capacity).IsRequired();
 
             room.HasIndex(RoomOwnerForeignKey, nameof(Room.Name))
                 .IsUnique()
