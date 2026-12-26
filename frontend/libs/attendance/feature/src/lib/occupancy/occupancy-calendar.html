@@ -1,11 +1,16 @@
 <ng-container *transloco="let translate">
   <roomy-occupancy-shell
     [titleKey]="'attendance.calendar.title'"
-    [offices]="offices()"
-    [loadFailed]="loadFailed()"
-    (scopeChange)="onScope($event)"
+    [offices]="catalogue.offices()"
+    [loadFailed]="catalogue.loadFailed()"
+    [errorKey]="errorKey()"
+    (scopeChange)="scope.set($event)"
   >
-    @if (scope()) {
+    @if (canRetry()) {
+    <button roomyButton type="button" (click)="retry()">
+      {{ translate('shared.list.retry') }}
+    </button>
+    } @if (scope()) {
     <div class="calendar__nav">
       <button
         roomyButton
@@ -16,7 +21,7 @@
       >
         ‹
       </button>
-      <h2 class="calendar__month">{{ monthLabel() }}</h2>
+      <h2 #monthHeading tabindex="-1" class="calendar__month">{{ monthLabel() }}</h2>
       <button
         roomyButton
         type="button"
@@ -26,9 +31,12 @@
       >
         ›
       </button>
+      <roomy-message>
+        @if (loading()) { {{ translate('attendance.occupancy.loading') }} }
+      </roomy-message>
     </div>
 
-    <table class="calendar__grid">
+    <table class="calendar__grid" [attr.aria-busy]="loading()">
       <thead>
         <tr>
           @for (weekday of weekdayLabels(); track weekday) {
@@ -37,28 +45,28 @@
         </tr>
       </thead>
       <tbody>
-        @for (week of weeks(); track week[0]) {
+        @for (week of weeks(); track week[0].date) {
         <tr>
-          @for (date of week; track date) {
+          @for (cell of week; track cell.date) {
           <td
             class="calendar__cell"
-            [class.calendar__cell--outside]="!isSameMonth(date)"
-            [class.calendar__cell--mine]="isMine(date)"
-            [roomyHeat]="occupancyRatio(date)"
+            [class.calendar__cell--outside]="!cell.inMonth"
+            [class.calendar__cell--mine]="cell.mine"
+            [roomyHeat]="cell.fullness"
           >
-            @if (isSameMonth(date)) {
-            <span class="calendar__daynum">{{ dayNumber(date) }}</span>
-            @if (figureFor(date); as day) {
+            @if (cell.inMonth) {
+            <span class="calendar__daynum">{{ cell.dayNumber }}</span>
+            @if (cell.figure; as figure) {
             <span class="calendar__figure"
-              >{{ translate('attendance.calendar.occupied', { occupied: day.office.occupied,
-              capacity: day.office.capacity }) }}</span
+              >{{ translate('attendance.calendar.occupied', { occupied: figure.occupied, capacity:
+              figure.capacity }) }}</span
             >
             <roomy-usage-bar
               class="calendar__meter"
-              [occupied]="day.office.occupied"
-              [capacity]="day.office.capacity"
+              [occupied]="figure.occupied"
+              [capacity]="figure.capacity"
             />
-            } @if (isMine(date)) {
+            } @if (cell.mine) {
             <span class="calendar__mine" aria-hidden="true">★</span>
             <span class="roomy-visually-hidden">{{ translate('attendance.calendar.mine') }}</span>
             } }
