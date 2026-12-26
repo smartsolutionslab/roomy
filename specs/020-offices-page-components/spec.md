@@ -10,6 +10,9 @@ endpoint, contract, translation key, or icon. It splits the single 235-line `Off
 component into the page plus focused presentational children, establishing the pattern recorded in
 **ADR-0060**.
 
+> **Amended by spec 048:** each form belongs to the component that shows it, instead of the page (FR-4, FR-5 and the
+> component contracts below).
+
 ## Summary
 
 `OfficesPage` (`organization/feature/src/lib/offices/offices-page.ts`, 235 lines) is one smart
