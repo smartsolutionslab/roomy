@@ -190,7 +190,7 @@ extend the architecture decisions in ADR-0003 (Clean Architecture + DDD) and ADR
 - **Avoid nullable return types on repositories and services.** A contract never returns
   `T?` to mean "not found". Express a fetch that may miss as `Result<T>` (with
   `Error.NotFound` when absent), and a pure presence check as `Task<bool>`
-  (`ExistsByEmailAsync`) — so the caller handles absence explicitly instead of threading a
+  (`ExistsByWorkEmailAsync`) — so the caller handles absence explicitly instead of threading a
   null. A `Get…` that is expected to hit returns `Result<T>`; never a bare `T?`. The same
   applies to application services and ports (they already return `Result`/`Result<T>`).
 - Never leak `IQueryable` out of `infrastructure`.
