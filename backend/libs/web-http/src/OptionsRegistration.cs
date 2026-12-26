@@ -6,9 +6,6 @@ namespace SmartSolutionsLab.Roomy.Web.Http;
 
 public static class OptionsRegistration
 {
-    // Binds a configuration section to TOptions, validates its data annotations at startup, and also
-    // exposes the bound instance as a concrete singleton so endpoints/seeders can inject TOptions directly
-    // (the hosts consume the option type, not IOptions<TOptions>).
     public static IServiceCollection AddValidatedOptions<TOptions>(
         this IServiceCollection services,
         IConfiguration configuration,

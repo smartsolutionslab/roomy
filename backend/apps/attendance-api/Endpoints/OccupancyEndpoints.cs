@@ -30,7 +30,8 @@ public static class OccupancyEndpoints
         IQueryHandler<ViewOccupancy, IReadOnlyList<OccupancyView>> queryHandler,
         CancellationToken cancellationToken)
     {
-        if (officeId is null == roomId is null) throw new ArgumentException("Provide exactly one of officeId or roomId.");
+        var exactlyOneScopeProvided = officeId is null != roomId is null;
+        if (!exactlyOneScopeProvided) throw new ArgumentException("Provide exactly one of officeId or roomId.");
 
         var range = ResolveRange(from, to, clock);
 
@@ -47,8 +48,6 @@ public static class OccupancyEndpoints
         return result.ToOk(days => days.Select(day => day.ToResponse()));
     }
 
-    // Resolves the optional from/to query params into a validated range: defaults to today, defaults an
-    // open end to the start, and caps the span at MaxRangeDays.
     private static BookingDateRange ResolveRange(DateOnly? from, DateOnly? to, IBusinessClock clock)
     {
         var today = clock.Today.Value;

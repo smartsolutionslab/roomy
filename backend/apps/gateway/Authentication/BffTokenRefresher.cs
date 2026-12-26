@@ -21,7 +21,6 @@ public static class BffTokenRefresher
         var expiresAtValue = context.Properties.GetTokenValue(OidcTokenNames.ExpiresAt);
         if (expiresAtValue is null) return;
 
-
         if (!DateTimeOffset.TryParse(expiresAtValue, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var expiresAt))
         {
             return;
@@ -44,7 +43,7 @@ public static class BffTokenRefresher
         {
             Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["grant_type"] = OidcTokenNames.RefreshToken,
+                ["grant_type"] = GrantTypes.RefreshToken,
                 ["client_id"] = keycloak.ClientId,
                 ["client_secret"] = keycloak.ClientSecret,
                 [OidcTokenNames.RefreshToken] = refreshToken,
