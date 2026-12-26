@@ -19,6 +19,9 @@ public sealed record SearchTerm : IValueObject
 
         if (trimmed.Length > MaxLength) throw new ArgumentOutOfRangeException(nameof(value), $"The search term must be at most {MaxLength} characters.");
 
+        // PostgreSQL text cannot hold a NUL character: the query would fail with a 500.
+        if (trimmed.Contains('\0')) throw new ArgumentException("The search term must not contain a NUL character.", nameof(value));
+
         return new SearchTerm(trimmed);
     }
 
