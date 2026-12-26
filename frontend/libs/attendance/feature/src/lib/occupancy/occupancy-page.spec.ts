@@ -12,7 +12,7 @@ import {
 } from '@roomy/attendance-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
@@ -194,5 +194,57 @@ describe('OccupancyPage', () => {
     await user.click(await screen.findByRole('radio', { name: 'Munich' }));
 
     expect(await screen.findByText('That office or room is no longer available.')).toBeTruthy();
+  });
+
+  describe('while a load is running', () => {
+    async function renderWithPendingLoads() {
+      const user = userEvent.setup();
+      const responses: Subject<OccupancyDay[]>[] = [];
+      await renderPage([munich], {
+        occupancy: () => {
+          const response = new Subject<OccupancyDay[]>();
+          responses.push(response);
+          return response;
+        },
+      });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+      return { user, responses };
+    }
+
+    it('ignores the late response of an earlier selection', async () => {
+      const { user, responses } = await renderWithPendingLoads();
+      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+
+      responses[1].next([futureDay]);
+      responses[0].next([todayDay]);
+
+      expect(await screen.findByText('Office: 2 of 13 occupied')).toBeTruthy();
+      expect(screen.queryByText('Office: 9 of 13 occupied')).toBeNull();
+    });
+
+    it('announces the load instead of showing the figures of the previous selection', async () => {
+      const { user, responses } = await renderWithPendingLoads();
+      expect(screen.getByText('Loading…').closest('[role="status"]')).not.toBeNull();
+      responses[0].next([todayDay]);
+      expect(await screen.findByText('Office: 9 of 13 occupied')).toBeTruthy();
+      expect(screen.queryByText('Loading…')).toBeNull();
+
+      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+
+      expect(await screen.findByText('Loading…')).toBeTruthy();
+      expect(screen.queryByText('Office: 9 of 13 occupied')).toBeNull();
+    });
+
+    it('recovers from a failed load with the next selection', async () => {
+      const { user, responses } = await renderWithPendingLoads();
+      responses[0].error(new HttpErrorResponse({ status: 503 }));
+      expect(await screen.findByText('We could not load the occupancy.')).toBeTruthy();
+
+      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+      responses[1].next([todayDay]);
+
+      expect(await screen.findByText('Office: 9 of 13 occupied')).toBeTruthy();
+      expect(screen.queryByText('We could not load the occupancy.')).toBeNull();
+    });
   });
 });

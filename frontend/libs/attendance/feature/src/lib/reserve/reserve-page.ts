@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -26,8 +27,10 @@ import {
 } from '@roomy/attendance-api';
 import { type ResultMessage } from '@roomy/shared-data-access';
 import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
+import { map } from 'rxjs';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { latestLoad } from '../latest-load';
 import { localizedDates } from '../localized-dates';
 import { officeOptions } from '../office-options';
 
@@ -62,7 +65,6 @@ export class ReservePage {
   protected readonly selectedOfficeId = signal<OfficeId | null>(null);
   protected readonly selectedDay = signal<string | null>(null);
   protected readonly selectedRoomId = signal<RoomId | null>(null);
-  protected readonly availability = signal<Map<string, RoomAvailability> | null>(null);
 
   private readonly reservedPlace = signal<{ room: string; day: string } | null>(null);
   protected readonly result = computed<ResultMessage | null>(() => {
@@ -90,44 +92,43 @@ export class ReservePage {
   );
   protected readonly officeOptions = computed(() => officeOptions(this.catalogue.offices() ?? []));
 
+  // Availability is an enhancement; if it fails the rooms still show their capacity and the server
+  // remains the authority on a full room at submit time.
+  private readonly availability = latestLoad((request: { office: OfficeId; day: string }) =>
+    this.gateway
+      .occupancyForOffice(request.office, request.day)
+      .pipe(map((rooms) => new Map(rooms.map((room) => [room.roomId, room])))),
+  );
+
+  constructor() {
+    const office = computed(() => this.selectedOffice()?.id ?? null);
+    effect(() => {
+      const chosenOffice = office();
+      const chosenDay = this.selectedDay();
+      this.availability.load(
+        chosenOffice === null || chosenDay === null
+          ? null
+          : { office: chosenOffice, day: chosenDay },
+      );
+    });
+  }
+
   protected chooseOffice(officeValue: string): void {
     this.selectedOfficeId.set(officeId(officeValue));
-    this.resetRoomAndReload();
+    this.selectedRoomId.set(null);
   }
 
   protected chooseDay(day: string): void {
     this.selectedDay.set(day || null);
-    this.resetRoomAndReload();
-  }
-
-  private resetRoomAndReload(): void {
     this.selectedRoomId.set(null);
-    this.availability.set(null);
-    this.loadAvailability();
   }
 
   protected chooseRoom(room: BookableRoom): void {
     this.selectedRoomId.set(room.id);
   }
 
-  private loadAvailability(): void {
-    const office = this.selectedOffice();
-    const day = this.selectedDay();
-    if (office === null || day === null) return;
-
-    this.gateway
-      .occupancyForOffice(office.id, day)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (rooms) => this.availability.set(new Map(rooms.map((room) => [room.roomId, room]))),
-        // Availability is an enhancement; if it fails the rooms still show their capacity and the server
-        // remains the authority on a full room at submit time.
-        error: () => this.availability.set(null),
-      });
-  }
-
   protected availabilityFor(room: BookableRoom): RoomAvailability | undefined {
-    return this.availability()?.get(room.id);
+    return this.availability.value()?.get(room.id);
   }
 
   protected canReserve(): boolean {
@@ -152,7 +153,7 @@ export class ReservePage {
         next: () => {
           this.reservedPlace.set({ room: roomName, day });
           this.selectedRoomId.set(null);
-          this.loadAvailability();
+          this.availability.reload();
           this.reserved.emit();
         },
         error: (error: HttpErrorResponse) => this.handleReserveError(error),
@@ -164,7 +165,7 @@ export class ReservePage {
     switch (code) {
       case 'room_full':
         this.errorKey.set('attendance.reserve.errors.roomFull');
-        this.loadAvailability();
+        this.availability.reload();
         break;
       case 'already_reserved_today':
         this.errorKey.set('attendance.reserve.errors.alreadyReserved');

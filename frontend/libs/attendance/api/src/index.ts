@@ -25,5 +25,5 @@ export { errorCode } from './lib/gateway-error';
 export type { OccupancyDay, OccupancyScope } from './lib/occupancy';
 export { toOccupancyDays } from './lib/occupancy';
 export { partitionReservationsByDay } from './lib/reservation-partition';
-export type { RangePreset } from './lib/occupancy-range';
+export type { DateRange, RangePreset } from './lib/occupancy-range';
 export { addMonths, isSameMonth, monthGrid, rangeFor } from './lib/occupancy-range';
