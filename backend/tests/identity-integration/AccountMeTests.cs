@@ -97,6 +97,21 @@ public sealed class AccountMeTests : IClassFixture<PostgresDatabaseFixture>, IDi
         var response = await app.CreateClient().GetAsync("/account/me", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await ReadErrorAsync(response)).Code.ShouldBe("unauthorized");
+    }
+
+    [Fact]
+    public async Task Returns_401_with_an_error_body_for_a_session_without_a_usable_subject()
+    {
+        var client = app.CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, "not-a-guid");
+
+        var response = await client.GetAsync("/account/me", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        var error = await ReadErrorAsync(response);
+        error.Code.ShouldBe("no_subject");
+        error.Message.ShouldNotBeNullOrWhiteSpace();
     }
 
     [Fact]
@@ -109,4 +124,9 @@ public sealed class AccountMeTests : IClassFixture<PostgresDatabaseFixture>, IDi
     }
 
     public void Dispose() => app.Dispose();
+
+    private static async Task<ErrorDto> ReadErrorAsync(HttpResponseMessage response) =>
+        (await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken)).ShouldNotBeNull();
+
+    private sealed record ErrorDto(string Code, string Message);
 }

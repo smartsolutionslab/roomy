@@ -71,13 +71,14 @@ public sealed class OpenApiDocumentTests : IDisposable
     }
 
     [Fact]
-    public async Task Types_the_unauthorized_account_response_as_empty()
+    public async Task Types_the_unauthorized_account_response_as_error_response()
     {
         using var document = await GetDocumentAsync();
 
         var unauthorized = document.RootElement.GetProperty("paths").GetProperty("/account/me").GetProperty("get")
             .GetProperty("responses").GetProperty("401");
-        unauthorized.TryGetProperty("content", out _).ShouldBeFalse();
+        unauthorized.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString()
+            .ShouldBe("#/components/schemas/ErrorResponse");
     }
 
     [Fact]

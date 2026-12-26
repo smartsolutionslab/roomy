@@ -133,7 +133,7 @@ public static class OfficeEndpoints
 
         return addedRoom is { } room
             ? Results.Created($"/offices/{officeId}/rooms/{room.Identifier.Value}", room.ToResponse())
-            : Results.NotFound();
+            : OfficeErrors.RoomNotFound(result.Value).ToHttpResult();
     }
 
     private static Task<IResult> RenameRoomAsync(

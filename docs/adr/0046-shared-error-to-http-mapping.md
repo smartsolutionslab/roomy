@@ -57,3 +57,12 @@ segment, so the architecture layer rules never select it. Request-shape `400`s t
 ## Notes
 Third slice of the backend de-duplication pass (after the test-support lib and the shared Keycloak auth lib /
 ADR-0045). Behaviour change is intentional and limited to the error status/body; no use-case logic changed.
+
+## Amendment (2026-12-26): errors of the framework carry the same body
+
+The answers ASP.NET Core gives by itself had no body (no session, missing role) or a `ProblemDetails` (malformed
+JSON, unexpected exception), so a route could not truthfully declare an `ErrorResponse` for its `401`, its policy
+`403` or its `400`. `web-http` now registers its own `IProblemDetailsWriter` and `UseStatusCodePages`, so each of
+these answers carries `{ code, message }`, taken from the status: `unauthorized`, `forbidden`, `bad_request`,
+`internal_server_error`. Status and headers stay as they are, and so does an answer that has a body. No API sends a
+`ProblemDetails` any more (spec 051, issue #240).

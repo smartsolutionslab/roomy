@@ -33,20 +33,7 @@ public static class CurrentUser
                 : Error.Unauthorized("no_user_id", "The caller has no Roomy user id claim.");
         }
 
-        public bool TryGetSubject(out Guid subject) => TryGet(principal.Subject(), out subject);
-
-        public bool TryGetUserId(out Guid userId) => TryGet(principal.UserId(), out userId);
-
         public bool IsAdministrator() =>
             principal.IsInRole(RoomyRoles.Administrator);
-    }
-
-    // Endpoint-friendly forms of the two reads above: true with the value when the claim is present,
-    // false when the caller should be treated as unauthorized. Lets a handler write
-    // `if (!principal.TryGet…(out var x)) return Results.Unauthorized();` without unpacking a Result.
-    private static bool TryGet(Result<Guid> result, out Guid value)
-    {
-        value = result.IsSuccess ? result.Value : default;
-        return result.IsSuccess;
     }
 }
