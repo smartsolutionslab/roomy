@@ -292,7 +292,8 @@ Full rules are authoritative in `docs/coding-standards/csharp.md` and
   `Queries/` holds `IQuery` messages, query-input value objects, and the *view/result* records queries
   return; `Queries/Handlers/` the `IQueryHandler`s. Namespaces follow the folders
   (`…Application.Commands[.Handlers]`, `…Application.Queries[.Handlers]`). A context with no queries has
-  no `Queries/` folder (ADR-0051).
+  no `Queries/` folder (ADR-0051). Endpoints read through an `IQueryHandler` and never use a domain repository; a query
+  whose answer is the aggregate returns the aggregate (ADR-0051, amendment).
 - **No nullable returns on repositories/services** — a contract never returns `T?` to mean
   "not found": a fetch that may miss returns `Result<T>` (`Error.NotFound`), a presence check
   returns `Task<bool>` (`ExistsBy…`). The caller handles absence explicitly.

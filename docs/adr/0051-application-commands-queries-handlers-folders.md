@@ -84,3 +84,47 @@ Namespaces follow the folders: `…Application.Commands`, `…Application.Comman
 
 **Follow-ups**
 - csharp.md and CLAUDE.md record the rule; new use cases place their files accordingly.
+
+## Amendment (2026-12-26): every endpoint reads through a query handler
+
+- **Status:** Accepted (issue #206, spec 031).
+
+**Problem.** The hosts read in two ways. Attendance and organization's `GET /employees` dispatch a query to an
+`IQueryHandler`. Identity's three reads and organization's two office reads call the domain repository from the
+endpoint. So do the five organization command endpoints that load the office again to build their response.
+
+**Options**
+
+- **A — Query handlers everywhere (chosen).** An endpoint reads its data through an `IQueryHandler` and never uses
+  a domain repository.
+- **B — Allow repository reads in endpoints.** An endpoint may call a repository when it returns an aggregate as it
+  is. A query handler is needed only when a read has logic or uses a read model. This changes documents, not code.
+
+**Decision.** Option A:
+
+- Identity gets `ListUsers`, `GetUser` and `GetCurrentAccount`; organization gets `ListOffices` and `GetOffice`. Each
+  has a handler. The statement above that identity and organization have no `Queries/` folder no longer holds.
+- A query whose answer is the aggregate returns the aggregate. A view record is added only when the answer has a
+  different shape. The endpoint already maps the aggregate to its response, so a view here would be a third copy of
+  the same fields.
+- The organization command endpoints use `GetOffice` to load the office for their response.
+- An architecture test forbids types in the `Endpoints` namespace of a host to depend on a domain repository.
+- Application ports are not covered. Attendance endpoints keep `IEmployeeDirectory`, with which they find the
+  employee of the signed-in user before they build a command or query.
+
+**What the layer buys**
+
+- One rule without exceptions, which a test can check.
+- Endpoints no longer hold an interface that can also write (`AddAsync`).
+- A read that later needs logic, such as an authorization rule (ADR-0053), already has its place.
+
+**What it costs**
+
+- Five queries, five handlers, five registrations and their unit tests. Today every one of these handlers is a single
+  call to the repository. Their unit tests show that the right call is made and that "not found" is passed on, and
+  little more; the integration tests already cover the behaviour.
+- One more step to follow from an endpoint to its data.
+
+**Why not B.** B is less code and would be enough for these five reads. But organization would keep both patterns in
+one host, each new read would need a judgement about which one applies, and a test could not check the rule without
+telling the read methods of a repository from the others. The advantage of A is this consistency, not better reads.
