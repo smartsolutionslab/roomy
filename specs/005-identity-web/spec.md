@@ -62,8 +62,7 @@ administrator, so that the team's access reflects who should have it.
    - THEN all account/admin labels, headings, and actions render in the chosen language (DE or EN)
 
 ### Edge Cases
-- The session/account request fails or returns 401 mid-session → treat as signed out (no error dump;
-  offer sign-in).
+- An API request returns 401 mid-session → keep the page and offer sign-in in a banner (spec 059).
 - The admin list is empty → show an empty-state message, not a blank table.
 - A grant action fails (network/5xx) → show a non-blocking error and leave the row unchanged.
 
