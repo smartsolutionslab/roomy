@@ -220,6 +220,7 @@
       "title": "Im Namen reservieren",
       "searchLabel": "Mitarbeiter suchen",
       "searchPlaceholder": "Namen eingeben",
+      "searching": "Mitarbeiter werden gesucht…",
       "noMatches": "Keine Mitarbeiter entsprechen Ihrer Suche.",
       "matchCount": "{{count}} passende Mitarbeiter",
       "employeeLabel": "Mitarbeiter",

@@ -312,12 +312,14 @@ describe('OnBehalfPage', () => {
       expect(screen.getByRole('combobox', { name: 'Employee' })).toBe(searchField);
       expect(document.activeElement).toBe(searchField);
       expect(searchField.value).toBe('ha');
+      expect(screen.getByText('Searching for employees…')).toBeTruthy();
       expect(screen.getByRole('option', { name: 'Ada' })).toBeTruthy();
 
       searches[0].response.next(page([hannah]));
 
       expect(await screen.findByRole('option', { name: 'Hannah' })).toBeTruthy();
       expect(screen.queryByRole('option', { name: 'Ada' })).toBeNull();
+      expect(screen.queryByText('Searching for employees…')).toBeNull();
 
       await search('n');
 
