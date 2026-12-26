@@ -4,6 +4,7 @@ import { adminGuard, authGuard, NavMeta } from '@roomy/shared-feature';
 export const organizationRoutes: Routes = [
   {
     path: 'offices',
+    title: 'organization.offices.title',
     canActivate: [authGuard, adminGuard],
     data: {
       nav: {
@@ -17,6 +18,7 @@ export const organizationRoutes: Routes = [
   },
   {
     path: 'employees/hire',
+    title: 'organization.hire.title',
     canActivate: [authGuard, adminGuard],
     data: {
       nav: {

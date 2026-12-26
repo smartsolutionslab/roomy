@@ -25,6 +25,7 @@
     }
   },
   "home": {
+    "pageTitle": "Startseite",
     "title": "Willkommen bei Roomy",
     "intro": "Koordinieren Sie die Büroanwesenheit über Ihre Teams und Räume hinweg.",
     "greeting": "Willkommen zurück, {{name}}",

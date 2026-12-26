@@ -8,6 +8,7 @@ export const appRoutes: Route[] = [
   {
     path: '',
     pathMatch: 'full',
+    title: 'home.pageTitle',
     loadComponent: () => import('./home/home').then((module) => module.Home),
   },
   notAuthorizedRoute,

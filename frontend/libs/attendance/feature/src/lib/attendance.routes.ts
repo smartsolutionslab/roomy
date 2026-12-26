@@ -7,6 +7,7 @@ import { adminGuard, authGuard, NavMeta } from '@roomy/shared-feature';
 export const attendanceRoutes: Routes = [
   {
     path: 'reserve',
+    title: 'attendance.reserve.title',
     canActivate: [authGuard],
     data: {
       nav: {
@@ -20,6 +21,7 @@ export const attendanceRoutes: Routes = [
   },
   {
     path: 'mine',
+    title: 'attendance.mine.title',
     canActivate: [authGuard],
     data: {
       nav: {
@@ -34,6 +36,7 @@ export const attendanceRoutes: Routes = [
   },
   {
     path: 'occupancy',
+    title: 'attendance.occupancy.title',
     canActivate: [authGuard],
     data: {
       nav: {
@@ -48,6 +51,7 @@ export const attendanceRoutes: Routes = [
   },
   {
     path: 'calendar',
+    title: 'attendance.calendar.title',
     canActivate: [authGuard],
     data: {
       nav: {
@@ -62,6 +66,7 @@ export const attendanceRoutes: Routes = [
   },
   {
     path: 'on-behalf',
+    title: 'attendance.onBehalf.title',
     canActivate: [authGuard, adminGuard],
     data: {
       nav: {

@@ -4,9 +4,10 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { appRoutes } from './app.routes';
+import { TranslatedTitleStrategy } from './i18n/translated-title.strategy';
 import { provideAppTransloco } from './i18n/transloco.provider';
 
 export const appConfig: ApplicationConfig = {
@@ -16,5 +17,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes),
     provideHttpClient(),
     provideAppTransloco(),
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };
