@@ -31,19 +31,8 @@ public sealed class ProvisioningReplyDeadLetterTests(PostgresDatabaseFixture fix
     }
 
     private WebApplicationFactory<OrganizationApiHost> App() =>
-        new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:organization", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Company:Name", "Roomy Test Company");
-            webHost.UseSetting("DefaultAdmin:Email", "default-admin@roomy.test");
-            webHost.UseSetting("DefaultAdmin:DisplayName", "Default Admin");
-            webHost.UseSetting("DefaultAdmin:InitialPassword", "default-admin-password");
-            webHost.UseSetting("CredentialEncryption:ActiveKeyId", "test");
-            webHost.UseSetting("CredentialEncryption:Keys:test", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
-
-            webHost.ConfigureTestServices(services => services.DisableAllExternalWolverineTransports());
-        });
+        new WebApplicationFactory<OrganizationApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseOrganizationSettings(fixture.ConnectionString)
+            .UseTestCredentialEncryption()
+            .ConfigureTestServices(services => services.DisableAllExternalWolverineTransports()));
 }

@@ -1,12 +1,10 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Attendance.Api;
 using SmartSolutionsLab.Roomy.Attendance.Infrastructure.Persistence;
@@ -30,25 +28,17 @@ public sealed class OccupancyEndpointTests : IClassFixture<PostgresEventStoreFix
     public OccupancyEndpointTests(PostgresEventStoreFixture fixture)
     {
         this.fixture = fixture;
-        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:attendance", fixture.ConnectionString);
-            webHost.UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672");
-            webHost.UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost");
-            webHost.UseSetting("Keycloak:Realm", "roomy");
-            webHost.UseSetting("Attendance:CompanyId", companyId.ToString());
-            webHost.UseSetting("Messaging:Enabled", "false");
-
-            webHost.ConfigureTestServices(services =>
+        app = new WebApplicationFactory<AttendanceApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseTestSettings("attendance", fixture.ConnectionString)
+            .UseSetting("Attendance:CompanyId", companyId.ToString())
+            .UseSetting("Messaging:Enabled", "false")
+            .WithoutHostedServices()
+            .WithTestAuthentication()
+            .ConfigureTestServices(services =>
             {
-                services.RemoveAll<IHostedService>();
-
-                services.AddAuthentication(TestAuthHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(new FixedTimeProvider(now));
-            });
-        });
+            }));
     }
 
     [Fact]
@@ -132,12 +122,7 @@ public sealed class OccupancyEndpointTests : IClassFixture<PostgresEventStoreFix
 
     public void Dispose() => app.Dispose();
 
-    private HttpClient Client()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        return client;
-    }
+    private HttpClient Client() => app.CreateClient().AuthenticateAs(Guid.NewGuid());
 
     private async Task SeedAsync(Action<AttendanceDbContext> seed)
     {

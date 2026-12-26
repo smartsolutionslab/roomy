@@ -2,13 +2,11 @@ using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Integration;
 using SmartSolutionsLab.Roomy.Identity.Api;
@@ -29,28 +27,15 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
     public AdminUserEndpointsTests(PostgresDatabaseFixture fixture)
     {
         this.fixture = fixture;
-        app = new WebApplicationFactory<IdentityApiHost>().WithWebHostBuilder(webHost =>
-        {
-            webHost.UseSetting("ConnectionStrings:identity", fixture.ConnectionString)
-                .UseSetting("ConnectionStrings:rabbitmq", "amqp://guest:guest@localhost:5672")
-                .UseSetting("Keycloak:BaseAddress", "http://keycloak.localhost")
-                .UseSetting("Keycloak:AdminUsername", "admin")
-                .UseSetting("Keycloak:AdminPassword", "admin")
-                .UseSetting("DefaultAdmin:Email", "default-admin@roomy.test")
-                .UseSetting("DefaultAdmin:DisplayName", "Default Admin")
-                .UseSetting("DefaultAdmin:InitialPassword", "default-admin-password");
-
-            webHost.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IIntegrationEventOutbox>();
-                services.AddScoped<IIntegrationEventOutbox, SavingOnlyOutbox>();
-                services.RemoveAll<IHostedService>()
-                    .RemoveAll<IIdentityProviderPort>()
-                    .AddSingleton<IIdentityProviderPort>(identityProvider)
-                    .AddAuthentication(TestAuthHandler.SchemeName)
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
-            });
-        });
+        app = new WebApplicationFactory<IdentityApiHost>().WithWebHostBuilder(webHost => webHost
+            .UseIdentitySettings(fixture.ConnectionString)
+            .WithoutHostedServices()
+            .WithTestAuthentication()
+            .ConfigureTestServices(services => services
+                .RemoveAll<IIntegrationEventOutbox>()
+                .AddScoped<IIntegrationEventOutbox, SavingOnlyOutbox>()
+                .RemoveAll<IIdentityProviderPort>()
+                .AddSingleton<IIdentityProviderPort>(identityProvider)));
     }
 
     private async Task<User> SeedUserAsync(Role role)
@@ -81,20 +66,9 @@ public sealed class AdminUserEndpointsTests : IClassFixture<PostgresDatabaseFixt
         return user;
     }
 
-    private HttpClient AdministratorClient()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, "administrator");
-        return client;
-    }
+    private HttpClient AdministratorClient() => app.CreateClient().AsAdministrator();
 
-    private HttpClient EmployeeClient()
-    {
-        var client = app.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, Guid.NewGuid().ToString());
-        return client;
-    }
+    private HttpClient EmployeeClient() => app.CreateClient().AuthenticateAs(Guid.NewGuid());
 
     [Fact]
     public async Task Lists_seeded_accounts_with_their_status_for_an_administrator()

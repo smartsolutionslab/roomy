@@ -1,11 +1,11 @@
 using Shouldly;
-using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Contracts.Identity;
 using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.SharedKernel.Results;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Organization.IntegrationTests;
 
@@ -16,7 +16,7 @@ public sealed class ProvisioningConsumerTests
     [Fact]
     public async Task UserRegistered_completes_provisioning_for_the_employee()
     {
-        var capturing = new Capturing<CompleteEmployeeProvisioning>();
+        var capturing = new CapturingCommandHandler<CompleteEmployeeProvisioning>();
         var consumer = new UserRegisteredConsumer(capturing);
 
         await consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken);
@@ -29,7 +29,7 @@ public sealed class ProvisioningConsumerTests
     [InlineData("employee.terminal")]
     public async Task UserRegistered_reports_a_failure_that_no_retry_can_fix_as_terminal(string code)
     {
-        var consumer = new UserRegisteredConsumer(new Failing<CompleteEmployeeProvisioning>(new Error(code, "cannot succeed")));
+        var consumer = new UserRegisteredConsumer(new FailingCommandHandler<CompleteEmployeeProvisioning>(new Error(code, "cannot succeed")));
 
         var failure = await Should.ThrowAsync<TerminalConsumerFailureException>(
             () => consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken));
@@ -40,7 +40,7 @@ public sealed class ProvisioningConsumerTests
     [Fact]
     public async Task UserRegistered_reports_an_unknown_failure_as_one_worth_retrying()
     {
-        var consumer = new UserRegisteredConsumer(new Failing<CompleteEmployeeProvisioning>(new Error("something_else", "try again")));
+        var consumer = new UserRegisteredConsumer(new FailingCommandHandler<CompleteEmployeeProvisioning>(new Error("something_else", "try again")));
 
         await Should.ThrowAsync<InvalidOperationException>(() => consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken));
     }
@@ -48,7 +48,7 @@ public sealed class ProvisioningConsumerTests
     [Fact]
     public async Task UserProvisioningFailed_fails_provisioning_for_the_employee()
     {
-        var capturing = new Capturing<FailEmployeeProvisioning>();
+        var capturing = new CapturingCommandHandler<FailEmployeeProvisioning>();
         var consumer = new UserProvisioningFailedConsumer(capturing);
 
         await consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken);
@@ -63,7 +63,7 @@ public sealed class ProvisioningConsumerTests
     [InlineData("employee.terminal")]
     public async Task UserProvisioningFailed_reports_a_failure_that_no_retry_can_fix_as_terminal(string code)
     {
-        var consumer = new UserProvisioningFailedConsumer(new Failing<FailEmployeeProvisioning>(new Error(code, "cannot succeed")));
+        var consumer = new UserProvisioningFailedConsumer(new FailingCommandHandler<FailEmployeeProvisioning>(new Error(code, "cannot succeed")));
 
         var failure = await Should.ThrowAsync<TerminalConsumerFailureException>(
             () => consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken));
@@ -74,7 +74,7 @@ public sealed class ProvisioningConsumerTests
     [Fact]
     public async Task UserProvisioningFailed_reports_an_unknown_failure_as_one_worth_retrying()
     {
-        var consumer = new UserProvisioningFailedConsumer(new Failing<FailEmployeeProvisioning>(new Error("something_else", "try again")));
+        var consumer = new UserProvisioningFailedConsumer(new FailingCommandHandler<FailEmployeeProvisioning>(new Error("something_else", "try again")));
 
         await Should.ThrowAsync<InvalidOperationException>(() => consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken));
     }
@@ -84,23 +84,4 @@ public sealed class ProvisioningConsumerTests
 
     private static UserProvisioningFailed UserProvisioningFailed() =>
         new(Guid.CreateVersion7(), employeeId, UserProvisioningFailureReason.EmailTaken, DateTimeOffset.UtcNow);
-
-    private sealed class Capturing<TCommand> : ICommandHandler<TCommand>
-        where TCommand : ICommand
-    {
-        public TCommand? Command { get; private set; }
-
-        public Task<Result> HandleAsync(TCommand command, CancellationToken cancellationToken)
-        {
-            Command = command;
-            return Task.FromResult(Result.Success());
-        }
-    }
-
-    private sealed class Failing<TCommand>(Error error) : ICommandHandler<TCommand>
-        where TCommand : ICommand
-    {
-        public Task<Result> HandleAsync(TCommand command, CancellationToken cancellationToken) =>
-            Task.FromResult(Result.Failure(error));
-    }
 }
