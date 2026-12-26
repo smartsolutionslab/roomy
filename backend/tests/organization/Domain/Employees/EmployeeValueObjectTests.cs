@@ -1,5 +1,6 @@
 using Shouldly;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
+using SmartSolutionsLab.Roomy.TestSupport;
 
 namespace SmartSolutionsLab.Roomy.Organization.Tests.Domain.Employees;
 
@@ -45,21 +46,16 @@ public sealed class EmployeeValueObjectTests
         EncryptedCredential.From("ciphertext").ToString().ShouldNotContain("ciphertext");
     }
 
-    [Fact]
-    public void WorkEmail_normalizes_to_trimmed_lowercase()
+    [Theory]
+    [MemberData(nameof(EmailSamples.Valid), MemberType = typeof(EmailSamples))]
+    public void WorkEmail_normalizes_every_valid_sample(string value, string normalized)
     {
-        WorkEmail.From("  Ada@Example.COM ").Value.ShouldBe("ada@example.com");
+        WorkEmail.From(value).Value.ShouldBe(normalized);
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("not-an-email")]
-    [InlineData("@example.com")]
-    [InlineData("ada@")]
-    [InlineData("ada@example")]
-    [InlineData("ada@@example.com")]
-    public void WorkEmail_rejects_malformed(string value)
+    [MemberData(nameof(EmailSamples.Invalid), MemberType = typeof(EmailSamples))]
+    public void WorkEmail_rejects_every_invalid_sample(string value)
     {
         Should.Throw<ArgumentException>(() => WorkEmail.From(value));
     }
