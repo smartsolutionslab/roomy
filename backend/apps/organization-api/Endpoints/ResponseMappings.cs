@@ -1,6 +1,8 @@
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
+using SmartSolutionsLab.Roomy.Organization.Application.Queries;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
+using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 namespace SmartSolutionsLab.Roomy.Organization.Api.Endpoints;
 
 internal static class ResponseMappings
@@ -26,5 +28,17 @@ internal static class ResponseMappings
     {
         public Response.HiredEmployee ToResponse() =>
             new(hired.Employee.Value, hired.User.Value, ProvisioningState.Provisioning.ToString());
+    }
+
+    extension(EmployeeListItem employee)
+    {
+        public Response.Employee ToResponse() =>
+            new(employee.Employee.Value, employee.Name.Value);
+    }
+
+    extension(Page<EmployeeListItem> page)
+    {
+        public Response.Page.Employee ToResponse() =>
+            new(page.Items.Select(employee => employee.ToResponse()).ToList(), page.NextCursor);
     }
 }
