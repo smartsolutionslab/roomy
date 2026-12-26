@@ -14,9 +14,7 @@ var attendanceConnectionString = builder.Configuration.GetAttendanceConnectionSt
 builder.Services.AddAttendancePersistence(attendanceConnectionString)
     .AddAttendanceUseCases();
 
-var messagingEnabled = builder.Configuration.GetValue("Messaging:Enabled", true);
-
-if (!builder.Configuration.IsEmittingOpenApiDocument() && messagingEnabled)
+if (builder.Configuration.IsMessagingEnabled())
 {
     builder.AddRoomyMessaging(attendanceConnectionString, typeof(AttendanceApiHost).Assembly, typeof(RoomAddedConsumer).Assembly);
 }

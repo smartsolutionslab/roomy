@@ -19,11 +19,15 @@ builder.Services.AddKeycloakIdentityProvider(keycloakBaseAddress, keycloakAdmin)
 builder.Services.AddIdentityUseCases();
 builder.Services.AddCredentialEncryption(builder.Configuration);
 
-if (!builder.Configuration.IsEmittingOpenApiDocument())
+if (builder.Configuration.IsMessagingEnabled())
 {
     builder.AddRoomyMessaging(identityConnectionString, typeof(IdentityApiHost).Assembly, typeof(EmployeeHiredConsumer).Assembly);
 
     builder.Services.AddIntegrationEventOutbox();
+}
+else
+{
+    builder.Services.AddDisabledMessaging();
 }
 
 var app = builder.Build();
