@@ -223,6 +223,8 @@ public sealed class EmployeesEndpointTests : IClassFixture<PostgresEventStoreFix
         var response = await EmployeeClient().GetAsync("/reservations/by-employee/" + Guid.NewGuid(), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        error.ShouldNotBeNull().Code.ShouldBe("forbidden");
     }
 
     [Fact]
@@ -287,6 +289,8 @@ public sealed class EmployeesEndpointTests : IClassFixture<PostgresEventStoreFix
                 seed.Employees.Add(new Employee { EmployeeId = Guid.CreateVersion7(), UserId = Guid.CreateVersion7(), DisplayName = name });
             }
         });
+
+    private sealed record ErrorDto(string Code, string Message);
 
     private sealed record EmployeeDto(
         Guid EmployeeId,

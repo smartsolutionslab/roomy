@@ -54,12 +54,12 @@ public sealed class OpenApiDocumentTests : IDisposable
     }
 
     [Fact]
-    public async Task Types_a_policy_only_forbidden_as_empty()
+    public async Task Types_a_policy_only_forbidden_as_error_response()
     {
         using var document = await GetDocumentAsync();
 
-        Response(document, "/reservations/employees", "get", "403")
-            .TryGetProperty("content", out _).ShouldBeFalse();
+        ErrorSchemaReference(document, "/reservations/employees", "get", "403")
+            .ShouldBe("#/components/schemas/ErrorResponse");
     }
 
     [Fact]

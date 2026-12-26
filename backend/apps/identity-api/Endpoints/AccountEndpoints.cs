@@ -11,16 +11,17 @@ public static class AccountEndpoints
             .RequireAuthorization()
             .WithName("GetCurrentAccount")
             .Produces<Response.Account>()
-            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesError(StatusCodes.Status401Unauthorized)
             .ProducesError(StatusCodes.Status404NotFound);
         return endpoints;
     }
 
     private static async Task<IResult> GetCurrentAccountAsync(ClaimsPrincipal principal, IUserRepository users, CancellationToken cancellationToken)
     {
-        if (!principal.TryGetSubject(out var subject)) return Results.Unauthorized();
+        var subject = principal.Subject();
+        if (subject.IsFailure) return subject.Error.ToHttpResult();
 
-        var keycloakSubjectOfPrincipal = KeycloakSubjectIdentifier.From(subject);
+        var keycloakSubjectOfPrincipal = KeycloakSubjectIdentifier.From(subject.Value);
         var userByPrincipal = await users.GetByKeycloakSubjectAsync(keycloakSubjectOfPrincipal, cancellationToken);
 
         return userByPrincipal.ToOk(user => user.ToAccount());
