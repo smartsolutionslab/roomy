@@ -255,8 +255,6 @@ dotnet format --verify-no-changes        # formatting
 pnpm nx affected -t lint                 # includes Nx module-boundary lint
 ```
 
-> **FILL IN** the exact target names once the Nx targets and solution layout exist.
-
 A gate failure is never resolved by suppression. No new `#pragma warning disable`,
 `[SuppressMessage]`, `eslint-disable`, or `[Skip]`/`[Ignore]` without an inline
 justification comment **and** sign-off in the PR.
