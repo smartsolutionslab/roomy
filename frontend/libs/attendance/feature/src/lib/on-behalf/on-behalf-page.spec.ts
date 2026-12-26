@@ -104,6 +104,25 @@ describe('OnBehalfPage', () => {
     expect(screen.getByRole('button', { name: /Cancel the reservation for A1/ })).toBeTruthy();
   });
 
+  it('has one page heading, with the embedded reserve flow below it', async () => {
+    const user = userEvent.setup();
+    const { container } = await renderPage();
+    await pickEmployee(user, 'Ada');
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    const headings = screen
+      .getAllByRole('heading')
+      .map((heading) => `${heading.tagName} ${heading.textContent?.trim()}`);
+    expect(headings).toEqual([
+      'H1 Reserve on behalf',
+      'H2 Reserve a place',
+      'H3 Rooms',
+      'H2 Their reservations',
+      'H3 Upcoming',
+    ]);
+    expect(container.querySelectorAll('.roomy-page--content, .roomy-page--form').length).toBe(1);
+  });
+
   it('reserves on behalf of the chosen employee (onBehalfOf is passed)', async () => {
     const user = userEvent.setup();
     let received: unknown[] | undefined;
