@@ -35,6 +35,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The hosts are inspected by EndpointDependencyTests only; their assembly names keep them out of RoomyAssemblies. -->
+    <ProjectReference Include="../../../apps/identity-api/Roomy.Identity.Api.csproj" />
+    <ProjectReference Include="../../../apps/organization-api/Roomy.Organization.Api.csproj" />
+    <ProjectReference Include="../../../apps/attendance-api/Roomy.Attendance.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="NetArchTest.Rules" />
