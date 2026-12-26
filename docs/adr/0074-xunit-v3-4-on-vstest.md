@@ -78,3 +78,10 @@ The 4.0 release changes these things that matter here:
   `xunit.v3` then.
 - If Dependabot splits the xunit set again, the restore fails with NU1608 on its pull request. Close it and
   move the set by hand.
+
+## Update (057, mutation tests run on Microsoft.Testing.Platform)
+
+Stryker.NET cannot activate its mutants in xunit.v3 tests that run under VSTest, so the nightly mutation run needs
+MTP. `backend/tests/Directory.Build.targets` replaces `xunit.v3.mtp-off` by `xunit.v3.mtp-v2` 4.0.4 when
+`MutationTesting=true`, which only `backend/tests/mutation/run-mutation-tests.sh` sets. Everything else still runs
+under VSTest as decided above. The follow-up move to MTP makes this swap unnecessary.

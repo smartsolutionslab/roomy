@@ -67,6 +67,7 @@
          The mtp-off flavour is the same framework without the MTP host, so the suite keeps running under VSTest
          with coverlet (ADR-0074). -->
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <!-- Transitive security pins -->
     <!-- Microsoft.Bcl.Cryptography <= 10.0.15 and 11.0.0 have GHSA-jhxf-6qff-p2jg (high, CVE-2026-128145): crafted
          JSON/CBOR input can exhaust CPU. On net11.0 it arrives transitively via Microsoft.AspNetCore.Authentication.JwtBearer
