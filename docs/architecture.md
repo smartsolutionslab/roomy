@@ -52,7 +52,7 @@ Attendance publishes no integration events.
 **Delivery.** An event is written to the outbox in the same database transaction as the change that caused
 it. Every consuming service has its own queue per event, so two services that consume the same event each
 get a copy (ADR-0061). A failing consumer is retried five times over about two minutes and then
-dead-lettered (ADR-0073). Dead letters do not expire.
+dead-lettered; a failure that no retry can fix is dead-lettered at once (ADR-0073). Dead letters do not expire.
 
 **Order.** Events can arrive late, twice or in the wrong order. `OfficeRenamed` and `RoomRenamed` therefore
 carry a version, and attendance ignores a name with a lower version than the one it has. A rename that arrives

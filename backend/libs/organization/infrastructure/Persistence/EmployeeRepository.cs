@@ -16,13 +16,13 @@ public sealed class EmployeeRepository(OrganizationDbContext context) : IEmploye
     public Task<Result<Employee>> GetByIdentifierAsync(EmployeeIdentifier identifier, CancellationToken cancellationToken) =>
         context.Employees.SingleOrNotFoundAsync(
             candidate => candidate.Identifier == identifier,
-            Error.NotFound("employee.not_found", $"No employee exists with identifier '{identifier}'."),
+            Error.NotFound(EmployeeErrors.NotFoundCode, $"No employee exists with identifier '{identifier}'."),
             cancellationToken);
 
     public Task<Result<Employee>> GetByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>
         context.Employees.SingleOrNotFoundAsync(
             candidate => candidate.Email == email,
-            Error.NotFound("employee.not_found", $"No employee exists with work email '{email.Value}'."),
+            Error.NotFound(EmployeeErrors.NotFoundCode, $"No employee exists with work email '{email.Value}'."),
             cancellationToken);
 
     public async Task<bool> ExistsByWorkEmailAsync(WorkEmail email, CancellationToken cancellationToken) =>

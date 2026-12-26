@@ -11,12 +11,6 @@ public sealed class UserRegisteredConsumer(ICommandHandler<CompleteEmployeeProvi
     {
         var command = new CompleteEmployeeProvisioning(EmployeeIdentifier.From(message.EmployeeId));
         var result = await complete.HandleAsync(command, cancellationToken);
-        if (result.IsFailure)
-        {
-            // Surface the failure so Wolverine retries and, if it persists, dead-letters it (ADR-0073) —
-            // a swallowed result would silently abandon the provisioning saga.
-            throw new InvalidOperationException(
-                $"Completing provisioning for employee {message.EmployeeId} failed: {result.Error.Code} — {result.Error.Message}");
-        }
+        if (result.IsFailure) throw ProvisioningReplyFailure.ToException(result.Error, $"Completing provisioning for employee {message.EmployeeId}");
     }
 }
