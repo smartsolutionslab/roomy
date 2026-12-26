@@ -3,20 +3,19 @@
     <h1>{{ translate('organization.offices.title') }}</h1>
 
     <roomy-create-office-form
-      [form]="createForm"
-      [conflict]="createConflict()"
-      [concurrentChange]="createConcurrentChange()"
-      [failed]="createFailed()"
-      (submitted)="createOffice()"
+      [pending]="creation.pending()"
+      [errorKey]="creation.errorKey()"
+      (save)="createOffice($event)"
     />
 
     <roomy-message>
-      @if (result(); as message) { {{ translate(message.key, message.params) }} }
+      @if (creation.result(); as message) { {{ translate(message.key, message.params) }} } @if
+      (change.result(); as message) { {{ translate(message.key, message.params) }} }
     </roomy-message>
 
-    @if (editNotFound()) {
-    <roomy-message variant="error">{{ translate('organization.edit.notFound') }}</roomy-message>
-    } @if (loadFailed()) {
+    @if (activeEditor() === null) { @if (change.errorKey(); as key) {
+    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+    } } @if (loadFailed()) {
     <roomy-message variant="error">{{ translate('organization.offices.loadError') }}</roomy-message>
     } @else if (offices(); as items) { @if (items.length === 0) {
     <p>{{ translate('organization.offices.empty') }}</p>
@@ -27,20 +26,13 @@
         <roomy-office-card
           [office]="office"
           [editor]="activeEditor()"
-          [textForm]="textForm"
-          [roomForm]="roomForm"
-          [roomAttempted]="roomAttempted()"
-          [editConflict]="editConflict()"
-          [editConcurrentChange]="editConcurrentChange()"
-          [editFailed]="editFailed()"
-          (renameOpen)="openRenameOffice(office)"
-          (relocateOpen)="openRelocateOffice(office)"
-          (addRoomOpen)="openAddRoom(office)"
-          (nameSave)="saveOfficeName(office.id)"
-          (locationSave)="saveOfficeLocation(office.id)"
-          (roomAdd)="addRoom(office.id)"
-          (roomRenameOpen)="openRenameRoom(office, $event)"
-          (roomNameSave)="saveRoomName(office.id, $event.id)"
+          [pending]="change.pending()"
+          [errorKey]="change.errorKey()"
+          (editOpen)="openEditor($event)"
+          (officeRename)="renameOffice(office.id, $event)"
+          (officeRelocate)="relocateOffice(office.id, $event)"
+          (roomAdd)="addRoom(office.id, $event)"
+          (roomRename)="renameRoom(office.id, $event)"
           (editCancel)="cancelEdit()"
         />
       </li>

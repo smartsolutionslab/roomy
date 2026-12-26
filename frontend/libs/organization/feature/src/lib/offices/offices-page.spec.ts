@@ -13,7 +13,7 @@ import {
 } from '@roomy/organization-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importOrganizationTestTransloco } from '../../testing/transloco';
 
@@ -451,4 +451,110 @@ describe('OfficesPage', () => {
     expect(await screen.findByRole('heading', { name: 'Typed' })).toBeTruthy();
     expect(alertTexts()).toEqual([]);
   });
+
+  // Saving without a value
+
+  it.each([
+    { open: 'Rename', field: 'New name', message: 'An office name is required.' },
+    { open: 'Change location', field: 'New location', message: 'A location is required.' },
+    { open: 'Rename room Sky', field: 'New room name', message: 'A room name is required.' },
+  ])('asks for a value instead of saving an empty "$field"', async ({ open, field, message }) => {
+    const save = vi.fn();
+    await renderPage([berlin], { rename: save, relocate: save, renameRoom: save });
+
+    await userEvent.click(screen.getByRole('button', { name: open }));
+    await userEvent.clear(screen.getByLabelText(field));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(alertTexts()).toEqual([message]);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('asks for the name and location instead of creating an empty office', async () => {
+    const create = vi.fn();
+    await renderPage([berlin], { create });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create office' }));
+
+    expect(alertTexts()).toEqual(['An office name is required.', 'A location is required.']);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('starts an editor with the current value and without old errors', async () => {
+    await renderPage([berlin], renameOffice.reject('office.name_taken'));
+    await renameOffice.submit();
+    expect(alertTexts()).toEqual([officeNameTaken]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(alertTexts()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+
+    expect(screen.getByLabelText<HTMLInputElement>('New name').value).toBe('Berlin');
+    expect(alertTexts()).toEqual([]);
+  });
+
+  // One request at a time
+
+  it('creates an office once when it is submitted again before the answer', async () => {
+    const answer = new Subject<Office>();
+    const create = vi.fn(() => answer);
+    await renderPage([berlin], { create });
+
+    await createOffice.submit();
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Create office' });
+    expect(submit.disabled).toBe(true);
+    await userEvent.click(submit);
+    await userEvent.type(screen.getByLabelText('Name'), '{Enter}');
+    submit.form?.dispatchEvent(new Event('submit'));
+    expect(create).toHaveBeenCalledTimes(1);
+
+    answer.next({ ...berlin, id: officeId('created'), name: 'Munich' });
+
+    expect(await screen.findByText('Office Munich created.')).toBeTruthy();
+    expect(submit.disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('');
+  });
+
+  it('adds a room once and keeps the editor until the answer', async () => {
+    const answer = new Subject<Room>();
+    const add = vi.fn(() => answer);
+    await renderPage([berlin], { addRoom: add });
+
+    await addRoom.submit();
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Room name')).toBeTruthy();
+    expect(screen.queryByLabelText('New name')).toBeNull();
+
+    answer.next({ id: roomId('created-room'), name: 'Lab', capacity: 1 });
+
+    expect(await screen.findByText('Room Lab added.')).toBeTruthy();
+    expect(screen.queryByLabelText('Room name')).toBeNull();
+  });
+
+  it('removes the last result when the next action starts', async () => {
+    await renderPage([berlin], { rename: () => new Subject<Office>() });
+    await createOffice.submit();
+    expect(screen.getByText('Office Typed created.')).toBeTruthy();
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Rename' })[1]);
+
+    expect(screen.queryByText('Office Typed created.')).toBeNull();
+  });
+
+  it.each(['office.not_found', 'office.room_not_found'])(
+    'closes the editor and loads the offices again when the answer is %s',
+    async (code) => {
+      const list = vi.fn(() => of([berlin]));
+      await renderPage([berlin], { list, ...renameRoom.reject(code) });
+
+      await renameRoom.submit();
+
+      expect(alertTexts()).toEqual(['That office no longer exists.']);
+      expect(screen.queryByLabelText('New room name')).toBeNull();
+      expect(list).toHaveBeenCalledTimes(2);
+    },
+  );
 });
