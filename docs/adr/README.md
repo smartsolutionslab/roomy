@@ -107,3 +107,4 @@ ADRs are written **before** the implementing code, not after.
 | [0076](0076-version-renames-to-order-integration-events.md) | Order events about changing state by a version from the publishing aggregate | Accepted |
 | [0078](0078-error-codes-centralized-per-context.md) | Keep the error codes as they are and define them in one place per context | Proposed |
 | [0079](0079-identifiers-and-text-value-objects-stay-hand-written.md) | Identifiers and text value objects stay hand-written | Proposed |
+| [0080](0080-end-the-keycloak-session-at-sign-out.md) | End the Keycloak session at sign-out by no longer requesting offline access | Proposed |
