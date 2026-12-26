@@ -19,16 +19,16 @@ public static class ReservationEndpoints
             .WithName("Reserve")
             .Produces<Response.Reservation>(StatusCodes.Status201Created)
             .ProducesError(StatusCodes.Status403Forbidden)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status409Conflict)
-            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status409Conflict)
+            .ProducesError(StatusCodes.Status422UnprocessableEntity);
         endpoints.MapDelete("/reservations/{reservationId:guid}", CancelAsync)
             .RequireAuthorization()
             .WithName("CancelReservation")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesError(StatusCodes.Status403Forbidden)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+            .ProducesError(StatusCodes.Status404NotFound)
+            .ProducesError(StatusCodes.Status422UnprocessableEntity);
         endpoints.MapGet("/reservations", ViewAsync)
             .RequireAuthorization()
             .WithName("ViewDayReservations")
