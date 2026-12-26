@@ -115,3 +115,11 @@ while the page remains the one smart component.
 - No Nx taxonomy change; the `type:feature`/`context:organization` rules are unchanged.
 - The first application is spec `020-offices-page-components`. If/when a child is reused, create
   `organization/ui` under ADR-0035's rules and move it there in that slice.
+
+## Amendment (2026-12-26): a form belongs to the component that shows it
+
+Points 2 and 4 kept the form groups on the page and passed them down. That made `OfficeCard` a pass-through and let
+two components change the same form (#273). Now each form is created by the child that shows it. The child validates
+it and emits the committed value; the page never sees the form. The page still owns the gateway, `activeEditor` and
+the state of the request, so only one editor is open at a time (spec 048). Option C stays rejected: the children do
+not own `activeEditor`.
