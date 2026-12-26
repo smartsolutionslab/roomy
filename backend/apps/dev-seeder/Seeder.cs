@@ -58,7 +58,7 @@ internal sealed class Seeder(
         var offices = SeedOffices(companyId);
         await organizationDb.SaveChangesAsync(cancellationToken);
 
-        var employees = await SeedEmployeesAsync(companyId, offices, cancellationToken);
+        var employees = await SeedEmployeesAsync(companyId, cancellationToken);
         SeedAttendanceReadModels(companyId, offices, employees);
         await attendanceDb.SaveChangesAsync(cancellationToken);
 
@@ -91,7 +91,7 @@ internal sealed class Seeder(
         return result;
     }
 
-    private async Task<List<EmployeeData>> SeedEmployeesAsync(Guid companyId, List<OfficeData> offices, CancellationToken cancellationToken)
+    private async Task<List<EmployeeData>> SeedEmployeesAsync(Guid companyId, CancellationToken cancellationToken)
     {
         var company = OrgCompanyId.From(companyId);
         var result = new List<EmployeeData>();

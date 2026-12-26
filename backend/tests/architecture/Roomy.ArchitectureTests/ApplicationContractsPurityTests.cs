@@ -4,8 +4,8 @@ using Shouldly;
 namespace SmartSolutionsLab.Roomy.ArchitectureTests;
 
 /// <summary>
-/// ENFORCED NOW. The owned application contracts (#18) — command/query and handler abstractions,
-/// the dispatch ports, and the integration-event publisher port — are the seam that keeps the
+/// ENFORCED NOW. The owned application contracts (#18) — command/query and handler abstractions
+/// and the integration-event publisher port — are the seam that keeps the
 /// messaging framework at the edge (ADR-0005, constitution Principle IV). They must therefore stay
 /// free of any framework or infrastructure dependency. These rules anchor the assembly explicitly
 /// so the check has real content to inspect rather than passing vacuously.

@@ -151,8 +151,6 @@ var gateway = builder.AddDotnetProject(
 // Behind the Aspire/DCP proxy Kestrel can't infer that port, so feed it in from the endpoint itself.
 gateway.WithEnvironment("HttpsRedirection__HttpsPort", gateway.GetEndpoint("https").Property(EndpointProperty.Port));
 
-_ = gateway;
-
 builder.Build().Run();
 
 static GenerateParameterDefault GeneratedSecret() => new() { MinLength = 24, Special = false };
