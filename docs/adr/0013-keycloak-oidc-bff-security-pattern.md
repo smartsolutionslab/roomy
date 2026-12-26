@@ -43,7 +43,8 @@ Keycloak runs as a container in local development, orchestrated by .NET Aspire.
 - Standards-based, self-hosted, GDPR-aligned; a clear SSO/federation path for the
   multi-tenant future.
 - The Angular app carries no token or OIDC logic — cookie-authenticated calls to the BFF,
-  redirect to the BFF login endpoint on 401.
+  redirect to the BFF login endpoint on 401. When the session ends while a page is open, the
+  app offers the sign-in instead of redirecting, so that typed text is not lost (spec 059).
 
 **Negative / trade-offs**
 - Keycloak is another service to operate and to run locally (mitigated by Aspire).
