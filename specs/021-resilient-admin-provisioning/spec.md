@@ -93,7 +93,8 @@ the admin stays active; (b) an empty system and assert the admin is hired as an 
 - **FR-002**: When the admin exists but is **not** *active* (*provisioning* or *failed*), the seeder MUST
   re-initiate provisioning for that same admin, reusing its existing identifiers (the same employee and
   its correlation identifier), so the credential side links to the existing employee rather than creating
-  a divergent one.
+  a divergent one. *(Spec 045: from *failed* this is the ordinary retry; from *provisioning* it is an operation of
+  its own that only the seeder uses, because the ordinary retry refuses an attempt that may still run.)*
 - **FR-003**: Re-initiating provisioning MUST reuse the configured initial password and MUST NOT read a
   password from the stored employee (the employee never persists the password).
 - **FR-004**: When the admin is already *active*, the seeder MUST NOT re-initiate provisioning and MUST
