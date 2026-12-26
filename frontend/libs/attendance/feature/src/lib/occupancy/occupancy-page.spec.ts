@@ -10,7 +10,7 @@ import {
   officeId,
   roomId,
 } from '@roomy/attendance-api';
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
@@ -151,11 +151,31 @@ describe('OccupancyPage', () => {
     });
 
     await user.click(await screen.findByRole('radio', { name: 'Munich' }));
-    await user.selectOptions(screen.getByLabelText('Range'), 'month');
+    await user.click(screen.getByRole('radio', { name: 'Month' }));
 
     expect(calls.at(-1)).toEqual({ from: '2026-06-01', to: '2026-06-30' });
     expect(await screen.findByRole('heading', { name: 'Monday, June 8, 2026' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Monday, June 15, 2026' })).toBeTruthy();
+  });
+
+  it('offers the ranges as tiles, with the day chosen first', async () => {
+    const user = userEvent.setup();
+    await renderPage([munich]);
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+    const range = within(screen.getByRole('radiogroup', { name: 'Range' }));
+    const chosen = () =>
+      range.getAllByRole('radio', { checked: true }).map((tile) => tile.textContent?.trim());
+    expect(range.getAllByRole('radio').map((tile) => tile.textContent?.trim())).toEqual([
+      'Day',
+      'Week',
+      'Month',
+    ]);
+    expect(chosen()).toEqual(['Day']);
+
+    await user.click(range.getByRole('radio', { name: 'Week' }));
+
+    expect(chosen()).toEqual(['Week']);
   });
 
   it('switches the day headings with the active language', async () => {
@@ -215,7 +235,7 @@ describe('OccupancyPage', () => {
 
     it('ignores the late response of an earlier selection', async () => {
       const { user, responses } = await renderWithPendingLoads();
-      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+      await user.click(screen.getByRole('radio', { name: 'Week' }));
 
       responses[1].next([futureDay]);
       responses[0].next([todayDay]);
@@ -231,7 +251,7 @@ describe('OccupancyPage', () => {
       expect(await screen.findByText('Office: 9 of 13 occupied')).toBeTruthy();
       expect(screen.queryByText('Loading…')).toBeNull();
 
-      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+      await user.click(screen.getByRole('radio', { name: 'Week' }));
 
       expect(await screen.findByText('Loading…')).toBeTruthy();
       expect(screen.queryByText('Office: 9 of 13 occupied')).toBeNull();
@@ -242,7 +262,7 @@ describe('OccupancyPage', () => {
       responses[0].error(new HttpErrorResponse({ status: 503 }));
       expect(await screen.findByText('We could not load the occupancy.')).toBeTruthy();
 
-      await user.selectOptions(screen.getByLabelText('Range'), 'week');
+      await user.click(screen.getByRole('radio', { name: 'Week' }));
       responses[1].next([todayDay]);
 
       expect(await screen.findByText('Office: 9 of 13 occupied')).toBeTruthy();

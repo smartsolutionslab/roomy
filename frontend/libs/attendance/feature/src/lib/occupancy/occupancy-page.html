@@ -8,16 +8,12 @@
   >
     @if (scope()) {
     <div class="occupancy__controls">
-      <roomy-form-field [label]="translate('attendance.occupancy.rangeLabel')">
-        <select #presetSelect (change)="choosePreset(presetSelect.value)">
-          @for (option of presets; track option) {
-          <option [value]="option" [selected]="option === preset()">
-            {{ translate('attendance.occupancy.preset' + (option.charAt(0).toUpperCase() +
-            option.slice(1))) }}
-          </option>
-          }
-        </select>
-      </roomy-form-field>
+      <roomy-tile-group
+        [label]="translate('attendance.occupancy.rangeLabel')"
+        [options]="rangeOptions(translate)"
+        [value]="preset()"
+        (selected)="choosePreset($event)"
+      />
 
       <roomy-form-field [label]="translate('attendance.occupancy.dateLabel')">
         <input
