@@ -14,7 +14,7 @@ public static class BffEndpoints
 
         group.MapGet("/login", Login);
         group.MapGet("/user", WhoAmI);
-        endpoints.MapPost(LogoutPath, Logout).RequireAuthorization();
+        endpoints.MapPost(LogoutPath, Logout);
 
         return endpoints;
     }
@@ -29,6 +29,8 @@ public static class BffEndpoints
 
     private static IResult Logout(HttpContext httpContext, string? returnUrl)
     {
+        if (httpContext.User.Identity?.IsAuthenticated != true) return Results.Redirect(SafeReturnUrl(returnUrl));
+
         var properties = new AuthenticationProperties { RedirectUri = SafeReturnUrl(returnUrl) };
         return Results.SignOut(properties, [BffAuthenticationExtensions.CookieScheme, BffAuthenticationExtensions.OidcScheme]);
     }
