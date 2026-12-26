@@ -27,11 +27,15 @@ var dbMigrator = builder.AddDotnetProject("db-migrator", "../../apps/db-migrator
     .WithReference(organizationDatabase).WaitFor(organizationDatabase)
     .WithReference(attendanceDatabase).WaitFor(attendanceDatabase);
 
+// Without a health check a project counts as healthy once its process runs. The web server of each API starts after
+// Wolverine has declared the queues and registered the consumers, so once /alive answers the service misses no event.
 _ = builder.AddDotnetProject("identity-api", "../../apps/identity-api/Roomy.Identity.Api.csproj")
     .WithHttpEndpoint()
+    .WithHttpHealthCheck("/alive")
     .WithReference(identityDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
     .WithReference(keycloak).WaitFor(keycloak)
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("Keycloak__BaseAddress", keycloak.GetEndpoint("http"))
     .WithEnvironment("Keycloak__Realm", "roomy")
     .WithEnvironment("Keycloak__AdminUsername", keycloakUser)
@@ -40,6 +44,7 @@ _ = builder.AddDotnetProject("identity-api", "../../apps/identity-api/Roomy.Iden
 
 _ = builder.AddDotnetProject("organization-api", "../../apps/organization-api/Roomy.Organization.Api.csproj")
     .WithHttpEndpoint()
+    .WithHttpHealthCheck("/alive")
     .WithReference(organizationDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
     .WithReference(keycloak).WaitFor(keycloak)
@@ -56,6 +61,7 @@ _ = builder.AddDotnetProject("organization-api", "../../apps/organization-api/Ro
 // stack a faithful copy of production, so the per-service-queue fan-out (#189) is exercised end to end.
 _ = builder.AddDotnetProject("attendance-api", "../../apps/attendance-api/Roomy.Attendance.Api.csproj")
     .WithHttpEndpoint()
+    .WithHttpHealthCheck("/alive")
     .WithReference(attendanceDatabase).WaitForCompletion(dbMigrator)
     .WithReference(rabbitmq).WaitFor(rabbitmq)
     .WithReference(keycloak).WaitFor(keycloak)
