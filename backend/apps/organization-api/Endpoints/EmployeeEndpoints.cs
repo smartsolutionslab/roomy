@@ -1,7 +1,10 @@
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
+using SmartSolutionsLab.Roomy.Organization.Application.Queries;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.SharedKernel.Guards;
+using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
+using SmartSolutionsLab.Roomy.SharedKernel.Search;
 using SmartSolutionsLab.Roomy.Web.Http;
 namespace SmartSolutionsLab.Roomy.Organization.Api.Endpoints;
 
@@ -14,6 +17,12 @@ public static class EmployeeEndpoints
             .WithName("HireEmployee")
             .Produces<Response.HiredEmployee>(StatusCodes.Status202Accepted)
             .ProducesError(StatusCodes.Status400BadRequest);
+        endpoints.MapGet("/employees", ListEmployeesAsync)
+            .RequireAdministrator()
+            .WithName("ListEmployees")
+            .Produces<Response.Page.Employee>()
+            .ProducesError(StatusCodes.Status400BadRequest)
+            .ProducesError(StatusCodes.Status403Forbidden);
 
         return endpoints;
     }
@@ -36,5 +45,18 @@ public static class EmployeeEndpoints
 
         var hired = result.Value;
         return Results.Accepted($"/employees/{hired.Employee.Value}", hired.ToResponse());
+    }
+
+    private static async Task<IResult> ListEmployeesAsync(
+        string? q,
+        string? cursor,
+        int? limit,
+        IQueryHandler<ListEmployees, Page<EmployeeListItem>> queryHandler,
+        CancellationToken cancellationToken)
+    {
+        var query = new ListEmployees(SearchTerm.From(q), PageRequest.From(cursor, limit));
+        var result = await queryHandler.HandleAsync(query, cancellationToken);
+
+        return result.ToOk(employees => employees.ToResponse());
     }
 }

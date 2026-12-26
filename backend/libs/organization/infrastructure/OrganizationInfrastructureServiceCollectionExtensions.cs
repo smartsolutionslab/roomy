@@ -4,12 +4,16 @@ using SmartSolutionsLab.Roomy.Infrastructure.Persistence.EfCore;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands.Handlers;
 using SmartSolutionsLab.Roomy.Organization.Application.Ports;
+using SmartSolutionsLab.Roomy.Organization.Application.Queries;
+using SmartSolutionsLab.Roomy.Organization.Application.Queries.Handlers;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
+using SmartSolutionsLab.Roomy.Organization.Infrastructure.ReadModels.Employees;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Security;
 using SmartSolutionsLab.Roomy.SharedKernel.Guards;
+using SmartSolutionsLab.Roomy.SharedKernel.Pagination;
 
 namespace SmartSolutionsLab.Roomy.Organization.Infrastructure;
 
@@ -23,6 +27,7 @@ public static class OrganizationInfrastructureServiceCollectionExtensions
             .AddScoped<IOfficeRepository, OfficeRepository>()
             .AddScoped<ICompanyRepository, CompanyRepository>()
             .AddScoped<IEmployeeRepository, EmployeeRepository>()
+            .AddScoped<IEmployeeDirectory, EmployeeDirectory>()
             .AddScoped<IUnitOfWork, OrganizationUnitOfWork>();
 
         return services;
@@ -39,7 +44,8 @@ public static class OrganizationInfrastructureServiceCollectionExtensions
             .AddScoped<ICommandHandler<CompleteEmployeeProvisioning>, CompleteEmployeeProvisioningHandler>()
             .AddScoped<ICommandHandler<FailEmployeeProvisioning>, FailEmployeeProvisioningHandler>()
             .AddScoped<ICommandHandler<RetryEmployeeProvisioning>, RetryEmployeeProvisioningHandler>()
-            .AddScoped<ICommandHandler<ResumeEmployeeProvisioning>, ResumeEmployeeProvisioningHandler>();
+            .AddScoped<ICommandHandler<ResumeEmployeeProvisioning>, ResumeEmployeeProvisioningHandler>()
+            .AddScoped<IQueryHandler<ListEmployees, Page<EmployeeListItem>>, ListEmployeesHandler>();
 
         services.AddScoped<IInitialCredentialEncryptor, CredentialEncryptor>();
 

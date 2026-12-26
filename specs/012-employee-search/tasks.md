@@ -99,7 +99,7 @@ non-admin → 403; blank `q` → stable name order.
 
 ### Tests (RED first)
 
-- [ ] T011 [P] [US2] RED integration tests in `backend/tests/organization-integration/EmployeeEndpointsTests.cs`:
+- [x] T011 [P] [US2] RED integration tests in `backend/tests/organization-integration/EmployeeEndpointsTests.cs`:
   `GET /employees` returns `{ items, nextCursor }`; ranks a typo'd `q` (SC-002); blank `q` lists in
   stable name order; `q` > 100 / bad cursor ⇒ 400; non-admin ⇒ 403; `POST /employees` unaffected. RED unit tests
   for the handler in `backend/tests/organization/Features/ListEmployeesTests.cs`, and for a NUL character in
@@ -107,22 +107,22 @@ non-admin → 403; blank `q` → stable name order.
 
 ### Implementation (GREEN)
 
-- [ ] T012 [US2] EF migration `AddEmployeeNameTrigramSearch` on the **organization DB** in
+- [x] T012 [US2] EF migration `AddEmployeeNameTrigramSearch` on the **organization DB** in
   `backend/libs/organization/infrastructure/Persistence/Migrations/` — `pg_trgm` + `unaccent` +
   `immutable_unaccent` wrapper + GIN trigram index on `immutable_unaccent(name)`.
-- [ ] T013 [US2] New read port `IEmployeeDirectory.GetAsync(SearchTerm term, PageRequest request, ct)
+- [x] T013 [US2] New read port `IEmployeeDirectory.GetAsync(SearchTerm term, PageRequest request, ct)
   → Page<EmployeeListItem>` in `backend/libs/organization/application/Ports/` and
   `EmployeeListItem(EmployeeIdentifier Employee, EmployeeName Name)` in `…/Queries/` (ADR-0051). Write-side
   `IEmployeeRepository` untouched.
-- [ ] T014 [US2] Infra impl `EmployeeDirectory` (raw-SQL keyset + word-similarity, same shape as
+- [x] T014 [US2] Infra impl `EmployeeDirectory` (raw-SQL keyset + word-similarity, same shape as
   attendance) in `backend/libs/organization/infrastructure/ReadModels/Employees/`; registered in
   `AddOrganizationPersistence`.
-- [ ] T015 [US2] `ListEmployees` query + handler in `backend/libs/organization/application/Queries[/Handlers]`.
-- [ ] T016 [US2] New `GET /employees` in `backend/apps/organization-api/Endpoints/EmployeeEndpoints.cs` —
+- [x] T015 [US2] `ListEmployees` query + handler in `backend/libs/organization/application/Queries[/Handlers]`.
+- [x] T016 [US2] New `GET /employees` in `backend/apps/organization-api/Endpoints/EmployeeEndpoints.cs` —
   admin-only (403 otherwise), optional `q` via `SearchTerm.From` (400 on failure), concrete
   `Response.Page.Employee`/`Response.Employee` records, `operationId` `ListEmployees`. `POST /employees`
   unchanged.
-- [ ] T017 [US2] Re-emit organization OpenAPI (`backend/apps/organization-api/Roomy.Organization.Api.json`) +
+- [x] T017 [US2] Re-emit organization OpenAPI (`backend/apps/organization-api/Roomy.Organization.Api.json`) +
   `pnpm nx run organization-api:generate-client`; commit (drift gate).
 
 **Checkpoint**: US2 independently shippable.
@@ -160,7 +160,7 @@ operable; DE/EN labels render.
 
 ## Phase 6: Polish & cross-cutting
 
-- [ ] T025 [P] Lock the word-similarity threshold to SC-002: set the per-request
+- [x] T025 [P] Lock the word-similarity threshold to SC-002: set the per-request
   `pg_trgm.word_similarity_threshold` (via `set_limit()`/GUC) in both read models and pin the value
   with the SC-002 assertion (research.md R5).
 - [ ] T025a [P] Assert **SC-004** (no unbounded scan): in the attendance + organization integration
