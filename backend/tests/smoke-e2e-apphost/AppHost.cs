@@ -57,12 +57,12 @@ var identityApi = builder.AddDotnetProject("identity-api", "../../apps/identity-
     .WithKeycloakAdmin(keycloakUser, keycloakPassword)
     .WithCredentialEncryption();
 
-// Organization creates a company of its own when it finds none, with an identifier that attendance does not know.
-// Starting it after the seeder leaves the seeded company as the only one.
+// It starts after the seeder, which replaces every company and with it the one that organization would have created.
 var organizationApi = builder.AddDotnetProject("organization-api", "../../apps/organization-api/Roomy.Organization.Api.csproj")
     .WithReference(organizationDatabase).WaitForCompletion(devSeeder)
     .AsApi(rabbitmq)
     .WithKeycloak(keycloak)
+    .WithEnvironment("Company__Id", CompanyId)
     .WithEnvironment("Company__Name", "Roomy")
     .WithEnvironment("DefaultAdmin__Email", "admin@roomy.local")
     .WithEnvironment("DefaultAdmin__DisplayName", "Default Admin")

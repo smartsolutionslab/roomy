@@ -48,7 +48,7 @@ var credentialEncryptionKey = builder.AddParameter("credential-encryption-key", 
 // realm only once, so a changed value needs a new Keycloak volume or the same change in Keycloak.
 var bffClientSecret = builder.AddParameter("bff-client-secret", secret: true);
 
-// The well-known seeded company id, shared by the attendance context and the dev seeder.
+// The identifier of the one company, shared by organization, attendance and the dev seeder.
 const string SeedCompanyId = "0199a0b0-0000-7000-8000-000000000001";
 
 var keycloak = builder.AddKeycloak("keycloak", adminUsername: keycloakUser, adminPassword: keycloakPassword)
@@ -90,6 +90,7 @@ var organizationApi = builder.AddDotnetProject("organization-api", "../organizat
     .WithReference(rabbitmq).WaitFor(rabbitmq)
     .WithReference(keycloak).WaitFor(keycloak)
     .WithKeycloakConnection(keycloak)
+    .WithEnvironment("Company__Id", SeedCompanyId)
     .WithEnvironment("Company__Name", "Roomy")
     .WithEnvironment("DefaultAdmin__Email", "admin@roomy.local")
     .WithEnvironment("DefaultAdmin__DisplayName", "Default Admin")

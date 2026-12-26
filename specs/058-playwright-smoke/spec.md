@@ -29,10 +29,9 @@ request. This slice adds one test of the most important journey. No production c
   host keeps its data in named volumes and leaves the SPA and the seeder to be started by hand. This one has no
   volumes and starts everything in order: migrations, seeder, APIs and SPA, then the gateway. When the gateway answers,
   the stack is up.
-- **The dev seeder provides the office, the room and the employee.** Creating an office through the API does not work
-  on a fresh stack: organization gives the company it creates a new identifier, attendance only shows the rooms of
-  the configured `Attendance:CompanyId`, and nothing makes the two equal. The seeder writes the same identifier to
-  both, and the organization API starts after it, so it does not create a second company.
+- **The dev seeder provides the office, the room and the employee**, as it does for local development. The organization
+  API starts after it, because the seeder replaces every company. An office created through the API is bookable too
+  since spec 060; the saga suite covers that.
 - **`vite preview` serves the built SPA** on port 4200, where the gateway's Development route already points
   (ADR-0030). The gateway cannot serve the files itself yet (#90). When it can, the `web` resource goes away and the
   test covers the production path.
@@ -52,4 +51,3 @@ request. This slice adds one test of the most important journey. No production c
 ## Out of scope
 
 - More journeys, the nightly full suite, other browsers, and a programmatic sign-in helper; one test needs none.
-- Making the company identifiers of organization and attendance agree on a fresh stack.

@@ -153,6 +153,7 @@ jobs:
           Keycloak__AdminUsername: 'ci'
           Keycloak__AdminPassword: 'ci'
           Keycloak__Realm: 'roomy'
+          Company__Id: '0199a0b0-0000-7000-8000-000000000001'
           Company__Name: 'Roomy'
           Attendance__CompanyId: '0199a0b0-0000-7000-8000-000000000001'
           DefaultAdmin__Email: 'ci@roomy.local'
