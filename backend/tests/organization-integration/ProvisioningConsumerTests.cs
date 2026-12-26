@@ -1,6 +1,7 @@
 using Shouldly;
 using SmartSolutionsLab.Roomy.Application.Contracts.Messaging;
 using SmartSolutionsLab.Roomy.Contracts.Identity;
+using SmartSolutionsLab.Roomy.Infrastructure.Messaging;
 using SmartSolutionsLab.Roomy.Organization.Application.Commands;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Messaging;
@@ -23,13 +24,25 @@ public sealed class ProvisioningConsumerTests
         capturing.Command.ShouldNotBeNull().Employee.Value.ShouldBe(employeeId);
     }
 
-    [Fact]
-    public async Task UserRegistered_surfaces_a_failed_completion_so_the_message_is_retried()
+    [Theory]
+    [InlineData("employee.not_found")]
+    [InlineData("employee.terminal")]
+    public async Task UserRegistered_reports_a_failure_that_no_retry_can_fix_as_terminal(string code)
     {
-        var consumer = new UserRegisteredConsumer(
-            new Failing<CompleteEmployeeProvisioning>(Error.NotFound("employee.not_found", "no such employee")));
+        var consumer = new UserRegisteredConsumer(new Failing<CompleteEmployeeProvisioning>(new Error(code, "cannot succeed")));
 
-        await Should.ThrowAsync<Exception>(() => consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken));
+        var failure = await Should.ThrowAsync<TerminalConsumerFailureException>(
+            () => consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken));
+
+        failure.Message.ShouldContain(code);
+    }
+
+    [Fact]
+    public async Task UserRegistered_reports_an_unknown_failure_as_one_worth_retrying()
+    {
+        var consumer = new UserRegisteredConsumer(new Failing<CompleteEmployeeProvisioning>(new Error("something_else", "try again")));
+
+        await Should.ThrowAsync<InvalidOperationException>(() => consumer.Handle(UserRegistered(), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -45,13 +58,25 @@ public sealed class ProvisioningConsumerTests
         command.Reason.ShouldBe(ProvisioningFailureReason.EmailTaken);
     }
 
-    [Fact]
-    public async Task UserProvisioningFailed_surfaces_a_failed_transition_so_the_message_is_retried()
+    [Theory]
+    [InlineData("employee.not_found")]
+    [InlineData("employee.terminal")]
+    public async Task UserProvisioningFailed_reports_a_failure_that_no_retry_can_fix_as_terminal(string code)
     {
-        var consumer = new UserProvisioningFailedConsumer(
-            new Failing<FailEmployeeProvisioning>(Error.NotFound("employee.not_found", "no such employee")));
+        var consumer = new UserProvisioningFailedConsumer(new Failing<FailEmployeeProvisioning>(new Error(code, "cannot succeed")));
 
-        await Should.ThrowAsync<Exception>(() => consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken));
+        var failure = await Should.ThrowAsync<TerminalConsumerFailureException>(
+            () => consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken));
+
+        failure.Message.ShouldContain(code);
+    }
+
+    [Fact]
+    public async Task UserProvisioningFailed_reports_an_unknown_failure_as_one_worth_retrying()
+    {
+        var consumer = new UserProvisioningFailedConsumer(new Failing<FailEmployeeProvisioning>(new Error("something_else", "try again")));
+
+        await Should.ThrowAsync<InvalidOperationException>(() => consumer.Handle(UserProvisioningFailed(), TestContext.Current.CancellationToken));
     }
 
     private static UserRegistered UserRegistered() =>
