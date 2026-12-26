@@ -63,6 +63,7 @@
   <Folder Name="/_Common/Testing/">
     <Project Path="backend/tests/saga-e2e-apphost/Roomy.Saga.TestAppHost.csproj" />
     <Project Path="backend/tests/saga-e2e/Roomy.Saga.E2ETests.csproj" />
+    <Project Path="backend/tests/smoke-e2e-apphost/Roomy.Smoke.TestAppHost.csproj" />
     <Project Path="backend/tests/test-support/Roomy.TestSupport.csproj" />
   </Folder>
   <Folder Name="/_Start/">
