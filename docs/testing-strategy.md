@@ -81,6 +81,8 @@ tests run against the real Aspire-composed stack and do **not** mock.
     logic; an endpoint test that passes through a handler must not stand in for them.
   - **A new context** adds its domain and application assembly names to the list in the script, and
     its unit test project to the unit shard in `ci.yml`.
+  - **No test project is left out.** `backend/tests/check-test-shards.sh` fails CI when a project that
+    references `Microsoft.NET.Test.Sdk` runs in no shard of `ci.yml`, or in more than one.
   - **Run it locally** after `dotnet tool restore`: run the unit shard's `dotnet test` command from
     `ci.yml` for each of its projects into an empty results directory, then pass that directory to
     the script. It needs `jq`.
