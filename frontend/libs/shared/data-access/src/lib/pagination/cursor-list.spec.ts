@@ -86,6 +86,76 @@ describe('cursorList', () => {
     expect(list.items()).toEqual(['fresh']);
   });
 
+  describe('reload', () => {
+    function createWithRequests() {
+      const requests: { cursor: string | undefined; response: Subject<Page<string>> }[] = [];
+      const list = create<string>((cursor) => {
+        const response = new Subject<Page<string>>();
+        requests.push({ cursor, response });
+        return response;
+      });
+      return { list, requests };
+    }
+
+    it('keeps the items while the first page is in flight, then replaces them', () => {
+      const { list, requests } = createWithRequests();
+      requests[0].response.next(page(['a'], 'cursor-2'));
+
+      list.reload();
+
+      expect(requests[1].cursor).toBeUndefined();
+      expect(list.items()).toEqual(['a']);
+      expect(list.loading()).toBe(true);
+
+      requests[1].response.next(page(['b'], null));
+
+      expect(list.items()).toEqual(['b']);
+      expect(list.loading()).toBe(false);
+      expect(list.hasMore()).toBe(false);
+    });
+
+    it('reloads a list that had ended', () => {
+      const { list, requests } = createWithRequests();
+      requests[0].response.next(page(['a'], null));
+
+      list.reload();
+      requests[1].response.next(page(['b'], 'cursor-2'));
+
+      expect(list.items()).toEqual(['b']);
+      expect(list.hasMore()).toBe(true);
+    });
+
+    it('ignores the late response of an earlier reload', () => {
+      const { list, requests } = createWithRequests();
+      requests[0].response.next(page(['a'], null));
+
+      list.reload();
+      list.reload();
+      requests[2].response.next(page(['newer'], null));
+      requests[1].response.next(page(['older'], null));
+
+      expect(list.items()).toEqual(['newer']);
+    });
+
+    it('keeps the items when it fails, and a retry replaces them', () => {
+      const { list, requests } = createWithRequests();
+      requests[0].response.next(page(['a'], 'cursor-2'));
+
+      list.reload();
+      requests[1].response.error(new Error('boom'));
+
+      expect(list.failed()).toBe(true);
+      expect(list.items()).toEqual(['a']);
+
+      list.loadMore();
+      expect(requests[2].cursor).toBeUndefined();
+      requests[2].response.next(page(['b'], null));
+
+      expect(list.failed()).toBe(false);
+      expect(list.items()).toEqual(['b']);
+    });
+  });
+
   it('clear empties the list without fetching', () => {
     const fetch = vi.fn<PageFetch<string>>(() => of(page(['a'], 'cursor-2')));
     const list = create(fetch);

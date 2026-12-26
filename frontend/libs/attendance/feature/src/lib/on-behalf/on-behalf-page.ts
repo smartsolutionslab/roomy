@@ -3,16 +3,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AttendanceGateway, Employee, MyReservation, todayInBerlin } from '@roomy/attendance-api';
 import { cursorList, type ResultMessage } from '@roomy/shared-data-access';
-import { Combobox, Message, Page, type SelectOption } from '@roomy/shared-ui';
+import { Button, Combobox, Message, Page, type SelectOption } from '@roomy/shared-ui';
 import { EMPTY, Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { cancelErrorKey } from '../cancel-error-key';
@@ -27,7 +29,7 @@ import { ReservePage } from '../reserve/reserve-page';
 @Component({
   selector: 'roomy-on-behalf-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, ReservePage, ReservationHistory, Page, Message, Combobox],
+  imports: [TranslocoDirective, ReservePage, ReservationHistory, Page, Message, Combobox, Button],
   templateUrl: './on-behalf-page.html',
 })
 export class OnBehalfPage {
@@ -41,20 +43,19 @@ export class OnBehalfPage {
   protected readonly query = signal('');
 
   // The endless employee directory feeding the picker. The fetch reads the current search query, so
-  // reset() re-runs it ranked by name similarity whenever the query changes.
+  // reload() re-runs it ranked by name similarity whenever the query changes.
   protected readonly employeesList = cursorList<Employee>((cursor) =>
     this.gateway.listEmployees(this.query(), cursor),
   );
 
-  protected readonly selectedEmployeeId = signal<string | null>(null);
+  private readonly searchField = viewChild(Combobox, { read: ElementRef<HTMLElement> });
+
+  // The picked employee itself, not a lookup in the directory: a search answered after the pick may no
+  // longer contain them.
+  protected readonly selectedEmployee = signal<Employee | null>(null);
   protected readonly result = signal<ResultMessage | null>(null);
   protected readonly errorKey = signal<string | null>(null);
 
-  protected readonly selectedEmployee = computed<Employee | null>(
-    () =>
-      this.employeesList.items()?.find((employee) => employee.id === this.selectedEmployeeId()) ??
-      null,
-  );
   protected readonly employeeOptions = computed<SelectOption[]>(() =>
     (this.employeesList.items() ?? []).map((employee) => ({
       value: employee.id,
@@ -98,14 +99,22 @@ export class OnBehalfPage {
   // narrowed results may no longer contain, so the page never shows a reserve flow for a hidden employee.
   private applySearch(query: string): void {
     this.query.set(query);
-    this.selectedEmployeeId.set(null);
+    this.selectedEmployee.set(null);
     this.reservationsList.clear();
     this.clearFeedback();
-    this.employeesList.reset();
+    this.employeesList.reload();
+  }
+
+  // The retry button disappears with the error, so focus moves back to the search field.
+  protected retrySearch(): void {
+    this.employeesList.loadMore();
+    this.searchField()?.nativeElement.querySelector('input')?.focus();
   }
 
   protected chooseEmployee(employeeValue: string): void {
-    this.selectedEmployeeId.set(employeeValue || null);
+    this.selectedEmployee.set(
+      this.employeesList.items()?.find((employee) => employee.id === employeeValue) ?? null,
+    );
     this.clearFeedback();
     if (this.selectedEmployee() === null) {
       this.reservationsList.clear();

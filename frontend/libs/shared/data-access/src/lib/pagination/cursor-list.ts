@@ -23,6 +23,9 @@ export interface CursorList<T> {
   // Cancel any in-flight request, discard the items + cursor, and load the first page again — e.g. a
   // filter or selection that the fetch closes over has changed.
   reset(): void;
+  // Like reset, but keep the items until the first page replaces them — e.g. a search field over the list
+  // must not disappear between two queries.
+  reload(): void;
   // Empty the list back to its unloaded state without fetching (e.g. the selection was cleared).
   clear(): void;
   // Replace the accumulated items for an optimistic change (drop a cancelled row, patch a field). A
@@ -56,11 +59,14 @@ export function cursorList<T>(
 
     loading.set(true);
     failed.set(false);
-    inFlight = fetch(nextCursor() ?? undefined)
+    const cursor = nextCursor();
+    inFlight = fetch(cursor ?? undefined)
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe({
         next: (loadedPage) => {
-          items.update((current) => [...(current ?? []), ...loadedPage.items]);
+          items.update((current) =>
+            cursor === null ? loadedPage.items : [...(current ?? []), ...loadedPage.items],
+          );
           nextCursor.set(loadedPage.nextCursor);
           ended.set(loadedPage.nextCursor === null);
           loading.set(false);
@@ -74,17 +80,26 @@ export function cursorList<T>(
       });
   }
 
-  function clear(): void {
+  function rewind(): void {
     cancelInFlight();
-    items.set(null);
     nextCursor.set(null);
     ended.set(false);
     failed.set(false);
     loading.set(false);
   }
 
+  function clear(): void {
+    rewind();
+    items.set(null);
+  }
+
   function reset(): void {
     clear();
+    loadMore();
+  }
+
+  function reload(): void {
+    rewind();
     loadMore();
   }
 
@@ -103,6 +118,7 @@ export function cursorList<T>(
     failed,
     loadMore,
     reset,
+    reload,
     clear,
     update,
   };
