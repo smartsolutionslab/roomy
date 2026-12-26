@@ -1,11 +1,4 @@
-import {
-  addDays,
-  bookableDaysFrom,
-  isBookable,
-  isPastDay,
-  isWorkingDay,
-  todayInBerlin,
-} from './bookable-day';
+import { addDays, bookableDaysFrom, isPastDay, isWorkingDay, todayInBerlin } from './bookable-day';
 
 // Anchored on Monday 2026-06-08. In that week: Fri = 06-12, Sat = 06-13, Sun = 06-14, next Mon = 06-15.
 // The 14-day window from 06-08 ends on Mon 06-22 (inclusive); 06-23 is the first day beyond it.
@@ -17,28 +10,6 @@ describe('isWorkingDay', () => {
     expect(isWorkingDay('2026-06-12')).toBe(true);
     expect(isWorkingDay('2026-06-13')).toBe(false);
     expect(isWorkingDay('2026-06-14')).toBe(false);
-  });
-});
-
-describe('isBookable', () => {
-  it('accepts today when it is a working day (spontaneous booking, AT-2)', () => {
-    expect(isBookable(monday, monday)).toBe(true);
-  });
-
-  it('rejects a past day', () => {
-    expect(isBookable('2026-06-05', monday)).toBe(false);
-  });
-
-  it('rejects a weekend day within the window', () => {
-    expect(isBookable('2026-06-13', monday)).toBe(false);
-  });
-
-  it('accepts a working day on the last day of the window (offset 14)', () => {
-    expect(isBookable('2026-06-22', monday)).toBe(true);
-  });
-
-  it('rejects a working day beyond the 14-day window (offset 15)', () => {
-    expect(isBookable('2026-06-23', monday)).toBe(false);
   });
 });
 

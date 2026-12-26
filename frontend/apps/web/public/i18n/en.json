@@ -8,8 +8,6 @@
     "languageEnglish": "English",
     "languageGerman": "German",
     "signIn": "Sign in",
-    "signOut": "Sign out",
-    "signedInAs": "Signed in as {{name}}",
     "adminLink": "Administration",
     "usersLink": "Accounts",
     "officesLink": "Offices",
@@ -27,8 +25,6 @@
   },
   "home": {
     "pageTitle": "Home",
-    "title": "Welcome to Roomy",
-    "intro": "Coordinate office attendance across your teams and spaces.",
     "greeting": "Welcome back, {{name}}",
     "dashboardIntro": "Jump back into planning your office days.",
     "hero": {
@@ -218,13 +214,10 @@
     },
     "onBehalf": {
       "title": "Reserve on behalf",
-      "searchLabel": "Search employees",
       "searchPlaceholder": "Type a name",
       "searching": "Searching for employees…",
       "noMatches": "No employees match your search.",
-      "matchCount": "{{count}} matching employees",
       "employeeLabel": "Employee",
-      "employeePlaceholder": "Select an employee",
       "loading": "Loading…",
       "loadError": "We could not load the employees.",
       "emptyEmployees": "There are no employees yet.",
