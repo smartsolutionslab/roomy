@@ -10,9 +10,10 @@ Both surfaces expose the same minimal `{ id, name }` projection (search is name-
 | Surface | Read port (application) | Item shape |
 |---|---|---|
 | Attendance picker | `IEmployeeCatalog.GetAsync(query, request, ct)` (extended) | `EmployeeView(EmployeeIdentifier Employee, string Name)` (exists) |
-| Organization directory | `IEmployeeDirectory.SearchAsync(query, request, ct)` (**new**) | `EmployeeListItem(EmployeeIdentifier Employee, string Name)` (**new**) |
+| Organization directory | `IEmployeeDirectory.GetAsync(term, request, ct)` (**new**) | `EmployeeListItem(EmployeeIdentifier Employee, EmployeeName Name)` (**new**) |
 
-Both return `Result<Page<…>>` (`Page<T>` from `…SharedKernel.Pagination`). The HTTP edge maps each to
+Both return `Page<…>` (from `…SharedKernel.Pagination`); a malformed cursor or term throws and becomes the 400
+(ADR-0062). The HTTP edge maps each to
 a concrete `EmployeePage(IReadOnlyList<EmployeeResponse> Items, string? NextCursor)` + `EmployeeResponse`
 record per host (ADR-0044/0036 — stable OpenAPI schema names; organization gets its own copy).
 
@@ -22,7 +23,7 @@ A bounded, optional search term carried beside the existing `PageRequest`:
 
 - `q`: optional string, trimmed. Blank/whitespace ⇒ "no filter". Length > 100 ⇒ **400**.
 - The term is a shared **`SearchTerm`** value object (`…SharedKernel.Search`, foundational task
-  T003): `SearchTerm.From(string?) → Result<SearchTerm>` applies trim / blank-is-empty / max-100,
+  T003): `SearchTerm.From(string?)` applies trim / blank-is-empty / max-100 / no NUL character,
   and exposes `IsEmpty` + the normalized term. Both read ports take it directly, e.g.
   `GetAsync(SearchTerm term, PageRequest request, CancellationToken ct)` — a typed value, not a bare
   primitive threaded through layers, and not a per-context `EmployeeQuery` wrapper (one shared type,
