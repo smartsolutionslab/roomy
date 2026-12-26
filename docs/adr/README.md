@@ -106,3 +106,4 @@ ADRs are written **before** the implementing code, not after.
 | [0075](0075-coverage-floor-checked-per-assembly-in-ci.md) | Check the coverage floor per assembly in CI, on the unit shard | Accepted |
 | [0076](0076-version-renames-to-order-integration-events.md) | Order events about changing state by a version from the publishing aggregate | Accepted |
 | [0078](0078-error-codes-centralized-per-context.md) | Keep the error codes as they are and define them in one place per context | Proposed |
+| [0079](0079-identifiers-and-text-value-objects-stay-hand-written.md) | Identifiers and text value objects stay hand-written | Proposed |
