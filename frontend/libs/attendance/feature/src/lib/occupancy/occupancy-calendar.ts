@@ -13,6 +13,7 @@ import {
   AttendanceGateway,
   MyReservation,
   OccupancyDay,
+  OccupancyScope,
   addMonths,
   asUtcDate,
   isSameMonth,
@@ -26,7 +27,6 @@ import { EMPTY, expand, reduce } from 'rxjs';
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
 
 import { OccupancyShell } from './occupancy-shell';
-import { OccupancyScope } from './office-room-picker';
 
 // The occupancy calendar: a month grid where each in-month day shows its occupancy figure (the office
 // rollup for the chosen scope) and the days the viewer holds a reservation are highlighted with a

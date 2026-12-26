@@ -22,7 +22,7 @@ export {
 } from './lib/bookable-day';
 export { asUtcDate } from './lib/date-parts';
 export { errorCode } from './lib/gateway-error';
-export type { OccupancyDay } from './lib/occupancy';
+export type { OccupancyDay, OccupancyScope } from './lib/occupancy';
 export { toOccupancyDays } from './lib/occupancy';
 export { partitionReservationsByDay } from './lib/reservation-partition';
 export type { RangePreset } from './lib/occupancy-range';

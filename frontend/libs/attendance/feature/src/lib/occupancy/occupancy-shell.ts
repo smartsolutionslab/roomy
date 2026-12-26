@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BookableOffice } from '@roomy/attendance-api';
+import { BookableOffice, OccupancyScope } from '@roomy/attendance-api';
 import { Message, Page } from '@roomy/shared-ui';
 
-import { OccupancyScope, OfficeRoomPicker } from './office-room-picker';
+import { OfficeRoomPicker } from './office-room-picker';
 
 // The chrome shared by the occupancy list and calendar: the page heading, the load/empty/loading states,
 // and the office/room picker. Each page projects its own scope-specific body and reacts to scopeChange;

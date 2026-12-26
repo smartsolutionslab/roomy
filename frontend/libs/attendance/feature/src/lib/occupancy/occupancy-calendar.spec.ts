@@ -4,8 +4,7 @@ import {
   BookableOffice,
   MyReservation,
   OccupancyDay,
-  OfficeId,
-  RoomId,
+  OccupancyScope,
   officeId,
   reservationId,
   roomId,
@@ -50,11 +49,7 @@ const myJune10: MyReservation = {
 };
 
 interface Stub {
-  occupancy?: (
-    scope: { officeId?: OfficeId; roomId?: RoomId },
-    from: string,
-    to: string,
-  ) => Observable<OccupancyDay[]>;
+  occupancy?: (scope: OccupancyScope, from: string, to: string) => Observable<OccupancyDay[]>;
   mine?: (cursor?: string) => Observable<Page<MyReservation>>;
 }
 

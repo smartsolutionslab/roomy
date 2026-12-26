@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AttendanceGateway,
   OccupancyDay,
+  OccupancyScope,
   RangePreset,
   errorCode,
   rangeFor,
@@ -23,7 +24,6 @@ import { FormField, UsageBar } from '@roomy/shared-ui';
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
 
 import { OccupancyShell } from './occupancy-shell';
-import { OccupancyScope } from './office-room-picker';
 
 // The occupancy list: pick an office (optionally a single room) and a day / week / month range, and
 // read each day's office rollup + per-room figures. Occupant names render only when the response

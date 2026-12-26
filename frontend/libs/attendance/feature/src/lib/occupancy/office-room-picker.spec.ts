@@ -1,11 +1,11 @@
 import { provideZonelessChangeDetection } from '@angular/core';
-import { BookableOffice, officeId, roomId } from '@roomy/attendance-api';
+import { BookableOffice, OccupancyScope, officeId, roomId } from '@roomy/attendance-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
-import { OccupancyScope, OfficeRoomPicker } from './office-room-picker';
+import { OfficeRoomPicker } from './office-room-picker';
 
 const munich: BookableOffice = {
   id: officeId('o1'),

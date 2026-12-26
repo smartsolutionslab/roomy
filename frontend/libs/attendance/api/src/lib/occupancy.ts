@@ -1,9 +1,12 @@
-import { officeId, roomId } from './booking';
-import type { OfficeId, RoomId } from './booking';
+import { employeeId, officeId, roomId } from './booking';
+import type { EmployeeId, OfficeId, RoomId } from './booking';
 import type { OccupancyDayResponse } from './generated';
 
+// What occupancy is asked for: a whole office, or a single room within it.
+export type OccupancyScope = { readonly officeId: OfficeId } | { readonly roomId: RoomId };
+
 export interface Occupant {
-  readonly employeeId: string;
+  readonly employeeId: EmployeeId;
   readonly name: string;
 }
 
@@ -53,7 +56,7 @@ export function toOccupancyDays(days: readonly OccupancyDayResponse[]): Occupanc
         room.occupants == null
           ? undefined
           : room.occupants.map((occupant) => ({
-              employeeId: occupant.employeeId,
+              employeeId: employeeId(occupant.employeeId),
               name: occupant.name,
             })),
     })),

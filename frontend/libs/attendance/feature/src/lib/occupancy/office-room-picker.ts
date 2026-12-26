@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BookableOffice, OfficeId, RoomId, roomId } from '@roomy/attendance-api';
+import { BookableOffice, OccupancyScope, roomId } from '@roomy/attendance-api';
 import { type SelectOption, TileGroup } from '@roomy/shared-ui';
 
-// The occupancy scope chosen in the picker: a whole office, or a single room within it.
-export type OccupancyScope = { readonly officeId: OfficeId } | { readonly roomId: RoomId };
+import { officeOptions } from '../office-options';
 
 // The office-and-room scope picker shared by the occupancy list and calendar (008): an office dropdown
 // and, once an office is chosen, a room dropdown (its placeholder = the whole office). It owns the
@@ -28,9 +27,7 @@ export class OfficeRoomPicker {
   protected readonly selectedOffice = computed<BookableOffice | null>(
     () => this.offices().find((office) => office.id === this.selectedOfficeId()) ?? null,
   );
-  protected readonly officeOptions = computed<SelectOption[]>(() =>
-    this.offices().map((office) => ({ value: office.id, label: office.name })),
-  );
+  protected readonly officeOptions = computed(() => officeOptions(this.offices()));
   protected readonly roomOptions = computed<SelectOption[]>(() =>
     (this.selectedOffice()?.rooms ?? []).map((room) => ({ value: room.id, label: room.name })),
   );

@@ -4,8 +4,8 @@ import {
   AttendanceGateway,
   BookableOffice,
   OccupancyDay,
-  OfficeId,
-  RoomId,
+  OccupancyScope,
+  employeeId,
   officeId,
   roomId,
 } from '@roomy/attendance-api';
@@ -36,7 +36,7 @@ const todayDay: OccupancyDay = {
       occupied: 8,
       capacity: 8,
       isFull: true,
-      occupants: [{ employeeId: 'e1', name: 'Ada' }],
+      occupants: [{ employeeId: employeeId('e1'), name: 'Ada' }],
     },
     {
       roomId: roomId('r2'),
@@ -44,7 +44,7 @@ const todayDay: OccupancyDay = {
       occupied: 1,
       capacity: 5,
       isFull: false,
-      occupants: [{ employeeId: 'e2', name: 'Ben' }],
+      occupants: [{ employeeId: employeeId('e2'), name: 'Ben' }],
     },
   ],
 };
@@ -74,11 +74,7 @@ const futureDay: OccupancyDay = {
 
 interface Stub {
   list?: () => Observable<BookableOffice[]>;
-  occupancy?: (
-    scope: { officeId?: OfficeId; roomId?: RoomId },
-    from: string,
-    to: string,
-  ) => Observable<OccupancyDay[]>;
+  occupancy?: (scope: OccupancyScope, from: string, to: string) => Observable<OccupancyDay[]>;
 }
 
 function renderPage(offices: BookableOffice[], stub: Stub = {}) {
@@ -104,8 +100,7 @@ function renderPage(offices: BookableOffice[], stub: Stub = {}) {
 describe('OccupancyPage', () => {
   it('shows the office rollup and per-room figures for the chosen office and day', async () => {
     const user = userEvent.setup();
-    const calls: { scope: { officeId?: OfficeId; roomId?: RoomId }; from: string; to: string }[] =
-      [];
+    const calls: { scope: OccupancyScope; from: string; to: string }[] = [];
     await renderPage([munich], {
       occupancy: (scope, from, to) => {
         calls.push({ scope, from, to });
@@ -128,7 +123,7 @@ describe('OccupancyPage', () => {
 
   it('queries a room scope when a specific room is chosen', async () => {
     const user = userEvent.setup();
-    const calls: { scope: { officeId?: OfficeId; roomId?: RoomId } }[] = [];
+    const calls: { scope: OccupancyScope }[] = [];
     await renderPage([munich], {
       occupancy: (scope) => {
         calls.push({ scope });
