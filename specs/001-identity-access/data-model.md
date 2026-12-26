@@ -14,18 +14,18 @@ The consistency boundary for an account and its role assignment. One `User` per 
 | `Email` | `Email` | Required; syntactically valid; **unique** across the system (FR-009). |
 | `DisplayName` | `DisplayName` | Required; non-empty. |
 | `Role` | `Role` | `Employee` (always present) with optional `Administrator` elevation (FR-001/FR-002). |
-| `KeycloakSubjectId` | `KeycloakSubjectId` (branded GUID) | Link to the Keycloak user; set once provisioning succeeds. |
-| `Status` | `UserStatus` | `Provisioning` → `Active`. (No deactivate/delete in MVP — out of scope.) |
+| `KeycloakSubjectId` | `KeycloakSubjectId` (branded GUID) | Link to the Keycloak user; required, set on registration (spec 050). |
+| `Status` | `UserStatus` | `Active`, the only status (spec 050). (No deactivate/delete in MVP — out of scope.) |
 
 **Invariants**
 - Every `User` holds the `Employee` role; `Administrator` is an elevation, never a standalone role.
 - `Email` is valid and unique; enforced by the aggregate and a DB unique constraint.
-- A `User` is `Active` (loginable) only after the Keycloak user exists and the role is assigned.
+- A `User` exists only after the Keycloak user exists and the role is assigned, so it is always loginable.
 - All invariants are enforced with `Ensure.That(...)` in the value objects (no primitive obsession).
 
 **State transitions**
 ```
-(none) --RegisterUser--> Provisioning --Keycloak user created + role assigned--> Active
+(none) --RegisterUser: Keycloak user created + role assigned--> Active
 ```
 
 ## Value Objects
@@ -35,7 +35,7 @@ The consistency boundary for an account and its role assignment. One `User` per 
 - **`DisplayName`** — non-empty, trimmed.
 - **`Role`** — `Employee` base + `IsAdministrator` flag; exposes `Grant Administrator` / capability checks.
 - **`KeycloakSubjectId`** — branded GUID referencing the Keycloak subject.
-- **`UserStatus`** — enum-like VO: `Provisioning`, `Active`.
+- **`UserStatus`** — enum-like VO: `Active`.
 
 ## Domain Events
 

@@ -74,5 +74,5 @@
 
 - Making save and publish atomic when the handler runs outside a consumer. Nothing does that today; it needs the
   domain-event path of ADR-0037.
-- Cleaning up when role assignment ends in an exception instead of an error status.
+- Cleaning up when role assignment ends in an exception instead of an error status (done in spec 050).
 - Finding or removing accounts that were orphaned earlier.

@@ -90,7 +90,7 @@ administrator, so that the team's access reflects who should have it.
 
 ### Key Entities (view models)
 - **Account** — display name, email, role (employee | administrator). Shown on the account page.
-- **AdminUser** — id, name, email, role, status (provisioning | active). A row in the admin list.
+- **AdminUser** — id, name, email, role, status (active, the only one since spec 050). A row in the admin list.
 
 ## Out of Scope (this feature / deferred)
 - Creating/hiring accounts from the UI (that is the organization-led `HireEmployee` saga, ADR-0025 —
