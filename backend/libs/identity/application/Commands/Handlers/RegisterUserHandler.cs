@@ -15,7 +15,7 @@ public sealed class RegisterUserHandler(
 {
     public async Task<Result> HandleAsync(RegisterUser command, CancellationToken cancellationToken)
     {
-        var (userIdentifier, employeeId, email, displayName, role, initialPassword) = command;
+        var (userIdentifier, employeeIdentifier, email, displayName, role, initialPassword) = command;
 
         var provisioning = await identityProvider.ProvisionUserAsync(
             userIdentifier,
@@ -31,7 +31,7 @@ public sealed class RegisterUserHandler(
 
             var integrationEvent = new UserProvisioningFailed(
                 userIdentifier.Value,
-                employeeId,
+                employeeIdentifier.Value,
                 ReasonFor(provisioning.Error),
                 timeProvider.GetUtcNow());
             await publisher.PublishAsync(integrationEvent, cancellationToken);
@@ -47,7 +47,7 @@ public sealed class RegisterUserHandler(
 
         var @event = new UserRegistered(
             userIdentifier.Value,
-            employeeId,
+            employeeIdentifier.Value,
             email.Value,
             role.IsAdministrator ? AccountRole.Administrator : AccountRole.Employee,
             subject.Value,

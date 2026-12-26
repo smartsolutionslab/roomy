@@ -28,7 +28,7 @@ public sealed class EmployeeHiredConsumerTests
 
         var command = capturing.Command.ShouldNotBeNull();
         command.UserIdentifier.Value.ShouldBe(employeeHired.UserId);
-        command.EmployeeId.ShouldBe(employeeHired.EmployeeId);
+        command.EmployeeIdentifier.Value.ShouldBe(employeeHired.EmployeeId);
         command.Email.Value.ShouldBe("grace@example.com");
         command.DisplayName.Value.ShouldBe("Grace Hopper");
         command.Role.IsAdministrator.ShouldBeTrue();

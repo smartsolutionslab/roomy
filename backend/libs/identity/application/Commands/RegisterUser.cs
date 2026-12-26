@@ -5,7 +5,7 @@ namespace SmartSolutionsLab.Roomy.Identity.Application.Commands;
 
 public sealed record RegisterUser(
     UserIdentifier UserIdentifier,
-    Guid EmployeeId,
+    EmployeeIdentifier EmployeeIdentifier,
     Email Email,
     DisplayName DisplayName,
     Role Role,
