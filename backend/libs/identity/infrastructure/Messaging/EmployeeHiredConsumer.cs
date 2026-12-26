@@ -15,7 +15,8 @@ public sealed class EmployeeHiredConsumer(ICommandHandler<RegisterUser> register
 
         var command = new RegisterUser(
             UserIdentifier.From(userId),
-            employeeId, Email.From(email),
+            EmployeeIdentifier.From(employeeId),
+            Email.From(email),
             DisplayName.From(displayName),
             role,
             credentialCipher.Decrypt(encryptedInitialPassword));

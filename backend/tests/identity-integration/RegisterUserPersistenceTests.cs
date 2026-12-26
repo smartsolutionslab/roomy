@@ -26,7 +26,7 @@ public sealed class RegisterUserPersistenceTests(PostgresDatabaseFixture fixture
         var subject = KeycloakSubjectIdentifier.New();
         var command = new RegisterUser(
             UserIdentifier.New(),
-            EmployeeId: Guid.CreateVersion7(),
+            EmployeeIdentifier.New(),
             Email.From("direct-dispatch@example.com"),
             DisplayName.From("Ada Lovelace"),
             Role.Employee,
