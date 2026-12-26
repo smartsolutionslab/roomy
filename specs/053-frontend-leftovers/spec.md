@@ -50,6 +50,11 @@ Refines specs 005 (sign-in) and 008 (occupancy web).
 8. **Given** the occupancy list with a chosen office, **Then** day, week and month are a tile group named "Range" /
    "Zeitraum", with exactly one chosen, and choosing one loads that range as before.
 
+### Text on accent surfaces (follow-up to spec 047)
+
+9. **Given** the dark theme, **Then** the sign-in button of the start page and the skip link are as readable as in the
+   light theme; both take `on-accent` instead of a fixed white. The full-height areas of the app use `100dvh`.
+
 ## Requirements
 
 - **FR-001**: The test setup of a library MUST read the files of the app and pass on only the scopes the library uses,

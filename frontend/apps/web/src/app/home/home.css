@@ -6,6 +6,7 @@
   align-items: center;
   justify-content: center;
   min-block-size: calc(100vh - 8rem);
+  min-block-size: calc(100dvh - 8rem);
   padding: var(--roomy-space-xl) var(--roomy-space-lg);
   overflow: hidden;
 }
@@ -69,7 +70,7 @@
   padding: 0.75rem 2rem;
   border-radius: var(--roomy-radius-full);
   background: var(--roomy-gradient-accent);
-  color: #ffffff;
+  color: var(--roomy-color-on-accent);
   font-weight: var(--roomy-font-weight-semibold);
   text-decoration: none;
   box-shadow: var(--roomy-shadow-glow);
