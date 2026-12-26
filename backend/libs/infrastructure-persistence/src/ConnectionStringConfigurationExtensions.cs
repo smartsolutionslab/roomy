@@ -1,4 +1,6 @@
-namespace Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
+
+namespace SmartSolutionsLab.Roomy.Infrastructure.Persistence;
 
 public static class ConnectionStringConfigurationExtensions
 {

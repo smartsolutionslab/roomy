@@ -5,6 +5,7 @@ using SmartSolutionsLab.Roomy.Identity.Infrastructure.Persistence;
 using SmartSolutionsLab.Roomy.Infrastructure.Persistence.EfCore;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure;
 using SmartSolutionsLab.Roomy.Organization.Infrastructure.Persistence;
+using SmartSolutionsLab.Roomy.ServiceDefaults;
 
 namespace SmartSolutionsLab.Roomy.DbMigrator;
 
