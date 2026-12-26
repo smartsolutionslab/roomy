@@ -16,24 +16,19 @@ import {
   BookableOffice,
   BookableRoom,
   EmployeeId,
+  OfficeId,
   RoomAvailability,
   RoomId,
   bookableDaysFrom,
   errorCode,
+  officeId,
   todayInBerlin,
 } from '@roomy/attendance-api';
 import { type ResultMessage } from '@roomy/shared-data-access';
-import {
-  Button,
-  DaySelect,
-  type DayOption,
-  Message,
-  Page,
-  TileGroup,
-  type SelectOption,
-} from '@roomy/shared-ui';
+import { Button, DaySelect, type DayOption, Message, Page, TileGroup } from '@roomy/shared-ui';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { officeOptions } from '../office-options';
 
 import { RoomCell } from './room-cell';
 
@@ -66,7 +61,7 @@ export class ReservePage {
 
   protected readonly catalogue = bookableOfficesCatalogue();
 
-  protected readonly selectedOfficeId = signal<string | null>(null);
+  protected readonly selectedOfficeId = signal<OfficeId | null>(null);
   protected readonly selectedDay = signal<string | null>(null);
   protected readonly selectedRoomId = signal<RoomId | null>(null);
   protected readonly availability = signal<Map<string, RoomAvailability> | null>(null);
@@ -93,12 +88,10 @@ export class ReservePage {
   protected readonly selectedOffice = computed<BookableOffice | null>(
     () => this.catalogue.offices()?.find((office) => office.id === this.selectedOfficeId()) ?? null,
   );
-  protected readonly officeOptions = computed<SelectOption[]>(() =>
-    (this.catalogue.offices() ?? []).map((office) => ({ value: office.id, label: office.name })),
-  );
+  protected readonly officeOptions = computed(() => officeOptions(this.catalogue.offices() ?? []));
 
-  protected chooseOffice(officeId: string): void {
-    this.selectedOfficeId.set(officeId || null);
+  protected chooseOffice(officeValue: string): void {
+    this.selectedOfficeId.set(officeId(officeValue));
     this.resetRoomAndReload();
   }
 

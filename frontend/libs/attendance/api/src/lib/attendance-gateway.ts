@@ -27,7 +27,7 @@ import {
   viewReservationsForEmployee,
 } from './generated';
 import { toOccupancyDays } from './occupancy';
-import type { OccupancyDay } from './occupancy';
+import type { OccupancyDay, OccupancyScope } from './occupancy';
 
 @Injectable({ providedIn: 'root' })
 export class AttendanceGateway {
@@ -48,18 +48,10 @@ export class AttendanceGateway {
     }).pipe(map((response) => toRoomAvailability(response.body)));
   }
 
-  // Set exactly one of officeId / roomId.
-  occupancy(
-    scope: { officeId?: OfficeId; roomId?: RoomId },
-    from: string,
-    to: string,
-  ): Observable<OccupancyDay[]> {
-    return viewOccupancy(this.http, this.config.rootUrl, {
-      officeId: scope.officeId,
-      roomId: scope.roomId,
-      from,
-      to,
-    }).pipe(map((response) => toOccupancyDays(response.body)));
+  occupancy(scope: OccupancyScope, from: string, to: string): Observable<OccupancyDay[]> {
+    return viewOccupancy(this.http, this.config.rootUrl, { ...scope, from, to }).pipe(
+      map((response) => toOccupancyDays(response.body)),
+    );
   }
 
   reserve(room: RoomId, date: string, onBehalfOf?: EmployeeId): Observable<ReservationId> {
