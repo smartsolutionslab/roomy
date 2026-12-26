@@ -12,7 +12,7 @@ public static class AccountEndpoints
             .WithName("GetCurrentAccount")
             .Produces<Response.Account>()
             .Produces(StatusCodes.Status401Unauthorized)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound);
         return endpoints;
     }
 

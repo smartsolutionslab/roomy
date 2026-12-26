@@ -16,7 +16,7 @@ public static class OccupancyEndpoints
             .WithName("ViewOccupancy")
             .Produces<IEnumerable<Response.OccupancyDay>>()
             .ProducesError(StatusCodes.Status400BadRequest)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound);
         return endpoints;
     }
 

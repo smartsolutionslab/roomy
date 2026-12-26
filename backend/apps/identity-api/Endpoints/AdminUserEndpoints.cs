@@ -18,12 +18,12 @@ public static class AdminUserEndpoints
             .RequireAdministrator()
             .WithName("GetUser")
             .Produces<Response.AdminUser>()
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound);
         endpoints.MapPost("/admin/users/{userId:guid}:grant-administrator", GrantAdministratorAsync)
             .RequireAdministrator()
             .WithName("GrantAdministrator")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound);
 
         return endpoints;
     }
