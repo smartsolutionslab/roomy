@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AdminUser, AdminUsersGateway, UserId } from '@roomy/identity-api';
-import { cursorList } from '@roomy/shared-data-access';
+import { cursorList, errorKeyFor, mutation } from '@roomy/shared-data-access';
 import { Button, InfiniteScroll, Message, Page } from '@roomy/shared-ui';
+
+const grantErrorKeys = { 'user.not_found': 'admin.users.grantNotFound' };
 
 @Component({
   selector: 'roomy-admin-users-page',
@@ -14,7 +22,6 @@ import { Button, InfiniteScroll, Message, Page } from '@roomy/shared-ui';
 })
 export class AdminUsersPage {
   private readonly adminUsersGateway = inject(AdminUsersGateway);
-  private readonly destroyRef = inject(DestroyRef);
 
   // The endless account list: the helper owns the cursor accumulation, so this page declares only the
   // fetch and binds the helper's signals to roomy-infinite-scroll.
@@ -22,13 +29,12 @@ export class AdminUsersPage {
     this.adminUsersGateway.getAll(cursor),
   );
 
-  protected readonly grantFailed = signal(false);
   protected readonly confirmingUserId = signal<UserId | null>(null);
-  protected readonly grantSucceeded = signal<string | null>(null);
+  protected readonly granting = mutation();
+  private readonly feedback = viewChild.required<ElementRef<HTMLElement>>('feedback');
 
   protected requestGrant(account: AdminUser): void {
-    this.grantFailed.set(false);
-    this.grantSucceeded.set(null);
+    this.granting.clear();
     this.confirmingUserId.set(account.userId);
   }
 
@@ -37,26 +43,28 @@ export class AdminUsersPage {
   }
 
   protected confirmGrant(account: AdminUser): void {
-    this.grantFailed.set(false);
-    this.adminUsersGateway
-      .grantAdministrator(account.userId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.list.update((accounts) =>
-            accounts.map((candidate) =>
-              candidate.userId === account.userId
-                ? { ...candidate, role: 'administrator' }
-                : candidate,
-            ),
-          );
-          this.confirmingUserId.set(null);
-          this.grantSucceeded.set(account.displayName);
-        },
-        error: () => {
-          this.confirmingUserId.set(null);
-          this.grantFailed.set(true);
-        },
-      });
+    this.granting.run(() => this.adminUsersGateway.grantAdministrator(account.userId), {
+      succeeded: () => {
+        this.list.update((accounts) =>
+          accounts.map((candidate) =>
+            candidate.userId === account.userId
+              ? { ...candidate, role: 'administrator' }
+              : candidate,
+          ),
+        );
+        this.closeConfirmation();
+        return { key: 'admin.users.grantSuccess', params: { name: account.displayName } };
+      },
+      failed: (error) => {
+        this.closeConfirmation();
+        return errorKeyFor(error, grantErrorKeys, 'admin.users.grantError');
+      },
+    });
+  }
+
+  // The confirmation buttons disappear, so focus moves to the message about the outcome.
+  private closeConfirmation(): void {
+    this.confirmingUserId.set(null);
+    this.feedback().nativeElement.focus();
   }
 }
