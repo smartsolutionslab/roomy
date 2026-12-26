@@ -20,9 +20,6 @@ public sealed class UserRepository(IdentityDbContext context) : IUserRepository
             Error.NotFound("user.not_found", $"No user is linked to Keycloak subject '{subject}'."),
             cancellationToken);
 
-    public Task<bool> ExistsByEmailAsync(Email email, CancellationToken cancellationToken) =>
-        context.Users.AnyAsync(user => user.Email == email, cancellationToken);
-
     public async Task<Page<User>> GetPageAsync(PageRequest request, CancellationToken cancellationToken)
     {
         var after = request.DecodeCursor<UserCursor>();

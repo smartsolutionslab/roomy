@@ -119,3 +119,9 @@ under contention*. Optimistic concurrency is a property of how `AttendanceDay` i
   `MutateAsync`; never hand-roll the reload-retry loop in a handler."
 - If a second event-sourced context grows the same need, generalise `OptimisticWrite` then — not
   pre-emptively (only attendance has it today).
+
+## Amendment (2026-12-26): `SaveAsync` leaves the port
+
+`IAttendanceDayRepository` no longer declares `SaveAsync`. No handler called it any more, and as long as it was on the
+port, a handler could write the retry loop again that this decision removed. `MutateAsync` is now the only way for
+application code to save an `AttendanceDay`. The implementation keeps its `SaveAsync`, on which `MutateAsync` is built.

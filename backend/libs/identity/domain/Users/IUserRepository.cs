@@ -9,8 +9,6 @@ public interface IUserRepository
 
     Task<Result<User>> GetByKeycloakSubjectAsync(KeycloakSubjectIdentifier subject, CancellationToken cancellationToken);
 
-    Task<bool> ExistsByEmailAsync(Email email, CancellationToken cancellationToken);
-
     Task<Page<User>> GetPageAsync(PageRequest request, CancellationToken cancellationToken);
 
     Task AddAsync(User user, CancellationToken cancellationToken);

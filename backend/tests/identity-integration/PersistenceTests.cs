@@ -68,21 +68,6 @@ public sealed class PersistenceTests(PostgresDatabaseFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task ExistsByEmail_reflects_whether_the_email_is_taken()
-    {
-        var user = RegisterEmployee("taken@example.com");
-        await PersistAsync(user);
-
-        await using var context = fixture.CreateContext();
-        var users = new UserRepository(context);
-
-        (await users.ExistsByEmailAsync(Email.From("taken@example.com"), TestContext.Current.CancellationToken))
-            .ShouldBeTrue();
-        (await users.ExistsByEmailAsync(Email.From("absent@example.com"), TestContext.Current.CancellationToken))
-            .ShouldBeFalse();
-    }
-
-    [Fact]
     public async Task Rejects_a_second_account_with_the_same_email()
     {
         await PersistAsync(RegisterEmployee("duplicate@example.com"));
