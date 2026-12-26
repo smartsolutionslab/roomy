@@ -1,0 +1,7 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "concurrency": 2,
+    "reporters": ["json", "html", "cleartext"]
+  }
+}
