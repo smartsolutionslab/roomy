@@ -11,6 +11,7 @@
     "adminLink": "Verwaltung",
     "usersLink": "Konten",
     "officesLink": "Büros",
+    "employeesLink": "Mitarbeiter",
     "reserveLink": "Platz reservieren",
     "myReservationsLink": "Meine Reservierungen",
     "occupancyLink": "Belegung",
@@ -39,6 +40,7 @@
       "calendar": "Durchsuchen Sie die Anwesenheit über den Monat.",
       "onBehalf": "Reservieren Sie einen Platz für eine andere Person.",
       "offices": "Verwalten Sie Büros, Räume und Kapazität.",
+      "employees": "Finden Sie Kollegen im Mitarbeiterverzeichnis.",
       "admin": "Verwalten Sie Benutzerkonten und Rollen.",
       "hire": "Stellen Sie Kollegen ein und stellen Sie deren Zugang bereit."
     }
@@ -122,6 +124,17 @@
       "error": "Der Raum konnte nicht gespeichert werden. Bitte erneut versuchen.",
       "added": "Raum {{name}} hinzugefügt.",
       "renamed": "Raum {{name}} umbenannt."
+    },
+    "directory": {
+      "title": "Mitarbeiter",
+      "searchLabel": "Nach Namen suchen",
+      "searchPlaceholder": "Namen eingeben",
+      "loading": "Mitarbeiter werden geladen…",
+      "empty": "Es gibt noch keine Mitarbeiter.",
+      "noMatches": "Keine Mitarbeiter entsprechen Ihrer Suche.",
+      "listed": "Angezeigte Mitarbeiter: {{count}}",
+      "listedWithMore": "Angezeigte Mitarbeiter: {{count}}, weitere vorhanden",
+      "loadError": "Die Mitarbeiter konnten nicht geladen werden."
     },
     "hire": {
       "title": "Kollegen einstellen",

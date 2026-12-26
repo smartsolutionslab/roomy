@@ -1,0 +1,42 @@
+<ng-container *transloco="let translate">
+  <section roomyPage size="content">
+    <h1>{{ translate('organization.directory.title') }}</h1>
+
+    <roomy-form-field [label]="translate('organization.directory.searchLabel')">
+      <input
+        #searchField
+        type="search"
+        autocomplete="off"
+        maxlength="100"
+        [placeholder]="translate('organization.directory.searchPlaceholder')"
+        (input)="search(searchField.value)"
+      />
+    </roomy-form-field>
+
+    <roomy-message>
+      @if (status(); as message) { {{ translate(message.key, message.params) }} }
+    </roomy-message>
+
+    @if (employees().length > 0) {
+    <roomy-infinite-scroll
+      [hasMore]="list.hasMore()"
+      [loading]="list.loading()"
+      [failed]="list.failed()"
+      (loadMore)="list.loadMore()"
+    >
+      <ul class="roomy-list">
+        @for (employee of employees(); track employee.id) {
+        <li class="roomy-list-item roomy-list-item--card">{{ employee.name }}</li>
+        }
+      </ul>
+    </roomy-infinite-scroll>
+    } @else if (list.failed()) {
+    <roomy-message variant="error"
+      >{{ translate('organization.directory.loadError') }}</roomy-message
+    >
+    <button roomyButton type="button" (click)="retry()">
+      {{ translate('shared.list.retry') }}
+    </button>
+    }
+  </section>
+</ng-container>

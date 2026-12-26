@@ -1,11 +1,10 @@
 import type { Brand } from '@roomy/util';
 
+import { employeeId } from './directory-employee';
+import type { EmployeeId } from './directory-employee';
 import type { HiredEmployeeResponse } from './generated';
 
-// Backend uuids are trusted, so these mint the brand without re-validating.
-export type EmployeeId = Brand<string, 'EmployeeId'>;
-export const employeeId = (value: string): EmployeeId => value as EmployeeId;
-
+// Backend uuids are trusted, so this mints the brand without re-validating.
 export type UserId = Brand<string, 'UserId'>;
 export const userId = (value: string): UserId => value as UserId;
 

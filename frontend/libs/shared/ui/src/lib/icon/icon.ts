@@ -7,6 +7,7 @@ export type IconName =
   | 'calendar'
   | 'on-behalf'
   | 'offices'
+  | 'employees'
   | 'admin'
   | 'hire'
   | 'sun'
