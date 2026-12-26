@@ -2,13 +2,16 @@
   <section roomyPage size="form">
     <h1>{{ translate('attendance.mine.title') }}</h1>
 
-    <roomy-message>
-      @if (result(); as message) { {{ translate(message.key, message.params) }} }
-    </roomy-message>
+    <div #feedback tabindex="-1">
+      <roomy-message>
+        @if (cancellation.result(); as message) { {{ translate(message.key, message.params) }} }
+      </roomy-message>
+      @if (cancellation.errorKey(); as key) {
+      <roomy-message variant="error">{{ translate(key) }}</roomy-message>
+      }
+    </div>
 
-    @if (errorKey(); as key) {
-    <roomy-message variant="error">{{ translate(key) }}</roomy-message>
-    } @if (list.items(); as items) { @if (items.length === 0) {
+    @if (list.items(); as items) { @if (items.length === 0) {
     <p>{{ translate('attendance.mine.empty') }}</p>
     <button roomyButton type="button" (click)="goToReserve()">
       {{ translate('attendance.mine.reserveLink') }}
@@ -19,6 +22,7 @@
       [past]="past()"
       [namespace]="'attendance.mine'"
       [showChange]="true"
+      [pending]="cancellation.pending()"
       [hasMore]="list.hasMore()"
       [loading]="list.loading()"
       [failed]="list.failed()"

@@ -155,9 +155,44 @@ describe('OnBehalfPage', () => {
 
     await pickEmployee(user, 'Ada');
     await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, cancel' }));
 
     expect(cancelledWith).toEqual({ id: 'res1', date: '2026-06-10' });
+    const announcement = await screen.findByText('Reservation cancelled.');
+    expect(announcement.parentElement).toBe(document.activeElement);
+  });
+
+  it("cancels nothing when the employee's reservation is kept", async () => {
+    const user = userEvent.setup();
+    const cancel = vi.fn(() => of(undefined));
+    await renderPage({ cancel });
+    await pickEmployee(user, 'Ada');
+
+    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Keep reservation' }));
+
+    expect(cancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Cancel the reservation for A1/ })).toBeTruthy();
+  });
+
+  it('leaves the focus alone when another employee was picked before the answer', async () => {
+    const user = userEvent.setup();
+    const answer = new Subject<void>();
+    await renderPage({
+      employees: () => of(page([ada, hannah])),
+      reservationsFor: (employee) =>
+        of(page<MyReservation>(employee === ada.id ? [adasUpcoming] : [])),
+      cancel: () => answer,
+    });
+    await pickEmployee(user, 'Ada');
+    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, cancel' }));
+
+    await pickEmployee(user, 'Hannah');
+    answer.next();
+
     expect(await screen.findByText('Reservation cancelled.')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Employee' }));
   });
 
   it('shows an empty state when there are no employees', async () => {

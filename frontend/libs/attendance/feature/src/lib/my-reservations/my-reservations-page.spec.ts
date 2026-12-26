@@ -11,8 +11,8 @@ import {
 } from '@roomy/attendance-api';
 import type { Page } from '@roomy/shared-data-access';
 import { render, screen } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
@@ -74,6 +74,13 @@ function renderPage(reservations: MyReservation[], stub: Stub = {}) {
   };
 }
 
+async function cancelReservation(user: UserEvent, room: string) {
+  await user.click(
+    await screen.findByRole('button', { name: new RegExp(`Cancel the reservation for ${room}`) }),
+  );
+  await user.click(await screen.findByRole('button', { name: 'Yes, cancel' }));
+}
+
 describe('MyReservationsPage', () => {
   it('lists upcoming and past reservations, distinguishing them', async () => {
     renderPage([upcoming, past]);
@@ -104,11 +111,39 @@ describe('MyReservationsPage', () => {
       },
     });
 
-    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await cancelReservation(user, 'A1');
 
     expect(cancelledWith).toEqual({ id: 'res-up', date: '2026-06-10' });
-    expect(await screen.findByText('Reservation cancelled.')).toBeTruthy();
+    const announcement = await screen.findByText('Reservation cancelled.');
+    expect(announcement.parentElement).toBe(document.activeElement);
     expect(screen.queryByText('A1')).toBeNull();
+  });
+
+  it('cancels nothing when the reservation is kept', async () => {
+    const user = userEvent.setup();
+    const cancel = vi.fn(() => of(undefined));
+    renderPage([upcoming], { cancel });
+
+    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Keep reservation' }));
+
+    expect(cancel).not.toHaveBeenCalled();
+    expect(screen.getByText('A1')).toBeTruthy();
+  });
+
+  it('sends one request while a cancellation is unanswered', async () => {
+    const user = userEvent.setup();
+    const cancel = vi.fn(() => new Subject<void>());
+    renderPage([upcoming, reservation('res-up-2', '2026-06-12', 'C1')], { cancel });
+    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+
+    await user.dblClick(await screen.findByRole('button', { name: 'Yes, cancel' }));
+
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: /Cancel the reservation for C1/ })
+        .disabled,
+    ).toBe(true);
   });
 
   it('surfaces a localized message when a cancel is rejected as past-immutable', async () => {
@@ -118,9 +153,27 @@ describe('MyReservationsPage', () => {
         throwError(() => new HttpErrorResponse({ status: 422, error: { code: 'past_immutable' } })),
     });
 
-    await user.click(await screen.findByRole('button', { name: /Cancel the reservation for A1/ }));
+    await cancelReservation(user, 'A1');
 
-    expect(await screen.findByText('Past reservations cannot be changed.')).toBeTruthy();
+    const error = await screen.findByText('Past reservations cannot be changed.');
+    expect(error.parentElement).toBe(document.activeElement);
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Yes, cancel' }).disabled).toBe(
+      false,
+    );
+  });
+
+  it('changes nothing when the reservation is kept after the warning', async () => {
+    const user = userEvent.setup();
+    const cancel = vi.fn(() => of(undefined));
+    const { navigated } = renderPage([upcoming], { cancel });
+
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
+    expect(await screen.findByText(/^Changing cancels this reservation now/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Keep reservation' }));
+
+    expect(cancel).not.toHaveBeenCalled();
+    expect(navigated).toEqual([]);
   });
 
   it('changes a reservation by cancelling it and navigating to the reserve flow', async () => {
@@ -134,6 +187,7 @@ describe('MyReservationsPage', () => {
     });
 
     await user.click(await screen.findByRole('button', { name: 'Change' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel and reserve again' }));
 
     expect(cancelledWith).toEqual({ id: 'res-up', date: '2026-06-10' });
     expect(navigated).toEqual([{ commands: ['..', 'reserve'] }]);

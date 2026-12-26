@@ -1,7 +1,7 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { MyReservation, officeId, reservationId, roomId } from '@roomy/attendance-api';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { importAttendanceTestTransloco } from '../../testing/transloco';
@@ -26,6 +26,7 @@ const reservation: MyReservation = {
         [namespace]="namespace"
         [showActions]="showActions"
         [showChange]="showChange"
+        [pending]="pending"
         (cancelRequested)="cancelled = cancelled + 1"
         (changeRequested)="changed = changed + 1"
       />
@@ -37,6 +38,7 @@ class HostComponent {
   namespace = 'attendance.mine';
   showActions = true;
   showChange = true;
+  pending = false;
   cancelled = 0;
   changed = 0;
 }
@@ -76,14 +78,61 @@ describe('ReservationItem', () => {
     ).toBeTruthy();
   });
 
-  it('offers cancel and change when both are enabled, emitting on click', async () => {
-    const { fixture } = await renderHost({ showActions: true, showChange: true });
+  const cancelling = {
+    action: 'cancel',
+    opener: /Cancel the reservation for A1/,
+    question: 'Cancel this reservation?',
+    confirm: 'Yes, cancel',
+    emitted: { cancelled: 1, changed: 0 },
+  };
+  const changing = {
+    action: 'change',
+    opener: 'Change',
+    question:
+      'Changing cancels this reservation now, before you reserve a new place. Do you want to continue?',
+    confirm: 'Cancel and reserve again',
+    emitted: { cancelled: 0, changed: 1 },
+  };
 
-    await userEvent.click(screen.getByRole('button', { name: /Cancel the reservation for A1/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+  describe.each([cancelling, changing])('$action', ({ opener, question, confirm, emitted }) => {
+    function emittedBy(host: HostComponent) {
+      return { cancelled: host.cancelled, changed: host.changed };
+    }
 
-    expect(fixture.componentInstance.cancelled).toBe(1);
-    expect(fixture.componentInstance.changed).toBe(1);
+    it('asks first, with the focus on the question, and emits once confirmed', async () => {
+      const { fixture } = await renderHost();
+
+      await userEvent.click(screen.getByRole('button', { name: opener }));
+
+      const group = screen.getByRole('group', { name: question });
+      await waitFor(() => expect(document.activeElement).toBe(group));
+      expect(screen.queryByRole('button', { name: opener })).toBeNull();
+      expect(emittedBy(fixture.componentInstance)).toEqual({ cancelled: 0, changed: 0 });
+
+      await userEvent.click(screen.getByRole('button', { name: confirm }));
+
+      expect(emittedBy(fixture.componentInstance)).toEqual(emitted);
+    });
+
+    it('emits nothing and returns the focus when the reservation is kept', async () => {
+      const { fixture } = await renderHost();
+      await userEvent.click(screen.getByRole('button', { name: opener }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Keep reservation' }));
+
+      expect(screen.queryByRole('group')).toBeNull();
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: opener })),
+      );
+      expect(emittedBy(fixture.componentInstance)).toEqual({ cancelled: 0, changed: 0 });
+    });
+  });
+
+  it('disables its actions while a request is pending', async () => {
+    await renderHost({ pending: true });
+
+    const buttons = screen.getAllByRole<HTMLButtonElement>('button');
+    expect(buttons.map((button) => button.disabled)).toEqual([true, true]);
   });
 
   it('offers cancel without change when change is disabled', async () => {

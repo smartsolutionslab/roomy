@@ -197,7 +197,12 @@
       "pastHeading": "Vergangen",
       "cancel": "Stornieren",
       "cancelReservation": "Reservierung für {{room}} am {{date}} stornieren",
+      "cancelQuestion": "Diese Reservierung stornieren?",
+      "confirmCancel": "Ja, stornieren",
+      "keep": "Reservierung behalten",
       "change": "Ändern",
+      "changeWarning": "Beim Ändern wird diese Reservierung sofort storniert, bevor Sie einen neuen Platz reservieren. Möchten Sie fortfahren?",
+      "confirmChange": "Stornieren und neu reservieren",
       "cancelled": "Reservierung storniert.",
       "errors": {
         "pastImmutable": "Vergangene Reservierungen können nicht geändert werden.",
@@ -250,6 +255,9 @@
       "reservationsLoadError": "Die Reservierungen konnten nicht geladen werden.",
       "cancel": "Stornieren",
       "cancelReservation": "Reservierung für {{room}} am {{date}} stornieren",
+      "cancelQuestion": "Diese Reservierung stornieren?",
+      "confirmCancel": "Ja, stornieren",
+      "keep": "Reservierung behalten",
       "cancelled": "Reservierung storniert.",
       "errors": {
         "pastImmutable": "Vergangene Reservierungen können nicht geändert werden.",
