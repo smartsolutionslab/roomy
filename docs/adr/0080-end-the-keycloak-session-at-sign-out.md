@@ -1,11 +1,8 @@
 # 0080. End the Keycloak session at sign-out by no longer requesting offline access
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Deciders:** Heiko Weiß
-
-> **To decide:** stop requesting `offline_access`, and let a sign-in last one working day (10 hours)? **Yes** closes
-> #350 with option B below. **No** means option A: keep today's long sessions and revoke the refresh token at sign-out.
 
 ## Context and problem statement
 
@@ -69,7 +66,7 @@ longer meeting. That is why the 10 hours belong to the option.
 
 ## Decision
 
-We propose **option B**. It removes the cause: Roomy asks for a kind of session it does not need.
+We choose **option B**. It removes the cause: Roomy asks for a kind of session it does not need.
 
 - `offline_access` goes from the gateway's scopes and from the client in the realm file.
 - The realm file sets `ssoSessionIdleTimeout` and `ssoSessionMaxLifespan` to 36000 seconds (10 hours). The number is
@@ -87,22 +84,18 @@ sessions of people who sign out; closing the browser still leaves one behind for
 
 **Negative / trade-offs**
 - **Everybody signs in at least once per working day**, also in a browser that stays open. This is the strongest
-  argument against B. The app does not handle the end of a session in an open page: requests fail with the page's
-  error message until the user reloads, and only then comes the sign-in. That can happen today after a gateway
-  restart; with B it becomes a daily event for people who leave the tab open.
+  argument against B. Since spec 059 the app says so in an open page and offers the sign-in, which leads back to
+  the same page; input that was not saved is lost.
 - If a sign-out does not reach Keycloak, its single sign-on cookie survives in that browser. Until the browser is
   closed or the 10 hours are over, "Sign in" then works **without a password**. On a shared computer that matters.
   Today and with option A it cannot happen.
 
 **Follow-ups**
-- On **yes**: write the spec with the session length and an integration test next to `SignInTests` ("after signing out
+- Write the spec with the session length and an integration test next to `SignInTests` ("after signing out
   Keycloak refuses the refresh token"), then change the scope and the realm file; correct "Known gap" in spec 056. This
   is about five lines of production code and configuration.
 - Keycloak imports the realm only once. An existing installation needs both times set by hand, before the scope is
   removed, and its old offline sessions revoked once.
-- Recommended with it, as its own issue: lead the user to the sign-in when a request answers 401 in an open page.
-- On **no**: option A needs about 40 lines in the gateway plus tests, and this rule: if the revocation fails, log it
-  and complete the sign-out anyway.
 
 ## Sources
 

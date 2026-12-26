@@ -1,7 +1,7 @@
 # Feature Specification: De-duplicate branded-identifier and required-text value-object mechanics
 
 **Feature Branch:** `refactor/029-branded-type-and-text-vo-boilerplate`
-**Status:** Draft
+**Status:** Rejected (2026-12-26). The types stay hand-written, see [ADR-0079](../../docs/adr/0079-identifiers-and-text-value-objects-stay-hand-written.md).
 **Created:** 2026-06-27
 **Updated:** 2026-06-27
 **Depends on:** a new ADR (to be authored *before* any implementation — golden rule 4) recording the

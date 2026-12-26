@@ -1,11 +1,8 @@
 # 0078. Keep the error codes as they are and define them in one place per context
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Deciders:** Heiko Weiß
-
-> **To decide:** keep every code string and only move the scattered ones into error classes? **Yes** closes #209 with
-> option B below. **No** means option A: one `context.reason` scheme and a rename of every code.
 
 ## Context and problem statement
 
@@ -50,7 +47,7 @@ Spec 034 is out of date. Its table lists `not_owner` and `user.not_active`, whic
 
 ## Decision
 
-We propose **option B**. The mixed form is untidy, but it causes no fault: nothing routes by prefix, and there is no
+We choose **option B**. The mixed form is untidy, but it causes no fault: nothing routes by prefix, and there is no
 collision a prefix would prevent. The real weakness is the scattered string, and B removes it without touching the
 contract.
 
@@ -75,9 +72,7 @@ contract.
 - No test stops someone from writing a literal code again; that stays a matter for review.
 
 **Follow-ups**
-- On **yes**: reduce spec 034 to option B, then implement it (one small pull request).
-- On **no**: bring the table of spec 034 up to date with the one below, then rename backend, SPA and tests in one
-  pull request.
+- Reduce spec 034 to option B, then implement it (one small pull request).
 
 ## Every code the backend sends today
 
