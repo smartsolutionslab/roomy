@@ -294,6 +294,81 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # The Playwright smoke test (spec 058): sign in, book a place, find it under "My reservations", in a real
+  # browser against the SPA, the gateway, the three APIs, Keycloak, Postgres and RabbitMQ. Playwright starts
+  # the smoke app host from the build output and stops it afterwards.
+  smoke-e2e:
+    name: Playwright smoke test
+    needs: dotnet-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Download build output
+        uses: actions/download-artifact@v8
+        with:
+          name: dotnet-build
+
+      - name: Extract build output
+        run: tar --extract --file build-output.tar
+
+      - name: Restore packages
+        run: dotnet restore Roomy.slnx
+
+      # See the same step in dotnet-test.
+      - name: Prepare the Aspire CLI bundle
+        run: >
+          dotnet msbuild backend/apps/apphost/Roomy.AppHost.csproj
+          -t:ResolveAspireCliBundlePaths -p:Configuration=Release
+
+      # The gateway answers on HTTPS only; Playwright accepts the untrusted certificate.
+      - name: Create the HTTPS development certificate
+        run: dotnet dev-certs https
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Type-check, build the SPA and run the smoke test
+        run: pnpm nx run web-e2e:e2e
+
+      - name: Show the end of the service log
+        if: ${{ failure() }}
+        run: tail -n 300 tmp/e2e/services.log
+
+      - name: Upload the trace and the service logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-e2e
+          path: tmp/e2e
+          retention-days: 7
+
   # Human-readable coverage summary merged across all shards, in the job log + step summary, then
   # the coverage floor: 85% line and branch for each domain and application assembly, counting the
   # unit shard only (ADR-0075). This job fails below the floor.
