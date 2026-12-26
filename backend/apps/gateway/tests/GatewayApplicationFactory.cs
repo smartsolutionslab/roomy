@@ -11,6 +11,9 @@ namespace SmartSolutionsLab.Roomy.Gateway.Tests;
 
 public sealed class GatewayApplicationFactory : WebApplicationFactory<RoomyGatewayHost>
 {
+    public const string AuthorizationEndpoint =
+        "https://keycloak.test/realms/roomy/protocol/openid-connect/auth";
+
     public const string EndSessionEndpoint =
         "https://keycloak.test/realms/roomy/protocol/openid-connect/logout";
 
@@ -31,7 +34,7 @@ public sealed class GatewayApplicationFactory : WebApplicationFactory<RoomyGatew
                 options.Configuration = new OpenIdConnectConfiguration
                 {
                     Issuer = "https://keycloak.test/realms/roomy",
-                    AuthorizationEndpoint = "https://keycloak.test/realms/roomy/protocol/openid-connect/auth",
+                    AuthorizationEndpoint = AuthorizationEndpoint,
                     TokenEndpoint = "https://keycloak.test/realms/roomy/protocol/openid-connect/token",
                     EndSessionEndpoint = EndSessionEndpoint,
                 });

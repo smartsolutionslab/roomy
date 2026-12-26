@@ -26,7 +26,7 @@ public static class BffAuthenticationExtensions
         services.AddAuthentication(configure =>
             {
                 configure.DefaultScheme = CookieScheme;
-                configure.DefaultChallengeScheme = OidcScheme;
+                configure.DefaultChallengeScheme = CookieScheme;
             })
             .AddCookie(CookieScheme, ConfigureCookie)
             .AddOpenIdConnect(OidcScheme, ConfigureOpenIdConnect);
