@@ -66,6 +66,19 @@ public sealed class OccupancyReadModelTests(PostgresEventStoreFixture fixture)
     }
 
     [Fact]
+    public async Task A_room_that_is_known_before_its_office_has_an_empty_office_name()
+    {
+        var company = Guid.CreateVersion7();
+        var room = Guid.CreateVersion7();
+        await SeedAsync(seed => seed.Rooms.Add(Room(room, Guid.CreateVersion7(), company, "A1", 8)));
+
+        var data = await GetAsync(company, OccupancyScope.ForRoom(RoomIdentifier.From(room)));
+
+        data.OfficeName.ShouldBeEmpty();
+        data.Rooms.ShouldHaveSingleItem().Room.Value.ShouldBe(room);
+    }
+
+    [Fact]
     public async Task An_unknown_office_is_not_found()
     {
         var result = await new OccupancyReadModel(fixture.CreateDbContext()).GetAsync(

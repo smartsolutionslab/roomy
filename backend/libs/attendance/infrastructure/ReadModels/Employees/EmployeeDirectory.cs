@@ -10,8 +10,10 @@ public sealed class EmployeeDirectory(AttendanceDbContext context) : IEmployeeDi
 {
     public async Task<Result<EmployeeIdentifier>> FindByUserAsync(UserIdentifier user, CancellationToken cancellationToken)
     {
-        var link = await context.Employees.AsNoTracking()
-            .SingleOrDefaultAsync(employee => employee.UserId == user.Value, cancellationToken)
+        var link = await context.Employees
+            .Where(employee => employee.UserId == user.Value)
+            .Select(employee => new { employee.EmployeeId })
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
         return link is null
