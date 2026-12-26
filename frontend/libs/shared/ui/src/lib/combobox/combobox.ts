@@ -11,6 +11,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 
@@ -22,7 +23,8 @@ let uniqueId = 0;
 // An accessible search combobox (WAI-ARIA list autocomplete): a text input over a popup listbox of
 // matching options. The caller owns the search — `searched` emits the typed query (debounce/fetch
 // upstream) and the caller feeds the resulting `options` back, with `loading` set meanwhile; picking one
-// emits `selected` and fills the input with its label. `text` presets or clears the input without
+// emits `selected` and fills the input with its label. With `hasMore` set, `moreRequested` asks for further
+// options when the list is scrolled near its end; `resultsText` announces what is listed. `text` presets or clears the input without
 // starting a search. Keyboard: the arrow keys, Home and End move the active option, Enter selects it,
 // Escape closes the list.
 @Component({
@@ -38,15 +40,19 @@ export class Combobox {
   readonly options = input.required<readonly SelectOption[]>();
   readonly noResultsText = input.required<string>();
   readonly searchingText = input.required<string>();
+  readonly resultsText = input('');
   readonly loading = input(false);
+  readonly hasMore = input(false);
   readonly text = model('');
   readonly searched = output<string>();
   readonly selected = output<string>();
+  readonly moreRequested = output<void>();
 
   private readonly id = `roomy-combobox-${uniqueId++}`;
   protected readonly listboxId = `${this.id}-listbox`;
 
   private readonly injector = inject(Injector);
+  private readonly listbox = viewChild<ElementRef<HTMLElement>>('listbox');
   private readonly optionElements = viewChildren<string, ElementRef<HTMLElement>>('optionElement', {
     read: ElementRef,
   });
@@ -63,7 +69,8 @@ export class Combobox {
   protected readonly statusText = computed(() => {
     if (!this.open()) return '';
     if (this.loading()) return this.searchingText();
-    return this.text().length > 0 && this.options().length === 0 ? this.noResultsText() : '';
+    if (this.options().length > 0) return this.resultsText();
+    return this.text().length > 0 ? this.noResultsText() : '';
   });
   protected readonly activeIndex = computed(() => {
     const active = this.listKeys.activeItem;
@@ -83,7 +90,15 @@ export class Combobox {
     this.text.set(value);
     this.activate(-1);
     this.open.set(true);
+    const listbox = this.listbox()?.nativeElement;
+    if (listbox) listbox.scrollTop = 0;
     this.searched.emit(value);
+  }
+
+  protected onScroll(listbox: HTMLElement): void {
+    const remaining = listbox.scrollHeight - listbox.scrollTop - listbox.clientHeight;
+    const nearEnd = remaining <= listbox.clientHeight;
+    if (nearEnd && this.hasMore() && !this.loading()) this.moreRequested.emit();
   }
 
   protected onFocus(): void {

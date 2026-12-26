@@ -21,7 +21,13 @@
   <p class="combobox__status" role="status">{{ statusText() }}</p>
 
   @if (listboxOpen()) {
-  <ul class="combobox__listbox" role="listbox" [id]="listboxId">
+  <ul
+    #listbox
+    class="combobox__listbox"
+    role="listbox"
+    [id]="listboxId"
+    (scroll)="onScroll(listbox)"
+  >
     @for (option of options(); track option.value; let index = $index) {
     <li
       #optionElement

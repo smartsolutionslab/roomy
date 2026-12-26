@@ -13,10 +13,13 @@
       [placeholder]="translate('attendance.onBehalf.searchPlaceholder')"
       [options]="employeeOptions()"
       [loading]="employeesList.loading()"
+      [hasMore]="employeesList.hasMore() && !employeesList.failed()"
       [searchingText]="translate('attendance.onBehalf.searching')"
       [noResultsText]="employeesList.failed() ? '' : translate('attendance.onBehalf.noMatches')"
+      [resultsText]="employeesList.failed() ? '' : translate(listedKey(), { count: items.length })"
       (searched)="onSearch($event)"
       (selected)="chooseEmployee($event)"
+      (moreRequested)="employeesList.loadMore()"
     />
 
     @if (employeesList.failed()) {

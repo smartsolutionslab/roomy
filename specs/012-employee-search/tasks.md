@@ -138,7 +138,7 @@ operable; DE/EN labels render.
 
 ### Tests (RED first)
 
-- [ ] T018 [P] [US3] RED specs for what the **attendance** picker lacks — further matches while scrolling and the
+- [x] T018 [P] [US3] RED specs for what the **attendance** picker lacks — further matches while scrolling and the
   announced count — in `frontend/libs/shared/ui/src/lib/combobox/combobox.spec.ts` and
   `frontend/libs/attendance/feature/src/lib/on-behalf/on-behalf-page.spec.ts`. Typing, clearing, focus and label
   were covered already.
@@ -147,10 +147,10 @@ operable; DE/EN labels render.
 
 ### Implementation (GREEN)
 
-- [ ] T020 [US3] The attendance gateway takes `q`, and the picker restarts paging when it changes (done with
+- [x] T020 [US3] The attendance gateway takes `q`, and the picker restarts paging when it changes (done with
   specs 044 and 047).
 - [ ] T021 [US3] `EmployeesGateway.list(query, cursor)` for `GET /employees` in `frontend/libs/organization/api/`.
-- [ ] T022 [US3] The picker's combobox asks for the next page near the end of its list and announces the count.
+- [x] T022 [US3] The picker's combobox asks for the next page near the end of its list and announces the count.
 - [ ] T023 [US3] Directory page + route + navigation entry in `frontend/libs/organization/feature/`.
 - [ ] T024 [P] [US3] DE + EN Transloco keys (label, placeholder, "no results", result count).
 
