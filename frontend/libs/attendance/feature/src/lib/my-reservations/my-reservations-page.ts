@@ -10,11 +10,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AttendanceGateway, MyReservation, todayInBerlin } from '@roomy/attendance-api';
+import { AttendanceGateway, MyReservation } from '@roomy/attendance-api';
 import { cursorList, type ResultMessage } from '@roomy/shared-data-access';
 import { Button, Message, Page } from '@roomy/shared-ui';
 
 import { cancelErrorKey } from '../cancel-error-key';
+import { currentDay } from '../current-day';
 import { ReservationHistory } from '../reservation-history/reservation-history';
 import { reservationSchedule } from '../reservation-schedule';
 
@@ -33,7 +34,8 @@ export class MyReservationsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly today = input<string>(todayInBerlin());
+  readonly today = input<string>();
+  private readonly currentDay = currentDay(this.today);
 
   // The endless reservation history: the helper owns the cursor accumulation; the upcoming/past split
   // derives from its accumulated items.
@@ -44,7 +46,7 @@ export class MyReservationsPage {
   protected readonly result = signal<ResultMessage | null>(null);
   protected readonly errorKey = signal<string | null>(null);
 
-  private readonly schedule = reservationSchedule(this.list.items, this.today);
+  private readonly schedule = reservationSchedule(this.list.items, this.currentDay);
   protected readonly upcoming = this.schedule.upcoming;
   protected readonly past = this.schedule.past;
 

@@ -12,12 +12,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AttendanceGateway, Employee, MyReservation, todayInBerlin } from '@roomy/attendance-api';
+import { AttendanceGateway, Employee, MyReservation } from '@roomy/attendance-api';
 import { cursorList, type ResultMessage } from '@roomy/shared-data-access';
 import { Button, Combobox, Message, Page, type SelectOption } from '@roomy/shared-ui';
 import { EMPTY, Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { cancelErrorKey } from '../cancel-error-key';
+import { currentDay } from '../current-day';
 import { ReservationHistory } from '../reservation-history/reservation-history';
 import { reservationSchedule } from '../reservation-schedule';
 import { ReservePage } from '../reserve/reserve-page';
@@ -36,7 +37,8 @@ export class OnBehalfPage {
   private readonly gateway = inject(AttendanceGateway);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly today = input<string>(todayInBerlin());
+  readonly today = input<string>();
+  protected readonly currentDay = currentDay(this.today);
 
   // The debounced name search over the on-behalf directory. Blank means "no filter".
   private readonly searchInput = new Subject<string>();
@@ -76,7 +78,7 @@ export class OnBehalfPage {
     { autoLoad: false },
   );
 
-  private readonly schedule = reservationSchedule(this.reservationsList.items, this.today);
+  private readonly schedule = reservationSchedule(this.reservationsList.items, this.currentDay);
   protected readonly upcoming = this.schedule.upcoming;
   protected readonly past = this.schedule.past;
 

@@ -16,12 +16,12 @@ import {
   isSameMonth,
   monthGrid,
   rangeFor,
-  todayInBerlin,
 } from '@roomy/attendance-api';
 import { Button, Heat, Message, UsageBar } from '@roomy/shared-ui';
 import { EMPTY, expand, map, reduce } from 'rxjs';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { currentDay } from '../current-day';
 import { latestLoad } from '../latest-load';
 import { localizedDates } from '../localized-dates';
 
@@ -52,13 +52,14 @@ interface CalendarCell {
 export class OccupancyCalendar {
   private readonly gateway = inject(AttendanceGateway);
 
-  readonly today = input<string>(todayInBerlin());
+  readonly today = input<string>();
+  private readonly currentDay = currentDay(this.today);
 
   protected readonly catalogue = bookableOfficesCatalogue();
   protected readonly scope = signal<OccupancyScope | null>(null);
   private readonly anchorMonth = signal<string | null>(null);
   private readonly month = computed(
-    () => this.anchorMonth() ?? rangeFor('month', this.today()).from,
+    () => this.anchorMonth() ?? rangeFor('month', this.currentDay()).from,
   );
 
   private readonly range = computed(() => rangeFor('month', this.month()));

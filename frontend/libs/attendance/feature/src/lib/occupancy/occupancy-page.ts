@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { OccupancyScope, RangePreset, rangeFor, todayInBerlin } from '@roomy/attendance-api';
+import { OccupancyScope, RangePreset, rangeFor } from '@roomy/attendance-api';
 import { FormField, Message, UsageBar } from '@roomy/shared-ui';
 
 import { bookableOfficesCatalogue } from '../bookable-offices-catalogue';
+import { currentDay } from '../current-day';
 import { localizedDates } from '../localized-dates';
 
 import { occupancyLoad } from './occupancy-load';
@@ -22,18 +23,19 @@ import { OccupancyShell } from './occupancy-shell';
   styleUrl: './occupancy-page.css',
 })
 export class OccupancyPage {
-  readonly today = input<string>(todayInBerlin());
+  readonly today = input<string>();
+  private readonly currentDay = currentDay(this.today);
 
   protected readonly catalogue = bookableOfficesCatalogue();
 
   protected readonly scope = signal<OccupancyScope | null>(null);
   protected readonly preset = signal<RangePreset>('day');
-  // null until the viewer picks a date; the effective anchor falls back to `today()`, read lazily so the
+  // null until the viewer picks a date; the effective anchor falls back to the current day, read lazily so the
   // signal input is bound by the time it is evaluated (a constructor read would see the default).
   protected readonly anchor = signal<string | null>(null);
 
   protected readonly presets: readonly RangePreset[] = ['day', 'week', 'month'];
-  protected readonly effectiveAnchor = computed(() => this.anchor() ?? this.today());
+  protected readonly effectiveAnchor = computed(() => this.anchor() ?? this.currentDay());
   private readonly range = computed(() => rangeFor(this.preset(), this.effectiveAnchor()));
 
   protected readonly occupancy = occupancyLoad(this.scope, this.range, this.catalogue);
@@ -49,7 +51,10 @@ export class OccupancyPage {
     this.preset.set(preset as RangePreset);
   }
 
-  protected changeAnchor(date: string): void {
-    if (date) this.anchor.set(date);
+  // A cleared date means today. If that is what was shown before, the binding does not change, so the
+  // field is filled in here.
+  protected changeAnchor(field: HTMLInputElement): void {
+    this.anchor.set(field.value || null);
+    field.value = this.effectiveAnchor();
   }
 }

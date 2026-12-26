@@ -10,10 +10,11 @@ import {
   officeId,
   roomId,
 } from '@roomy/attendance-api';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
+import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
 import { OccupancyPage } from './occupancy-page';
@@ -74,6 +75,7 @@ const futureDay: OccupancyDay = {
 };
 
 interface Stub {
+  today?: string | undefined;
   list?: () => Observable<BookableOffice[]>;
   occupancy?: (scope: OccupancyScope, from: string, to: string) => Observable<OccupancyDay[]>;
 }
@@ -90,7 +92,7 @@ function renderPage(offices: BookableOffice[], stub: Stub = {}) {
 
   return render(OccupancyPage, {
     imports: [importAttendanceTestTransloco()],
-    inputs: { today: '2026-06-08' },
+    inputs: { today: 'today' in stub ? stub.today : '2026-06-08' },
     providers: [
       provideZonelessChangeDetection(),
       { provide: AttendanceGateway, useValue: gateway },
@@ -245,6 +247,50 @@ describe('OccupancyPage', () => {
 
       expect(await screen.findByText('Office: 9 of 13 occupied')).toBeTruthy();
       expect(screen.queryByText('We could not load the occupancy.')).toBeNull();
+    });
+  });
+
+  it('goes back to today when the date is cleared', async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    await renderPage([munich], {
+      occupancy: (_scope, from) => {
+        calls.push(from);
+        return of([todayDay]);
+      },
+    });
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+    const dateField = screen.getByLabelText<HTMLInputElement>('Date');
+    fireEvent.change(dateField, { target: { value: '2026-06-15' } });
+    fireEvent.change(dateField, { target: { value: '' } });
+
+    expect(calls).toEqual(['2026-06-08', '2026-06-15', '2026-06-08']);
+    expect(dateField.value).toBe('2026-06-08');
+
+    fireEvent.change(dateField, { target: { value: '' } });
+    expect(dateField.value).toBe('2026-06-08');
+  });
+
+  describe('left open past midnight', () => {
+    beforeEach(() => stopClockBeforeMidnight());
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the new day', async () => {
+      const user = userEvent.setup();
+      const calls: string[] = [];
+      await renderPage([munich], {
+        today: undefined,
+        occupancy: (_scope, from) => {
+          calls.push(from);
+          return of([todayDay]);
+        },
+      });
+      await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+
+      await passMidnight();
+
+      expect(calls).toEqual(['2026-06-08', '2026-06-09']);
+      expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe('2026-06-09');
     });
   });
 });

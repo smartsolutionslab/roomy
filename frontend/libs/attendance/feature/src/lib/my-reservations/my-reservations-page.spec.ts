@@ -14,6 +14,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Observable, of, throwError } from 'rxjs';
 
+import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
 import { importAttendanceTestTransloco } from '../../testing/transloco';
 
 import { MyReservationsPage } from './my-reservations-page';
@@ -37,6 +38,7 @@ function page(items: MyReservation[], nextCursor: string | null = null): Page<My
 }
 
 interface Stub {
+  today?: string | undefined;
   list?: (cursor?: string) => Observable<Page<MyReservation>>;
   cancel?: (reservation: ReservationId, date: string) => Observable<void>;
 }
@@ -61,7 +63,7 @@ function renderPage(reservations: MyReservation[], stub: Stub = {}) {
     navigated,
     ...render(MyReservationsPage, {
       imports: [importAttendanceTestTransloco()],
-      inputs: { today: '2026-06-08' },
+      inputs: { today: 'today' in stub ? stub.today : '2026-06-08' },
       providers: [
         provideZonelessChangeDetection(),
         { provide: AttendanceGateway, useValue: gateway },
@@ -195,5 +197,21 @@ describe('MyReservationsPage', () => {
     expect(await screen.findByText('We could not load your reservations.')).toBeTruthy();
     expect(screen.queryByText('You have no reservations yet.')).toBeNull();
     expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  describe('left open past midnight', () => {
+    beforeEach(() => stopClockBeforeMidnight());
+    afterEach(() => vi.useRealTimers());
+
+    it('moves the reservation of yesterday to the past ones', async () => {
+      renderPage([reservation('res-today', '2026-06-08', 'A1')], { today: undefined });
+      expect(await screen.findByText('A1')).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'Past' })).toBeNull();
+
+      await passMidnight();
+
+      expect(screen.getByRole('heading', { name: 'Past' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Cancel the reservation for A1/ })).toBeNull();
+    });
   });
 });

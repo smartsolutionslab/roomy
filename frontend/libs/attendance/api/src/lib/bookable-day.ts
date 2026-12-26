@@ -49,8 +49,9 @@ export function bookableDaysFrom(today: string): string[] {
   return days;
 }
 
-// The current Europe/Berlin calendar day as ISO yyyy-MM-dd. `en-CA` formats as yyyy-MM-dd; `now` is
-// injectable so callers can test against a fixed clock.
+// The current Europe/Berlin calendar day as ISO yyyy-MM-dd. Change the zone together with the backend's
+// Attendance:TimeZone (ADR-0054). `en-CA` formats as yyyy-MM-dd; `now` is injectable so callers can test
+// against a fixed clock.
 export function todayInBerlin(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(now);
 }
