@@ -1,0 +1,91 @@
+name: Mutation tests
+
+# Runs nightly and on demand, never per pull request: it is slow, and its score is reported, not gated
+# (ADR-0022, docs/testing-strategy.md). A run turns red only when a report is missing or no mutant is
+# detected at all, because then the harness is broken.
+on:
+  schedule:
+    - cron: '41 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  dotnet:
+    name: .NET domain & application
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Restore only. This job uses a part of the packages, and saving that part under CI's key would
+      # leave CI with an incomplete cache.
+      - name: Restore cached NuGet packages
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Run Stryker.NET
+        run: backend/tests/mutation/run-mutation-tests.sh "${{ runner.temp }}/mutation"
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-dotnet
+          path: ${{ runner.temp }}/mutation
+          retention-days: 30
+
+  frontend:
+    name: Shared frontend logic
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run StrykerJS
+        run: pnpm exec stryker run frontend/libs/shared/data-access/stryker.config.json
+
+      - name: Report the score
+        run: backend/tests/mutation/report-mutation-scores.sh tmp/mutation
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-frontend
+          path: tmp/mutation
+          retention-days: 30
