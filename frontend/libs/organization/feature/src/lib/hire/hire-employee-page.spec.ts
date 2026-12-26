@@ -176,6 +176,38 @@ describe('HireEmployeePage', () => {
     expect(screen.queryByText(/Raw backend text/)).toBeNull();
   });
 
+  it('says that the email is taken and keeps the entered details', async () => {
+    await renderPage({
+      hire: () =>
+        throwError(
+          () => new HttpErrorResponse({ status: 409, error: { code: 'employee.email_taken' } }),
+        ),
+    });
+
+    await fillValidHire();
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent?.trim())).toEqual([
+      'An employee with this work email already exists.',
+    ]);
+    expect(screen.getByLabelText<HTMLInputElement>('Work email').value).toBe('ada@example.com');
+    expect(screen.queryByText(/was hired/i)).toBeNull();
+  });
+
+  it('shows a generic failure on any other conflict', async () => {
+    await renderPage({
+      hire: () =>
+        throwError(
+          () => new HttpErrorResponse({ status: 409, error: { code: 'concurrent_change' } }),
+        ),
+    });
+
+    await fillValidHire();
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getByText('We could not complete the hire. Please try again.')).toBeTruthy();
+  });
+
   it('has its live region before there is a result', async () => {
     await renderPage();
     const region = screen.getByRole('status');
