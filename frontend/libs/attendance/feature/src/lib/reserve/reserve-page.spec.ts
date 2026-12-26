@@ -14,7 +14,7 @@ import {
   roomId,
 } from '@roomy/attendance-api';
 import { render, screen } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { passMidnight, stopClockBeforeMidnight } from '../../testing/clock';
@@ -183,6 +183,72 @@ describe('ReservePage', () => {
     },
   );
 
+  async function chooseRoomA1(user: UserEvent) {
+    await user.click(await screen.findByRole('radio', { name: 'Munich' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Day' }), '2026-06-08');
+    await user.click(await screen.findByRole('button', { name: /A1/ }));
+  }
+
+  it('sends one request while a reservation is unanswered, and allows another after a failure', async () => {
+    const user = userEvent.setup();
+    const answers: Subject<ReservationId>[] = [];
+    await renderPage([munich], {
+      occupancy: () => of(allFree),
+      reserve: () => {
+        const answer = new Subject<ReservationId>();
+        answers.push(answer);
+        return answer;
+      },
+    });
+    await chooseRoomA1(user);
+    const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' });
+
+    await user.dblClick(confirm);
+
+    expect(answers.length).toBe(1);
+    expect(confirm.disabled).toBe(true);
+
+    answers[0].error(new HttpErrorResponse({ status: 500 }));
+
+    expect(
+      await screen.findByText('We could not reserve the place. Please try again.'),
+    ).toBeTruthy();
+    expect(confirm.disabled).toBe(false);
+  });
+
+  it.each([
+    [409, 'room_full'],
+    [404, 'unknown_room'],
+  ])('lets go of the room after %i %s', async (status, code) => {
+    const user = userEvent.setup();
+    await renderPage([munich], {
+      occupancy: () => of(allFree),
+      reserve: () => throwError(() => new HttpErrorResponse({ status, error: { code } })),
+    });
+    await chooseRoomA1(user);
+
+    await user.click(screen.getByRole('button', { name: 'Reserve' }));
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /A1/ }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' }).disabled).toBe(true);
+  });
+
+  it('keeps another room chosen while the rejection was on its way', async () => {
+    const user = userEvent.setup();
+    const answer = new Subject<ReservationId>();
+    await renderPage([munich], { occupancy: () => of(allFree), reserve: () => answer });
+    await chooseRoomA1(user);
+    await user.click(screen.getByRole('button', { name: 'Reserve' }));
+
+    await user.click(screen.getByRole('button', { name: /B1/ }));
+    answer.error(new HttpErrorResponse({ status: 409, error: { code: 'room_full' } }));
+
+    expect(await screen.findByText('That room is full for the chosen day.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /B1/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' }).disabled).toBe(false);
+  });
+
   it('reserves on behalf of another employee when onBehalfOf is set', async () => {
     const user = userEvent.setup();
     let received: unknown[] | undefined;
@@ -255,6 +321,18 @@ describe('ReservePage', () => {
 
       expect(await screen.findByText('5 of 8 free')).toBeTruthy();
       expect(screen.queryByText('8 of 8 free')).toBeNull();
+    });
+
+    it('lets go of a chosen room that turns out to be full', async () => {
+      const { user, responses } = await renderWithPendingAvailability();
+      await user.click(screen.getByRole('button', { name: /A1/ }));
+      const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Reserve' });
+      expect(confirm.disabled).toBe(false);
+
+      responses[0].next([{ roomId: roomId('r1'), occupied: 8, capacity: 8, isFull: true }]);
+
+      expect(await screen.findByText('Full')).toBeTruthy();
+      expect(confirm.disabled).toBe(true);
     });
 
     it('shows the capacity when a load fails, and the availability of the next day', async () => {
