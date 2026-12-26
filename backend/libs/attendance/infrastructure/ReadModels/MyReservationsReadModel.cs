@@ -15,10 +15,10 @@ public sealed class MyReservationsReadModel(AttendanceDbContext context) : IMyRe
 
         var employeeId = employee.Value;
         var reservations = context.Reservations.AsNoTracking().Where(reservation => reservation.EmployeeId == employeeId);
-        if (cursor is { } after)
+        if (cursor is { } last)
         {
-            var afterDate = after.Date;
-            reservations = reservations.Where(reservation => reservation.Date > afterDate);
+            var lastDate = last.Date;
+            reservations = reservations.Where(reservation => reservation.Date < lastDate);
         }
 
         var rows = await reservations
@@ -32,7 +32,7 @@ public sealed class MyReservationsReadModel(AttendanceDbContext context) : IMyRe
                 joined => joined.reservation.RoomId,
                 room => room.RoomId,
                 (joined, room) => new { joined.reservation, joined.office, room })
-            .OrderBy(row => row.reservation.Date)
+            .OrderByDescending(row => row.reservation.Date)
             .Select(row => new
             {
                 row.reservation.ReservationId,
