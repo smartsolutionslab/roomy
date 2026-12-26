@@ -4,4 +4,4 @@ export { officeId, roomId } from './lib/office';
 export { EmployeesGateway } from './lib/employees-gateway';
 export { employeeId } from './lib/directory-employee';
 export type { DirectoryEmployee, EmployeeId } from './lib/directory-employee';
-export type { EmployeeRole, HireEmployeeDetails, HiredEmployee } from './lib/employee';
+export type { EmployeeRole, HireEmployeeDetails } from './lib/employee';

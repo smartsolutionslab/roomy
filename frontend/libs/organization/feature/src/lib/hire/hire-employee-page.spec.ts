@@ -1,22 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { EmployeesGateway, HireEmployeeDetails, HiredEmployee } from '@roomy/organization-api';
+import { EmployeesGateway, HireEmployeeDetails } from '@roomy/organization-api';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { importOrganizationTestTransloco } from '../../testing/transloco';
 
 import { HireEmployeePage } from './hire-employee-page';
 
-const provisioning: HiredEmployee = {
-  employeeId: '0199a0b0-0000-7000-8000-000000000001',
-  userId: '0199a0b0-0000-7000-8000-000000000002',
-  state: 'Provisioning',
-};
-
 interface GatewayStub {
-  hire?: (details: HireEmployeeDetails) => Observable<HiredEmployee>;
+  hire?: (details: HireEmployeeDetails) => Observable<void>;
 }
 
 function renderPage(stub: GatewayStub = {}) {
@@ -24,7 +18,7 @@ function renderPage(stub: GatewayStub = {}) {
   const gateway = {
     hire: (details: HireEmployeeDetails) => {
       calls.push(details);
-      return (stub.hire ?? (() => of(provisioning)))(details);
+      return (stub.hire ?? (() => of(undefined)))(details);
     },
   };
 
@@ -125,5 +119,141 @@ describe('HireEmployeePage', () => {
 
     expect(screen.getByText('We could not complete the hire. Please try again.')).toBeTruthy();
     expect(screen.queryByText(/was hired/i)).toBeNull();
+  });
+
+  it('hires a colleague once when the form is submitted again before the answer', async () => {
+    const answer = new Subject<void>();
+    const { calls } = await renderPage({ hire: () => answer });
+    await fillValidHire();
+
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Hire' });
+    await userEvent.dblClick(submit);
+    await userEvent.type(screen.getByLabelText('Display name'), '{Enter}');
+    submit.form?.dispatchEvent(new Event('submit'));
+
+    expect(submit.disabled).toBe(true);
+    expect(calls).toHaveLength(1);
+
+    answer.next();
+
+    expect(await screen.findByText(/was hired/i)).toBeTruthy();
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('keeps the entered values and can be sent again after a failure', async () => {
+    const hire = vi
+      .fn()
+      .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })))
+      .mockReturnValueOnce(of(undefined));
+    await renderPage({ hire });
+    await fillValidHire();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+    expect(screen.getByLabelText<HTMLInputElement>('Display name').value).toBe('Ada Lovelace');
+    expect(screen.queryAllByRole('alert')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+    expect(screen.getByText(/was hired/i)).toBeTruthy();
+    expect(screen.queryAllByRole('alert')).toHaveLength(0);
+  });
+
+  it('follows the error code of a rejected hire', async () => {
+    await renderPage({
+      hire: () =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              error: { code: 'bad_request', message: 'Raw backend text.' },
+            }),
+        ),
+    });
+
+    await fillValidHire();
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getByText('Please check the details and try again.')).toBeTruthy();
+    expect(screen.queryByText(/Raw backend text/)).toBeNull();
+  });
+
+  it('has its live region before there is a result', async () => {
+    await renderPage();
+    const region = screen.getByRole('status');
+    expect(region.textContent?.trim()).toBe('');
+
+    await fillValidHire();
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toContain('Ada Lovelace was hired.');
+  });
+
+  it('counts a name of only spaces as missing', async () => {
+    const { calls } = await renderPage();
+    await fillValidHire();
+    await userEvent.clear(screen.getByLabelText('Display name'));
+    await userEvent.type(screen.getByLabelText('Display name'), '   ');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getByText('A display name is required.')).toBeTruthy();
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    { password: '1234567', message: 'The initial password must have at least 8 characters.' },
+    { password: '         ', message: 'An initial password is required.' },
+  ])('says why the password "$password" is not accepted', async ({ password, message }) => {
+    const { calls } = await renderPage();
+    await fillValidHire();
+    await userEvent.clear(screen.getByLabelText('Initial password'));
+    await userEvent.type(screen.getByLabelText('Initial password'), password);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent?.trim())).toEqual([
+      message,
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it('accepts a password of exactly eight characters', async () => {
+    const { calls } = await renderPage();
+    await fillValidHire();
+    await userEvent.clear(screen.getByLabelText('Initial password'));
+    await userEvent.type(screen.getByLabelText('Initial password'), '12345678');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(calls).toHaveLength(1);
+  });
+
+  it('shows and hides the password and announces which one it is', async () => {
+    await renderPage();
+    const password = screen.getByLabelText<HTMLInputElement>('Initial password');
+    await userEvent.type(password, 'first-password');
+    expect(password.type).toBe('password');
+
+    const toggle = screen.getByRole('button', { name: 'Show password', pressed: false });
+    await userEvent.click(toggle);
+    expect(password.type).toBe('text');
+    expect(password.value).toBe('first-password');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    await userEvent.click(toggle);
+    expect(password.type).toBe('password');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('hides the password again when the form is sent, and never spell-checks it', async () => {
+    await renderPage({ hire: () => new Subject<void>() });
+    await fillValidHire();
+    const password = screen.getByLabelText<HTMLInputElement>('Initial password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password.getAttribute('spellcheck')).toBe('false');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(password.type).toBe('password');
   });
 });
