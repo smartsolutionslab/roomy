@@ -93,10 +93,21 @@ tests run against the real Aspire-composed stack and do **not** mock.
 
 ## Mutation testing (the real quality signal)
 
-- **Stryker.NET** (C#) and **StrykerJS** (TS) on **domain + application**.
-- Run **nightly**, not per-PR (it's slow).
+- **Stryker.NET** (C#) on the **domain + application** libraries, **StrykerJS** (TS) on the shared frontend logic
+  (`@roomy/shared-data-access`).
+- Run **nightly**, not per-PR (it's slow): `.github/workflows/mutation.yml`, also startable by hand.
 - The mutation score — do the tests actually fail when the code is broken? — is the true
   measure of test quality and the antidote to coverage-gaming in agent-written tests.
+- **The score is reported, not gated.** Each library's score is in the job summary, and the HTML and JSON reports
+  are artifacts. The run fails only when a report is missing or no mutant at all is detected: then the harness is
+  broken, not the tests.
+- **Run it locally** after `dotnet tool restore`. Results go to the directory you name:
+  - `backend/tests/mutation/run-mutation-tests.sh <directory> Roomy.Identity.Domain` for one library, without the
+    name for all;
+  - `pnpm exec stryker run frontend/libs/shared/data-access/stryker.config.json` (results in `tmp/mutation`).
+- **Stryker.NET runs the tests on Microsoft.Testing.Platform.** With xunit.v3 under VSTest it cannot activate its
+  mutants. `backend/tests/Directory.Build.targets` swaps the xunit package for this run only (ADR-0074).
+- **A new context** adds its two libraries to `run-mutation-tests.sh`.
 
 ## What CI gates vs. reports
 
