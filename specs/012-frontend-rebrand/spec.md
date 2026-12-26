@@ -61,8 +61,9 @@ purpose-built and comfortable to use in any lighting.
 
 6. **Theme control is accessible and localized**
    - GIVEN a keyboard/screen-reader user
-   - THEN the toggle is operable, exposes a name describing the action it performs, conveys
-     the active state, and its text is available in DE and EN.
+   - THEN the toggle is operable, exposes a name describing the action it performs, which also
+     conveys the active state (no separate pressed state, spec 046), and its text is available
+     in DE and EN.
 
 7. **The whole UI themes (no stranded colours)**
    - GIVEN dark theme
@@ -92,8 +93,8 @@ purpose-built and comfortable to use in any lighting.
 - `localStorage` unavailable (private mode / SSR) → theme still resolves and applies; the
   choice simply is not remembered.
 - `matchMedia` absent (e.g. test/SSR environment) → defaults to light without error.
-- No-JS / first paint before the theme service runs → the `prefers-color-scheme` media
-  rule governs, so the initial colours are still correct.
+- No-JS → the `prefers-color-scheme` media rule governs. First paint before the theme service
+  runs → an inline script in `index.html` applies the stored theme (spec 046).
 
 ## Requirements
 
