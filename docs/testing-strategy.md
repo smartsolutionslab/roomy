@@ -57,6 +57,12 @@ tests run against the real Aspire-composed stack and do **not** mock.
   over async integration events. Assert with polling/explicit waits, **never** `sleep`,
   and keep these tests few.
 - **Cadence:** a small smoke subset per PR; the fuller suite nightly.
+- **Today:** one smoke test in `frontend/apps/web-e2e`, run by the CI job *Playwright smoke test*. It signs in on
+  Keycloak's own page. `backend/tests/smoke-e2e-apphost` composes the stack, and the dev seeder provides the office,
+  the room and the employee. There is no nightly suite yet.
+- **Run it locally** with Docker running and the development app host stopped (both use the ports 7443 and 4200):
+  `dotnet build backend/tests/smoke-e2e-apphost -c Release`, `pnpm exec playwright install chromium`, then
+  `pnpm nx run web-e2e:e2e`. Traces and service logs are in `tmp/e2e`.
 
 ## Coverage policy
 

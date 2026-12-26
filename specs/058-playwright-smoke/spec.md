@@ -46,7 +46,8 @@ request. This slice adds one test of the most important journey. No production c
 - Against a stand-in for the gateway, with the real SPA, the test passes, and it fails when the stand-in forgets the
   booking (FR-001). This checks the test, not the stack.
 - Keycloak 26.8 with the committed realm serves a sign-in page with the fields that the test fills in.
-- The job *Playwright smoke test* passes in CI (FR-001 to FR-005). Open until the first run.
+- The job *Playwright smoke test* passes in CI (FR-001 to FR-005). Its first run found
+  that the reservation history hid upcoming reservations (spec 061); with that fix it passes.
 
 ## Out of scope
 
