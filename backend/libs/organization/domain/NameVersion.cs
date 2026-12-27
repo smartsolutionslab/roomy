@@ -1,6 +1,6 @@
 using SmartSolutionsLab.Roomy.SharedKernel;
 
-namespace SmartSolutionsLab.Roomy.Organization.Domain.Offices;
+namespace SmartSolutionsLab.Roomy.Organization.Domain;
 
 public readonly record struct NameVersion : IValueObject
 {

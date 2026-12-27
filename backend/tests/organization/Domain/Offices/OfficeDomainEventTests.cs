@@ -1,4 +1,5 @@
 using Shouldly;
+using SmartSolutionsLab.Roomy.Organization.Domain;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
 using SmartSolutionsLab.Roomy.Organization.Domain.Offices.Events;
