@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+import { DescribedByError } from '../field-error/described-by-error';
+import type { FieldError } from '../field-error/field-error';
 import { FormField } from '../form-field/form-field';
 
 import type { SelectOption } from './select-option';
@@ -19,7 +21,7 @@ import type { SelectOption } from './select-option';
 @Component({
   selector: 'roomy-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormField],
+  imports: [FormField, DescribedByError],
   templateUrl: './select.html',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => Select), multi: true }],
 })
@@ -27,6 +29,7 @@ export class Select implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly placeholder = input.required<string>();
   readonly options = input.required<readonly SelectOption[]>();
+  readonly error = input<FieldError | null>(null);
   readonly selected = output<string>();
 
   protected readonly value = signal('');

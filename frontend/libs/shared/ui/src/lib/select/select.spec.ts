@@ -3,6 +3,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { FieldError } from '../field-error/field-error';
+
 import { Select } from './select';
 import type { SelectOption } from './select-option';
 
@@ -32,7 +34,26 @@ function renderHost(properties: Partial<HostComponent> = {}) {
   });
 }
 
+@Component({
+  imports: [Select, FieldError],
+  template: `
+    <roomy-select label="Role" placeholder="Pick a role" [options]="[]" [error]="roleError" />
+    <roomy-field-error #roleError [show]="true" message="Please choose a role." />
+  `,
+})
+class InvalidHostComponent {}
+
 describe('Select', () => {
+  it('describes the dropdown by its error', async () => {
+    await render(InvalidHostComponent, { providers: [provideZonelessChangeDetection()] });
+
+    const role = screen.getByRole('combobox', {
+      name: 'Role',
+      description: 'Please choose a role.',
+    });
+    expect(role.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('labels the control and offers the placeholder plus each option', async () => {
     await renderHost();
 
