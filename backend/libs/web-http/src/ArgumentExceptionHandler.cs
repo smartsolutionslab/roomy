@@ -12,7 +12,8 @@ public sealed class ArgumentExceptionHandler : IExceptionHandler
         if (exception is not ArgumentException argument) return false;
 
         httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await httpContext.Response.WriteAsJsonAsync(new ErrorResponse(BadRequestCode, argument.Message), cancellationToken);
+        var field = (argument as InvalidFieldException)?.Field;
+        await httpContext.Response.WriteAsJsonAsync(new ErrorResponse(BadRequestCode, argument.Message, field), cancellationToken);
 
         return true;
     }

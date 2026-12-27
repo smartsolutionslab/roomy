@@ -3,5 +3,6 @@
 
 export interface ErrorResponse {
   code: string;
+  field?: (string | null);
   message: string;
 }

@@ -33,14 +33,11 @@ public static class EmployeeEndpoints
         ICommandHandler<HireEmployee, HiredEmployee> commandHandler,
         CancellationToken cancellationToken)
     {
-        var role = Ensure.That(request.Role).IsEnum<EmployeeRole>().Value;
-        var password = Ensure.That(request.InitialPassword).IsNotNullOrWhiteSpace().Value;
-
         var command = new HireEmployee(
-            EmployeeName.From(request.DisplayName),
-            WorkEmail.From(request.Email),
-            role,
-            password);
+            RequestField.Parse(request.DisplayName, EmployeeName.From),
+            RequestField.Parse(request.Email, WorkEmail.From),
+            RequestField.Parse(request.Role, role => Ensure.That(role).IsEnum<EmployeeRole>().Value),
+            RequestField.Parse(request.InitialPassword, password => Ensure.That(password).IsNotNullOrWhiteSpace().Value));
         var result = await commandHandler.HandleAsync(command, cancellationToken);
         if (result.IsFailure) return result.Error.ToHttpResult();
 
