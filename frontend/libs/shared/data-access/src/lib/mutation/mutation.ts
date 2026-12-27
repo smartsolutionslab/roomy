@@ -8,8 +8,8 @@ import type { ResultMessage } from '../result-message';
 export interface MutationOutcome<T> {
   // Updates the page and returns what to announce, or null when there is nothing to say.
   succeeded(value: T): ResultMessage | null;
-  // Returns the Transloco key of the error.
-  failed(error: HttpErrorResponse): string;
+  // Returns the Transloco key of the error, or null when the page shows the error itself, e.g. at a field.
+  failed(error: HttpErrorResponse): string | null;
 }
 
 // The request state of an action that changes something: a page declares only the request and its outcome.

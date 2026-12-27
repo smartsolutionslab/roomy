@@ -29,7 +29,7 @@
       <roomy-field-error
         #emailError
         [show]="attempted() && hireForm.controls.email.invalid"
-        [message]="translate('organization.hire.emailInvalid')"
+        [message]="translate(emailErrorKey())"
       />
 
       <roomy-select
