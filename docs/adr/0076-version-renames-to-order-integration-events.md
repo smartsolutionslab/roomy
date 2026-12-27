@@ -65,3 +65,10 @@ the latest?
 
 **Follow-ups**
 - `OfficeRelocated` follows this pattern if a context ever needs the location.
+
+## Amendment (2026-12-27): the name in EmployeeHired
+
+Since a failed employee can be hired again with another name (ADR-0025), `EmployeeHired` describes state that can change,
+so it now carries a `NameVersion` too (#375). Unlike `OfficeOpened`, it is both the first and the following event: the
+first hire has version 0, every further one adds one. A message without the field counts as version 0. Here the two
+services can be deployed in any order, because the queue already exists and the old consumer ignores the new field.

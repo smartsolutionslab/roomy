@@ -16,6 +16,8 @@ edge.
 |---|---|---|
 | `employeeId` | GUID | organization-side employee identity |
 | `userId` | GUID | the linked account (identity `sub`) |
+| `displayName` | string | shown in the employee search |
+| `nameVersion` | int | a lower version than the stored one is ignored (ADR-0076, spec 045) |
 | *(other fields ignored by attendance)* | | role/email/etc. are not needed here |
 
 ### `OfficeOpened` (from `organization`, **NEW — added in this slice**)

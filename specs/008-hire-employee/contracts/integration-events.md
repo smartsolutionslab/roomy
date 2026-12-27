@@ -11,6 +11,9 @@ atomically with the `Employee` write.
 
 `EmployeeHired(Guid EmployeeId, Guid UserId, string Email, string DisplayName, HiredRole Role, string InitialPassword, DateTimeOffset OccurredAt)`
 
+> **Amended by spec 045:** the event also carries `NameVersion`, because a failed employee can be hired again with another
+> name.
+
 - `UserId` is **pre-allocated** by organization — the 1:1 correlation key (FR-006).
 - `InitialPassword` is the transient secret identity uses to set the credential; it is never persisted by
   either side.
