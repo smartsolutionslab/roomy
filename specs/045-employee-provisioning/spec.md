@@ -1,10 +1,11 @@
 # Feature Specification: Reliable Employee Provisioning
 
-**Feature Branch:** `fix/employee-provisioning`; `feat/one-employee-per-work-email` for #230
+**Feature Branch:** `fix/employee-provisioning`; `feat/one-employee-per-work-email` for #230;
+`fix/employee-hired-version` for #375
 **Status:** Implemented
 **Created:** 2026-12-26
 **Bounded context:** `organization`, the `Email` rule of `identity`, and the shared messaging setup
-**Realizes:** issues #230, #231, #234 and #235. Refines specs 008, 018 and 021; updates ADR-0025 and ADR-0073.
+**Realizes:** issues #230, #231, #234, #235 and #375. Refines specs 008, 018 and 021; updates ADR-0025 and ADR-0073.
 
 ## Problem
 
@@ -58,6 +59,15 @@
 13. **Given** the API answers `employee.email_taken`, **Then** the hire page says that an employee with this email
     exists, in German or English, and keeps the entered details.
 
+### The name in attendance (#375)
+
+14. **Given** a failed employee who was hired again with a corrected name, **When** attendance receives the first
+    `EmployeeHired` after the second, **Then** it keeps the corrected name.
+15. **Given** both messages are processed at the same moment, **Then** the later write fails, is retried, and the
+    corrected name stays.
+16. **Given** an `EmployeeHired` sent before the event had a version, **When** attendance receives it, **Then** it is
+    accepted and counts as version 0.
+
 ## Requirements
 
 - **FR-001**: `RetryProvisioning` MUST only work from *failed*.
@@ -73,6 +83,8 @@
 - **FR-007**: The provisioning state MUST be a concurrency token, so that two overlapping changes of it cannot both
   succeed.
 - **FR-008**: The hire endpoint MUST document the 409 in the OpenAPI document.
+- **FR-009**: `EmployeeHired` MUST carry the version of the name (ADR-0076). It starts at 0, and every hire of the same
+  employee again MUST raise it. Attendance MUST ignore a lower version.
 
 ## Decisions
 
@@ -101,9 +113,8 @@
 - **An account that is left over in Keycloak keeps failing.** If identity stops after Keycloak created the account and
   before it committed, the repeated message reports the email as taken. Hiring again gives the same result until
   somebody removes that account in Keycloak. The same holds for an account that was created by hand.
-- **attendance** updates the name in its copy; the identifiers stay the same. `EmployeeHired` has no version, unlike
-  the renames of ADR-0076. If attendance is still retrying the first event or works off a backlog, the old name
-  can be written last and stays. See *Known gap*.
+- **attendance** updates the name in its copy; the identifiers stay the same. The event carries a version of the name, so
+  the first event cannot bring the old name back when it arrives late.
 
 ## Deployment
 
@@ -129,11 +140,6 @@ At most one of the rows with one email has a usable account. Clean them up befor
 5. Attendance has a copy of every hired employee. Remove the row with the same `employee_id` from its `employees`
    table too, or the person stays in the list there twice. If an administrator reserved a place for the removed
    employee, cancel that reservation in the application first (`reservations.employee_id`).
-
-## Known gap
-
-Ordering the name in `EmployeeHired` needs a version in the event, in organization and in attendance (ADR-0076). It
-takes an outage or a backlog in attendance to go wrong, and only the displayed name is affected.
 
 ## Out of Scope
 
