@@ -64,6 +64,7 @@ public sealed class EmployeeHiredConsumerTests
             UserId: Guid.CreateVersion7(),
             Email: email,
             DisplayName: displayName,
+            NameVersion: 0,
             Role: role,
             EncryptedInitialPassword: cipher.Encrypt(initialPassword),
             OccurredAt: DateTimeOffset.UtcNow);

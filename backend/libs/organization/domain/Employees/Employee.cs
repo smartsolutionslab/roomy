@@ -28,6 +28,7 @@ public sealed class Employee : Aggregate
     public CompanyIdentifier CompanyIdentifier { get; }
     public UserIdentifier UserIdentifier { get; }
     public EmployeeName Name { get; private set; }
+    public NameVersion NameVersion { get; private set; } = NameVersion.Initial;
     public WorkEmail Email { get; private set; }
     public EmployeeRole Role { get; private set; }
     public ProvisioningState State { get; private set; }
@@ -47,6 +48,7 @@ public sealed class Employee : Aggregate
             company,
             user,
             name,
+            employee.NameVersion,
             email,
             role,
             initialCredential));
@@ -89,6 +91,7 @@ public sealed class Employee : Aggregate
         if (State != ProvisioningState.Failed) return EmployeeErrors.EmailTaken(Email);
 
         Name = name;
+        NameVersion = NameVersion.Next();
         Role = role;
         return RetryProvisioning(initialCredential);
     }
@@ -107,6 +110,7 @@ public sealed class Employee : Aggregate
             CompanyIdentifier,
             UserIdentifier,
             Name,
+            NameVersion,
             Email,
             Role,
             initialCredential));

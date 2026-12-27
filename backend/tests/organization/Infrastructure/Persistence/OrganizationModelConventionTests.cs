@@ -23,6 +23,7 @@ public sealed class OrganizationModelConventionTests
         { typeof(Office), nameof(Office.Location), Location.From("Berlin"), "Berlin", "text" },
         { typeof(Room), nameof(Room.Identifier), RoomIdentifier.From(identifier), identifier, "uuid" },
         { typeof(Room), nameof(Room.Capacity), Capacity.From(4), 4, "integer" },
+        { typeof(Employee), nameof(Employee.NameVersion), NameVersion.From(3), 3, "integer" },
         { typeof(Employee), nameof(Employee.Email), WorkEmail.From("ada@example.com"), "ada@example.com", "text" },
     };
 

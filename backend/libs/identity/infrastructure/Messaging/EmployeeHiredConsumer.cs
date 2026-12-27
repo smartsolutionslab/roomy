@@ -10,7 +10,7 @@ public sealed class EmployeeHiredConsumer(ICommandHandler<RegisterUser> register
 {
     public async Task Handle(EmployeeHired message, CancellationToken cancellationToken)
     {
-        var (employeeId, userId, email, displayName, hiredRole, encryptedInitialPassword, _) = message;
+        var (employeeId, userId, email, displayName, _, hiredRole, encryptedInitialPassword, _) = message;
         var role = Role.From(isAdministrator: hiredRole == HiredRole.Administrator);
 
         var command = new RegisterUser(

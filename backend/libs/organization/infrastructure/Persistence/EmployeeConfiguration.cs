@@ -23,6 +23,10 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(employee => employee.Name).IsRequired();
 
+        builder.Property(employee => employee.NameVersion)
+            .IsConcurrencyToken()
+            .IsRequired();
+
         builder.Property(employee => employee.Email).IsRequired();
 
         builder.Property(employee => employee.Role)

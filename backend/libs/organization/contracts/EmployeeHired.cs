@@ -7,6 +7,7 @@ public sealed record EmployeeHired(
     Guid UserId,
     string Email,
     string DisplayName,
+    int NameVersion,
     HiredRole Role,
     string EncryptedInitialPassword,
     DateTimeOffset OccurredAt) : IIntegrationEvent;

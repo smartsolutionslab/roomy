@@ -10,6 +10,7 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.ToTable("employees");
         builder.HasKey(employee => employee.EmployeeId);
         builder.Property(employee => employee.EmployeeId).ValueGeneratedNever();
+        builder.Property(employee => employee.NameVersion).IsConcurrencyToken();
         builder.HasIndex(employee => employee.UserId).IsUnique();
     }
 }

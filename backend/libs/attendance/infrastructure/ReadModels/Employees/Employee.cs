@@ -7,4 +7,14 @@ public sealed class Employee
     public required Guid UserId { get; init; }
 
     public required string DisplayName { get; set; }
+
+    public int NameVersion { get; set; }
+
+    public void ApplyName(string name, int version)
+    {
+        if (version < NameVersion) return;
+
+        DisplayName = name;
+        NameVersion = version;
+    }
 }

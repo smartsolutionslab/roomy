@@ -8,6 +8,7 @@ public sealed record EmployeeHired(
     CompanyIdentifier Company,
     UserIdentifier User,
     EmployeeName Name,
+    NameVersion NameVersion,
     WorkEmail Email,
     EmployeeRole Role,
     EncryptedCredential InitialCredential) : IDomainEvent;
