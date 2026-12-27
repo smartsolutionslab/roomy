@@ -35,6 +35,19 @@ async function fillValidHire() {
   await userEvent.type(screen.getByLabelText('Initial password'), 'first-password');
 }
 
+function refusal(status: number, error: { code: string; field?: string }) {
+  return throwError(() => new HttpErrorResponse({ status, error }));
+}
+
+function alerts() {
+  return screen.queryAllByRole('alert').map((alert) => alert.textContent?.trim());
+}
+
+function descriptionOf(label: string) {
+  const id = screen.getByLabelText(label).getAttribute('aria-describedby') ?? '';
+  return document.getElementById(id)?.textContent?.trim();
+}
+
 describe('HireEmployeePage', () => {
   it('hires a colleague with the entered details and reports provisioning started', async () => {
     const { calls } = await renderPage();
@@ -306,5 +319,59 @@ describe('HireEmployeePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
 
     expect(password.type).toBe('password');
+  });
+
+  it.each([
+    { field: 'displayName', label: 'Display name', message: 'A display name is required.' },
+    { field: 'email', label: 'Work email', message: 'A valid work email is required.' },
+    { field: 'role', label: 'Role', message: 'Please choose a role.' },
+    {
+      field: 'initialPassword',
+      label: 'Initial password',
+      message: 'An initial password is required.',
+    },
+  ])('shows a refused $field only at its field', async ({ field, label, message }) => {
+    await renderPage({ hire: () => refusal(400, { code: 'bad_request', field }) });
+    await fillValidHire();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(alerts()).toEqual([message]);
+    expect(descriptionOf(label)).toBe(message);
+    expect(screen.getByLabelText<HTMLInputElement>('Work email').value).toBe('ada@example.com');
+  });
+
+  it('shows at the email field that the email is taken', async () => {
+    await renderPage({ hire: () => refusal(409, { code: 'employee.email_taken' }) });
+    await fillValidHire();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(descriptionOf('Work email')).toBe('An employee with this work email already exists.');
+  });
+
+  it('drops the error of a refused field once it is changed, and can be sent again', async () => {
+    const hire = vi
+      .fn()
+      .mockReturnValueOnce(refusal(409, { code: 'employee.email_taken' }))
+      .mockReturnValueOnce(of(undefined));
+    await renderPage({ hire });
+    await fillValidHire();
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    await userEvent.type(screen.getByLabelText('Work email'), '.org');
+    expect(alerts()).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+    expect(screen.getByText(/was hired/i)).toBeTruthy();
+  });
+
+  it('shows the general message when the answer names a field that the form does not have', async () => {
+    await renderPage({ hire: () => refusal(400, { code: 'bad_request', field: 'toString' }) });
+    await fillValidHire();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    expect(alerts()).toEqual(['Please check the details and try again.']);
   });
 });
