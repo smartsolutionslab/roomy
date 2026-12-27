@@ -1,11 +1,12 @@
 # Feature Specification: Admin Forms That Answer
 
-**Feature Branch:** `fix/admin-forms`; `fix/link-field-errors` for the rest of #249
+**Feature Branch:** `fix/admin-forms`; `fix/link-field-errors` for the rest of #249;
+`feat/name-rejected-field` for the rest of #274
 **Status:** Implemented for the organization and identity pages; spec 054 covers the attendance pages
 **Created:** 2026-12-26
 **Bounded context:** `organization` and `identity` (frontend), with helpers in the `shared` frontend library
 **Issues:** #248, #249, #273, #274, #275, parts of #246, #259 and #271. Amends specs 018 and 020.
-**Decisions recorded in:** ADR-0077 (mutation state), amendment to ADR-0060 (form ownership)
+**Decisions recorded in:** ADR-0077 (mutation state), amendment to ADR-0060 (form ownership), ADR-0081 (`field`)
 
 ## Problem
 
@@ -67,6 +68,18 @@
     described by its own message, so that a screen reader reads the message when the user returns to the field.
 17. **Given** the error is gone, **Then** the mark and the description are gone too.
 
+### A refused value at its field (#274)
+
+18. **Given** a hire with a value that the backend refuses, **Then** the answer names the field: `displayName`, `email`,
+    `role` or `initialPassword`. Status and code stay `400` and `bad_request`.
+19. **Given** an answer that names a field of the hire form, **Then** the error is shown at that field and nowhere else,
+    and the entered values are kept.
+20. **Given** the work email is taken, **Then** this is shown at the email field.
+21. **Given** an error at a field that came from the backend, **When** the user changes the field, **Then** the error is
+    gone and the form can be sent again.
+22. **Given** a rejected request whose answer names no field, or one the form does not have, **Then** the general
+    message is shown as before.
+
 ## Requirements
 
 - **FR-001**: `@roomy/shared-data-access` MUST offer the only `errorCode` helper. `errorKeyFor` maps an error to a
@@ -79,6 +92,8 @@
 - **FR-005**: New texts MUST exist in German and English.
 - **FR-006**: `@roomy/shared-ui` MUST offer the link between a field and its `roomy-field-error`. Every field with such an
   error MUST use it, also the dropdown inside `roomy-select`.
+- **FR-007**: An `ErrorResponse` MUST carry `field` only when the field is known. `errorField` in
+  `@roomy/shared-data-access` MUST be the only place that reads it.
 
 ## Decisions
 
@@ -89,9 +104,10 @@
   about how to generate one.
 - **`hire()` returns nothing.** The page already says that provisioning has started, which is all the response
   says. `HiredEmployee` is removed.
-- **One general message for a rejected hire.** The backend answers every invalid field with `bad_request` and no
-  field name, so an error cannot be shown at its field. The client rules cover the known causes. A further code is
-  one more line in `hireErrorKeys`.
+- **A refused field reuses the text of the client rule.** The backend refuses the same causes: a blank name or
+  password, an unknown role, a malformed email. Its email rule is stricter: it wants a domain with a dot.
+- **The password policy of Keycloak is not covered.** The account is created after the answer (ADR-0025), so a password
+  that Keycloak refuses still shows up only as a failed provisioning. The minimum length above covers the known rule.
 - **The status message after a grant takes the focus**, not the row: the row has nothing left to do.
 
 ## Out of Scope
@@ -99,4 +115,4 @@
 - The mutations of the attendance pages (reserve, cancel, change): spec 054. Here they only take over the moved
   `errorCode`.
 - Unifying the error codes of the backend (#209).
-- Field errors by server code, until the backend names the field.
+- Fields named by the endpoints for offices and rooms: their forms already check the same rules.
