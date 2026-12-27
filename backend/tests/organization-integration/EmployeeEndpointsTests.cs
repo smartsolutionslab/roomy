@@ -110,6 +110,7 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
         hired.UserId.ShouldBe(failed.UserIdentifier.Value);
         hired.Email.ShouldBe(email);
         hired.DisplayName.ShouldBe("Grace Hopper");
+        hired.NameVersion.ShouldBe(1);
         hired.Role.ShouldBe(SmartSolutionsLab.Roomy.Contracts.Organization.HiredRole.Administrator);
     }
 

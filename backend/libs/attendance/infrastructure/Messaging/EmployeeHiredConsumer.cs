@@ -15,7 +15,8 @@ public sealed class EmployeeHiredConsumer(AttendanceDbContext context)
                 EmployeeId = message.EmployeeId,
                 UserId = message.UserId,
                 DisplayName = message.DisplayName,
+                NameVersion = message.NameVersion,
             },
-            employee => employee.DisplayName = message.DisplayName,
+            employee => employee.ApplyName(message.DisplayName, message.NameVersion),
             cancellationToken);
 }

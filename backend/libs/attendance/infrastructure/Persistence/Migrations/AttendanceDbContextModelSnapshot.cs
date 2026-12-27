@@ -16,7 +16,7 @@ partial class AttendanceDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225153330_AddNameVersions";
+    public override string LastMigrationId => "20261227101546_AddEmployeeNameVersion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -37,6 +37,11 @@ partial class AttendanceDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text")
                     .HasColumnName("display_name");
+
+                b.Property<int>("NameVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer")
+                    .HasColumnName("name_version");
 
                 b.Property<Guid>("UserId")
                     .HasColumnType("uuid")

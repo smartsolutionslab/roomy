@@ -1,4 +1,5 @@
 using Shouldly;
+using SmartSolutionsLab.Roomy.Organization.Domain;
 using SmartSolutionsLab.Roomy.Organization.Domain.Companies;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees;
 using SmartSolutionsLab.Roomy.Organization.Domain.Employees.Events;
@@ -24,6 +25,7 @@ public sealed class EmployeeTests
         hired.Company.ShouldBe(company);
         hired.User.ShouldBe(user);
         hired.Name.ShouldBe(employee.Name);
+        hired.NameVersion.ShouldBe(NameVersion.Initial);
         hired.Email.ShouldBe(employee.Email);
         hired.Role.ShouldBe(EmployeeRole.Employee);
         hired.InitialCredential.Value.ShouldBe("transient-credential");
@@ -153,11 +155,13 @@ public sealed class EmployeeTests
         result.IsSuccess.ShouldBeTrue();
         employee.State.ShouldBe(ProvisioningState.Provisioning);
         employee.FailureReason.ShouldBeNull();
+        employee.NameVersion.ShouldBe(NameVersion.From(1));
         employee.DomainEvents.ShouldHaveSingleItem().ShouldBe(new EmployeeHired(
             identifier,
             company,
             user,
             EmployeeName.From("Grace Hopper"),
+            NameVersion.From(1),
             WorkEmail.From("ada@example.com"),
             EmployeeRole.Administrator,
             EncryptedCredential.From("fresh-credential")));
@@ -231,6 +235,7 @@ public sealed class EmployeeTests
         hired.Company.ShouldBe(company);
         hired.User.ShouldBe(user);
         hired.Name.ShouldBe(employee.Name);
+        hired.NameVersion.ShouldBe(NameVersion.Initial);
         hired.Email.ShouldBe(employee.Email);
         hired.Role.ShouldBe(EmployeeRole.Employee);
         hired.InitialCredential.Value.ShouldBe("fresh-credential");

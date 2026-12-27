@@ -48,6 +48,7 @@ internal static class OrganizationIntegrationEventMap
                 hired.User.Value,
                 hired.Email.Value,
                 hired.Name.Value,
+                hired.NameVersion.Value,
                 ToHiredRole(hired.Role),
                 hired.InitialCredential.Value,
                 occurredAt),

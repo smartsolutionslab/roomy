@@ -81,6 +81,7 @@ public sealed class OrganizationUnitOfWorkTests
         hired.UserId.ShouldBe(user.Value);
         hired.Email.ShouldBe("ada@example.com");
         hired.DisplayName.ShouldBe("Ada");
+        hired.NameVersion.ShouldBe(0);
         hired.Role.ShouldBe(Contracts.Organization.HiredRole.Administrator);
         hired.EncryptedInitialPassword.ShouldBe("encrypted-credential");
         hired.OccurredAt.ShouldBe(occurredAt);
