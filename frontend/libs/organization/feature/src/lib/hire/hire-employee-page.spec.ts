@@ -220,6 +220,25 @@ describe('HireEmployeePage', () => {
     expect(region.textContent).toContain('Ada Lovelace was hired.');
   });
 
+  it('describes every invalid field by its own error', async () => {
+    await renderPage();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hire' }));
+
+    const errors = {
+      'Display name': 'A display name is required.',
+      'Work email': 'A valid work email is required.',
+      Role: 'Please choose a role.',
+      'Initial password': 'An initial password is required.',
+    };
+    for (const [label, message] of Object.entries(errors)) {
+      const field = screen.getByLabelText(label);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      const description = document.getElementById(field.getAttribute('aria-describedby') ?? '');
+      expect(description?.textContent?.trim()).toBe(message);
+    }
+  });
+
   it('counts a name of only spaces as missing', async () => {
     const { calls } = await renderPage();
     await fillValidHire();

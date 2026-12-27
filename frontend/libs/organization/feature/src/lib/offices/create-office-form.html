@@ -2,16 +2,18 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
     <h2>{{ translate('organization.create.heading') }}</h2>
     <roomy-form-field [label]="translate('organization.create.nameLabel')">
-      <input type="text" formControlName="name" />
+      <input type="text" formControlName="name" [roomyDescribedByError]="nameError" />
     </roomy-form-field>
     <roomy-field-error
+      #nameError
       [show]="attempted() && form.controls.name.invalid"
       [message]="translate('organization.create.nameRequired')"
     />
     <roomy-form-field [label]="translate('organization.create.locationLabel')">
-      <input type="text" formControlName="location" />
+      <input type="text" formControlName="location" [roomyDescribedByError]="locationError" />
     </roomy-form-field>
     <roomy-field-error
+      #locationError
       [show]="attempted() && form.controls.location.invalid"
       [message]="translate('organization.create.locationRequired')"
     />

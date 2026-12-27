@@ -3,7 +3,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { EmployeeRole, EmployeesGateway } from '@roomy/organization-api';
 import { errorKeyFor, mutation } from '@roomy/shared-data-access';
-import { Button, FieldError, FormField, Message, Page, Select } from '@roomy/shared-ui';
+import {
+  Button,
+  DescribedByError,
+  FieldError,
+  FormField,
+  Message,
+  Page,
+  Select,
+} from '@roomy/shared-ui';
 
 import { requiredText } from '../required-text';
 
@@ -29,6 +37,7 @@ const hireErrorKeys = {
     Message,
     Button,
     FieldError,
+    DescribedByError,
   ],
   templateUrl: './hire-employee-page.html',
   styleUrl: './hire-employee-page.css',
