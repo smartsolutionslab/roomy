@@ -4,6 +4,7 @@ export { Button } from './lib/button/button';
 export { Card } from './lib/card/card';
 export { Combobox } from './lib/combobox/combobox';
 export { DaySelect, type DayOption } from './lib/day-select/day-select';
+export { DescribedByError } from './lib/field-error/described-by-error';
 export { FieldError } from './lib/field-error/field-error';
 export { FormField } from './lib/form-field/form-field';
 export { Heat } from './lib/heat/heat';
