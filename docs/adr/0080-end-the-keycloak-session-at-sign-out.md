@@ -122,3 +122,11 @@ not from the documentation. Nothing was measured for this ADR; the measurements 
   14 days: source, `CookieAuthenticationOptions`.
 - The 30 seconds are the total timeout of the standard resilience handler that `service-defaults` adds to every HTTP
   client: [.NET, HTTP resilience](https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience).
+
+## Amendment (2026-12-27): signing out without a gateway session
+
+A sign-out now goes to Keycloak's end-session page also when the gateway has already lost the session (#373). Without
+the ID token the gateway sends its client identifier, and Keycloak asks the user to confirm. This removes one of the
+two cases in which the single sign-on cookie survives a sign-out; the other one, Keycloak being down, remains. Measured
+with Keycloak 26.8: without a Keycloak session there is no question, and without the client identifier the page answers
+400. See `specs/062-end-keycloak-session`.

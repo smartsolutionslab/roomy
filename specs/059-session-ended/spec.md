@@ -31,7 +31,8 @@ network. The issue assumed a 401.
 8. **Given** the banner appears, **Then** a screen reader announces it and the focus stays where it was.
 9. **Given** no session, **When** an API route of the gateway is requested, **Then** the answer is 401 without a redirect.
 10. **Given** no session, **When** the user signs out, for example on a page whose session has ended, **Then** the browser
-    goes to the return URL, or to `/` if that is not within the own origin.
+    goes to the return URL, or to `/` if that is not within the own origin. Since spec 062 the way leads through
+    Keycloak, which ends its own session after a confirmation.
 
 ## Requirements
 
@@ -63,5 +64,3 @@ network. The issue assumed a 401.
 
 - Keeping typed text across the sign-in.
 - Noticing the end of the session before the next request.
-- Ending the session at Keycloak when the gateway no longer has one. It has lost the token that this needs.
-  Since spec 062 the next sign-in in that browser can then work without a password.
