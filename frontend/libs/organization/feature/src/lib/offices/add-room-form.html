@@ -1,16 +1,23 @@
 <ng-container *transloco="let translate">
   <form [formGroup]="form" (ngSubmit)="submit()">
     <roomy-form-field [label]="translate('organization.rooms.nameLabel')">
-      <input type="text" formControlName="name" />
+      <input type="text" formControlName="name" [roomyDescribedByError]="nameError" />
     </roomy-form-field>
     <roomy-form-field [label]="translate('organization.rooms.capacityLabel')">
-      <input type="number" formControlName="capacity" min="1" />
+      <input
+        type="number"
+        formControlName="capacity"
+        [roomyDescribedByError]="capacityError"
+        min="1"
+      />
     </roomy-form-field>
     <roomy-field-error
+      #nameError
       [show]="attempted() && form.controls.name.invalid"
       [message]="translate('organization.rooms.nameRequired')"
     />
     <roomy-field-error
+      #capacityError
       [show]="attempted() && form.controls.capacity.invalid"
       [message]="translate('organization.rooms.capacityMin')"
     />

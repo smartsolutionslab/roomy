@@ -56,8 +56,12 @@ describe('CreateOfficeForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Create office' }));
 
-    expect(screen.getByText('An office name is required.')).toBeTruthy();
-    expect(screen.getByText('A location is required.')).toBeTruthy();
+    expect(
+      screen.getByRole('textbox', { name: 'Name', description: 'An office name is required.' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('textbox', { name: 'Location', description: 'A location is required.' }),
+    ).toBeTruthy();
     expect(fixture.componentInstance.saved).toEqual([]);
   });
 

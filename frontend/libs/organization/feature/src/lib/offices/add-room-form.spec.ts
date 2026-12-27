@@ -50,8 +50,15 @@ describe('AddRoomForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
 
-    expect(screen.getByText('A room name is required.')).toBeTruthy();
-    expect(screen.getByText('Capacity must be at least 1.')).toBeTruthy();
+    expect(
+      screen.getByRole('textbox', { name: 'Room name', description: 'A room name is required.' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('spinbutton', {
+        name: 'Capacity (places)',
+        description: 'Capacity must be at least 1.',
+      }),
+    ).toBeTruthy();
     expect(fixture.componentInstance.saved).toEqual([]);
   });
 

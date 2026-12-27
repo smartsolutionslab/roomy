@@ -1,9 +1,13 @@
 <ng-container *transloco="let translate">
   <form [formGroup]="form" (ngSubmit)="submit()">
     <roomy-form-field [label]="label()">
-      <input type="text" formControlName="text" />
+      <input type="text" formControlName="text" [roomyDescribedByError]="textError" />
     </roomy-form-field>
-    <roomy-field-error [show]="attempted() && form.invalid" [message]="requiredMessage()" />
+    <roomy-field-error
+      #textError
+      [show]="attempted() && form.invalid"
+      [message]="requiredMessage()"
+    />
     @if (errorKey(); as key) {
     <roomy-message variant="error">{{ translate(key) }}</roomy-message>
     }

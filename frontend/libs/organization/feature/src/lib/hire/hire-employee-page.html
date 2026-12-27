@@ -5,17 +5,29 @@
 
     <form [formGroup]="hireForm" (ngSubmit)="hire()">
       <roomy-form-field [label]="translate('organization.hire.nameLabel')">
-        <input type="text" formControlName="displayName" autocomplete="off" />
+        <input
+          type="text"
+          formControlName="displayName"
+          [roomyDescribedByError]="nameError"
+          autocomplete="off"
+        />
       </roomy-form-field>
       <roomy-field-error
+        #nameError
         [show]="attempted() && hireForm.controls.displayName.invalid"
         [message]="translate('organization.hire.nameRequired')"
       />
 
       <roomy-form-field [label]="translate('organization.hire.emailLabel')">
-        <input type="email" formControlName="email" autocomplete="off" />
+        <input
+          type="email"
+          formControlName="email"
+          [roomyDescribedByError]="emailError"
+          autocomplete="off"
+        />
       </roomy-form-field>
       <roomy-field-error
+        #emailError
         [show]="attempted() && hireForm.controls.email.invalid"
         [message]="translate('organization.hire.emailInvalid')"
       />
@@ -28,8 +40,10 @@
           { value: 'Administrator', label: translate('organization.hire.roleAdministrator') }
         ]"
         formControlName="role"
+        [error]="roleError"
       />
       <roomy-field-error
+        #roleError
         [show]="attempted() && hireForm.controls.role.invalid"
         [message]="translate('organization.hire.roleRequired')"
       />
@@ -38,6 +52,7 @@
         <input
           [type]="passwordShown() ? 'text' : 'password'"
           formControlName="initialPassword"
+          [roomyDescribedByError]="passwordError"
           autocomplete="new-password"
           autocapitalize="off"
           spellcheck="false"
@@ -53,6 +68,7 @@
         {{ translate('organization.hire.showPassword') }}
       </button>
       <roomy-field-error
+        #passwordError
         [show]="attempted() && hireForm.controls.initialPassword.invalid"
         [message]="translate(passwordErrorKey(), { length: minimumPasswordLength })"
       />

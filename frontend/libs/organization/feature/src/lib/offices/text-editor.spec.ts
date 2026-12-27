@@ -55,6 +55,9 @@ describe('TextEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(screen.getByRole('alert').textContent).toContain('An office name is required.');
+    expect(
+      screen.getByRole('textbox', { name: 'New name', description: 'An office name is required.' }),
+    ).toBe(field);
     expect(fixture.componentInstance.saved).toEqual([]);
 
     await userEvent.type(field, 'Munich');

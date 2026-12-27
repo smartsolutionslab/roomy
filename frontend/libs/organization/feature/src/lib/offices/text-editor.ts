@@ -9,14 +9,22 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button, FieldError, FormField, Message } from '@roomy/shared-ui';
+import { Button, DescribedByError, FieldError, FormField, Message } from '@roomy/shared-ui';
 
 import { requiredText } from '../required-text';
 
 @Component({
   selector: 'roomy-text-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, ReactiveFormsModule, FormField, FieldError, Message, Button],
+  imports: [
+    TranslocoDirective,
+    ReactiveFormsModule,
+    FormField,
+    FieldError,
+    DescribedByError,
+    Message,
+    Button,
+  ],
   templateUrl: './text-editor.html',
   styleUrl: './inline-editor.css',
 })
