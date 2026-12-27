@@ -1,5 +1,5 @@
 using Shouldly;
-using SmartSolutionsLab.Roomy.Organization.Domain.Offices;
+using SmartSolutionsLab.Roomy.Organization.Domain;
 
 namespace SmartSolutionsLab.Roomy.Organization.Tests.Domain.ValueObjects;
 
