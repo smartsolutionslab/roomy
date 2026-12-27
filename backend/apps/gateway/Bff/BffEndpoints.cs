@@ -27,10 +27,8 @@ public static class BffEndpoints
         return Results.Challenge(properties, [BffAuthenticationExtensions.OidcScheme]);
     }
 
-    private static IResult Logout(HttpContext httpContext, string? returnUrl)
+    private static IResult Logout(string? returnUrl)
     {
-        if (httpContext.User.Identity?.IsAuthenticated != true) return Results.Redirect(SafeReturnUrl(returnUrl));
-
         var properties = new AuthenticationProperties { RedirectUri = SafeReturnUrl(returnUrl) };
         return Results.SignOut(properties, [BffAuthenticationExtensions.CookieScheme, BffAuthenticationExtensions.OidcScheme]);
     }
