@@ -170,11 +170,11 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
     }
 
     [Theory]
-    [InlineData("", "ada@example.com", "Employee", "pw")]
-    [InlineData("Ada", "not-an-email", "Employee", "pw")]
-    [InlineData("Ada", "ada@example.com", "Wizard", "pw")]
-    [InlineData("Ada", "ada@example.com", "Employee", "")]
-    public async Task An_invalid_hire_is_rejected_with_400(string name, string email, string role, string password)
+    [InlineData("", "ada@example.com", "Employee", "pw", "displayName")]
+    [InlineData("Ada", "not-an-email", "Employee", "pw", "email")]
+    [InlineData("Ada", "ada@example.com", "Wizard", "pw", "role")]
+    [InlineData("Ada", "ada@example.com", "Employee", "", "initialPassword")]
+    public async Task An_invalid_hire_is_rejected_with_400_and_names_the_field(string name, string email, string role, string password, string field)
     {
         var response = await ClientWithRoles("administrator").PostAsJsonAsync(
             "/employees",
@@ -182,6 +182,9 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
             TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>(TestContext.Current.CancellationToken);
+        error.ShouldNotBeNull().Code.ShouldBe("bad_request");
+        error.Field.ShouldBe(field);
     }
 
     [Fact]
@@ -431,5 +434,5 @@ public sealed class EmployeeEndpointsTests : IClassFixture<PostgresDatabaseFixtu
 
     private sealed record PageDto(EmployeeDto[] Items, string? NextCursor);
 
-    private sealed record ErrorDto(string Code, string Message);
+    private sealed record ErrorDto(string Code, string Message, string? Field = null);
 }

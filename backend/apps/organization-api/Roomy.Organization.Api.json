@@ -613,6 +613,12 @@
           },
           "message": {
             "type": "string"
+          },
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
