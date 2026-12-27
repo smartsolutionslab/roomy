@@ -66,3 +66,7 @@ JSON, unexpected exception), so a route could not truthfully declare an `ErrorRe
 these answers carries `{ code, message }`, taken from the status: `unauthorized`, `forbidden`, `bad_request`,
 `internal_server_error`. Status and headers stay as they are, and so does an answer that has a body. No API sends a
 `ProblemDetails` any more (spec 051, issue #240).
+
+## Amendment (2026-12-27): the body may name a field
+
+The body gets an optional third property, `field`, for a refused value of the request (ADR-0081).

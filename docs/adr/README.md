@@ -109,3 +109,4 @@ ADRs are written **before** the implementing code, not after.
 | [0078](0078-error-codes-centralized-per-context.md) | Keep the error codes as they are and define them in one place per context | Accepted |
 | [0079](0079-identifiers-and-text-value-objects-stay-hand-written.md) | Identifiers and text value objects stay hand-written | Accepted |
 | [0080](0080-end-the-keycloak-session-at-sign-out.md) | End the Keycloak session at sign-out by no longer requesting offline access | Accepted |
+| [0081](0081-error-response-names-the-rejected-field.md) | An error response may name the rejected field | Accepted |
