@@ -1,6 +1,6 @@
 # Feature Specification: Admin Forms That Answer
 
-**Feature Branch:** `fix/admin-forms`
+**Feature Branch:** `fix/admin-forms`; `fix/link-field-errors` for the rest of #249
 **Status:** Implemented for the organization and identity pages; spec 054 covers the attendance pages
 **Created:** 2026-12-26
 **Bounded context:** `organization` and `identity` (frontend), with helpers in the `shared` frontend library
@@ -61,6 +61,12 @@
 14. **Given** a grant succeeds or fails, **Then** focus moves to the message about it.
 15. **Given** an account without actions, **Then** its actions cell says so to screen readers.
 
+### Fields and their errors (#249)
+
+16. **Given** a field with an error in the hire form or in a form of the offices page, **Then** it is marked as invalid and
+    described by its own message, so that a screen reader reads the message when the user returns to the field.
+17. **Given** the error is gone, **Then** the mark and the description are gone too.
+
 ## Requirements
 
 - **FR-001**: `@roomy/shared-data-access` MUST offer the only `errorCode` helper. `errorKeyFor` maps an error to a
@@ -71,6 +77,8 @@
   emits the committed value.
 - **FR-004**: The password MUST NOT be logged or stored, and the browser MUST NOT be asked to spell-check it.
 - **FR-005**: New texts MUST exist in German and English.
+- **FR-006**: `@roomy/shared-ui` MUST offer the link between a field and its `roomy-field-error`. Every field with such an
+  error MUST use it, also the dropdown inside `roomy-select`.
 
 ## Decisions
 
@@ -92,4 +100,3 @@
   `errorCode`.
 - Unifying the error codes of the backend (#209).
 - Field errors by server code, until the backend names the field.
-- Linking a field to its error message with `aria-describedby`; the messages are announced when they appear.
