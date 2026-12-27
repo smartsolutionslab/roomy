@@ -141,14 +141,34 @@ public sealed class SignInTests : IClassFixture<KeycloakFixture>, IDisposable
     public async Task Losing_only_the_gateway_session_does_not_cost_a_password()
     {
         await SignInAsync(await keycloak.CreateUserAsync("employee"));
-        browser.TakeCookie($"{SessionCookie}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; secure");
-        (await browser.OpenAsync("/bff/user")).Status.ShouldBe(HttpStatusCode.Unauthorized);
+        await LoseTheGatewaySessionAsync();
 
         var result = await OpenSignInPageAsync("/");
         result.Body.ShouldNotContain("name=\"password\"");
         await browser.SubmitAsync(result);
 
         (await browser.OpenAsync("/bff/user")).Status.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Signing_out_after_losing_the_gateway_session_ends_the_keycloak_session_once_confirmed()
+    {
+        await SignInAsync(await keycloak.CreateUserAsync("employee"));
+        await LoseTheGatewaySessionAsync();
+
+        var signOut = await browser.PostAsync("/bff/logout?returnUrl=/goodbye");
+        var confirmation = await browser.OpenAsync(signOut.RedirectsTo.ShouldNotBeNull());
+        var confirmed = await browser.SubmitAsync(confirmation, ("confirmLogout", "Logout"));
+        var signedOut = await browser.OpenAsync(confirmed.RedirectsTo.ShouldNotBeNull(confirmed.Body));
+
+        signedOut.RedirectsTo.ShouldBe(new Uri(GatewayHost.PublicAddress, "/goodbye"));
+        (await OpenSignInPageAsync("/")).Body.ShouldContain("name=\"password\"");
+    }
+
+    private async Task LoseTheGatewaySessionAsync()
+    {
+        browser.TakeCookie($"{SessionCookie}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; secure");
+        (await browser.OpenAsync("/bff/user")).Status.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     private async Task SignOutAsync()

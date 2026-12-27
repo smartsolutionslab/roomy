@@ -83,6 +83,13 @@ public static class BffAuthenticationExtensions
             KeycloakRealmRoles.AddRoleClaims(context.Principal);
             return Task.CompletedTask;
         };
+
+        // Without a gateway session there is no ID token. Keycloak then only accepts the return address together with the client.
+        options.Events.OnRedirectToIdentityProviderForSignOut = context =>
+        {
+            context.ProtocolMessage.ClientId = context.Options.ClientId;
+            return Task.CompletedTask;
+        };
     }
 
     private static void ApplyKeycloakOptions(OpenIdConnectOptions options, IOptions<KeycloakOidcOptions> keycloakOptions)
