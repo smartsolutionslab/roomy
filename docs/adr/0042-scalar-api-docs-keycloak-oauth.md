@@ -1,6 +1,6 @@
 # 0042. Interactive API docs with Scalar and a dev-only Keycloak OAuth try-it-out
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-10
 - **Deciders:** Heiko Weiß
 
@@ -105,3 +105,23 @@ natural entry point developers already use. Each API resource also carries a dir
 OAuth2 decision is unchanged: the aggregator will be configured for the Keycloak authorization-code + PKCE flow
 once the OAuth2 security scheme is added to the documents (the `roomy-scalar` client + transformer follow-ups
 above). Composition is guarded by `AppHostCompositionTests`.
+
+## Update (2026-12-28): sign-in and examples as built
+
+- **Fixed port.** The Scalar resource listens on `http://localhost:7444`. Keycloak compares the return address of a
+  sign-in exactly, and `http://localhost:7444/` is the only one that `roomy-scalar` allows.
+- **Two addresses for one Keycloak.** Scalar sends every request except the sign-in page through the proxy in its own
+  container, the token request included. There, the `localhost` address that the browser uses does not exist, so the
+  app host sets the token URL to the Keycloak address in the container network. It resolves that address at start,
+  because Aspire switches Keycloak to HTTPS when the machine has a developer certificate. The issuer in the token
+  stays the address that the browser used, and that is the one the APIs check.
+- **No address in the committed documents.** Each document names the realm that its host is configured with. The
+  build-time emit runs with the reserved name `https://keycloak.invalid`, so the committed files hold no real address.
+- **Sign-in only where it is needed.** An operation carries the security requirement when its endpoint requires
+  authorization, read from the endpoint itself.
+- **Examples are typed.** Endpoints declare them with the request and response records and with the domain errors
+  (`WithRequestExample`, `WithResponseExample`, `ProducesError(status, errors)`), so a renamed field or error code
+  changes the example or breaks the build. An example for an undeclared body fails the document.
+- **The realm import is the development realm.** Its redirect addresses are all on `localhost`. A production realm must
+  not contain `roomy-scalar`. Keycloak imports a realm only once, so an existing Keycloak volume needs the client added
+  by hand (README, section 4).
