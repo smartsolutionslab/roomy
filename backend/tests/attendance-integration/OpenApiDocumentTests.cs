@@ -77,6 +77,21 @@ public sealed class OpenApiDocumentTests : IDisposable
             .ShouldBe(["roomId", "date", "onBehalfOf"], ignoreOrder: true);
     }
 
+    [Fact]
+    public async Task Shows_what_to_send_and_what_comes_back_when_reserving()
+    {
+        using var document = await GetDocumentAsync();
+
+        document.RootElement.GetProperty("paths").GetProperty("/reservations").GetProperty("post")
+            .GetProperty("requestBody").GetProperty("content").GetProperty("application/json")
+            .GetProperty("example").TryGetProperty("roomId", out _).ShouldBeTrue();
+        Response(document, "/reservations", "post", "201").GetProperty("content").GetProperty("application/json")
+            .GetProperty("example").TryGetProperty("reservationId", out _).ShouldBeTrue();
+        Response(document, "/reservations", "post", "409").GetProperty("content").GetProperty("application/json")
+            .GetProperty("examples").EnumerateObject().Select(example => example.Name)
+            .ShouldBe(["room_full", "already_reserved_today"], ignoreOrder: true);
+    }
+
     private static string? ErrorSchemaReference(JsonDocument document, string path, string method, string status) =>
         Response(document, path, method, status)
             .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString();

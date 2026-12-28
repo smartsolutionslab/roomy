@@ -15,9 +15,11 @@ public static class EmployeeEndpoints
         endpoints.MapPost("/employees", HireEmployeeAsync)
             .RequireAdministrator()
             .WithName("HireEmployee")
+            .WithRequestExample(Examples.HireEmployee)
             .Produces<Response.HiredEmployee>(StatusCodes.Status202Accepted)
+            .WithResponseExample(StatusCodes.Status202Accepted, Examples.HiredEmployee)
             .ProducesError(StatusCodes.Status400BadRequest)
-            .ProducesError(StatusCodes.Status409Conflict);
+            .ProducesError(StatusCodes.Status409Conflict, EmployeeErrors.EmailTaken(WorkEmail.From(Examples.Email)));
         endpoints.MapGet("/employees", ListEmployeesAsync)
             .RequireAdministrator()
             .WithName("ListEmployees")

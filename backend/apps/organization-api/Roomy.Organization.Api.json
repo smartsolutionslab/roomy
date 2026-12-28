@@ -16,6 +16,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateOfficeRequest"
+              },
+              "example": {
+                "name": "Berlin",
+                "location": "Alexanderplatz 1, 10178 Berlin"
               }
             }
           },
@@ -28,6 +32,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000101",
+                  "name": "Berlin",
+                  "location": "Alexanderplatz 1, 10178 Berlin",
+                  "capacity": 0,
+                  "rooms": [ ]
                 }
               }
             }
@@ -48,11 +59,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "office.name_taken": {
+                    "value": {
+                      "code": "office.name_taken",
+                      "message": "An office named 'Berlin' already exists."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -73,7 +97,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/offices/{officeId}": {
@@ -100,6 +129,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000101",
+                  "name": "Berlin",
+                  "location": "Alexanderplatz 1, 10178 Berlin",
+                  "capacity": 8,
+                  "rooms": [
+                    {
+                      "id": "0199a0b0-0000-7000-8000-000000000201",
+                      "name": "Aquarium",
+                      "capacity": 8
+                    }
+                  ]
                 }
               }
             }
@@ -114,7 +156,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/offices/{officeId}/name": {
@@ -139,6 +186,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RenameOfficeRequest"
+              },
+              "example": {
+                "name": "Berlin"
               }
             }
           },
@@ -151,6 +201,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000101",
+                  "name": "Berlin",
+                  "location": "Alexanderplatz 1, 10178 Berlin",
+                  "capacity": 8,
+                  "rooms": [
+                    {
+                      "id": "0199a0b0-0000-7000-8000-000000000201",
+                      "name": "Aquarium",
+                      "capacity": 8
+                    }
+                  ]
                 }
               }
             }
@@ -181,11 +244,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "office.name_taken": {
+                    "value": {
+                      "code": "office.name_taken",
+                      "message": "An office named 'Berlin' already exists."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/offices/{officeId}/location": {
@@ -210,6 +286,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RelocateOfficeRequest"
+              },
+              "example": {
+                "location": "Alexanderplatz 1, 10178 Berlin"
               }
             }
           },
@@ -222,6 +301,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000101",
+                  "name": "Berlin",
+                  "location": "Alexanderplatz 1, 10178 Berlin",
+                  "capacity": 8,
+                  "rooms": [
+                    {
+                      "id": "0199a0b0-0000-7000-8000-000000000201",
+                      "name": "Aquarium",
+                      "capacity": 8
+                    }
+                  ]
                 }
               }
             }
@@ -256,7 +348,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/offices/{officeId}/rooms": {
@@ -281,6 +378,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AddRoomRequest"
+              },
+              "example": {
+                "name": "Aquarium",
+                "capacity": 8
               }
             }
           },
@@ -293,6 +394,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RoomResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000201",
+                  "name": "Aquarium",
+                  "capacity": 8
                 }
               }
             }
@@ -323,11 +429,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "office.room_name_taken": {
+                    "value": {
+                      "code": "office.room_name_taken",
+                      "message": "A room named 'Aquarium' already exists in this office."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/offices/{officeId}/rooms/{roomId}/name": {
@@ -361,6 +480,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RenameRoomRequest"
+              },
+              "example": {
+                "name": "Aquarium"
               }
             }
           },
@@ -373,6 +495,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeResponse"
+                },
+                "example": {
+                  "id": "0199a0b0-0000-7000-8000-000000000101",
+                  "name": "Berlin",
+                  "location": "Alexanderplatz 1, 10178 Berlin",
+                  "capacity": 8,
+                  "rooms": [
+                    {
+                      "id": "0199a0b0-0000-7000-8000-000000000201",
+                      "name": "Aquarium",
+                      "capacity": 8
+                    }
+                  ]
                 }
               }
             }
@@ -403,11 +538,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "office.room_name_taken": {
+                    "value": {
+                      "code": "office.room_name_taken",
+                      "message": "A room named 'Aquarium' already exists in this office."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/employees": {
@@ -421,6 +569,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/HireEmployeeRequest"
+              },
+              "example": {
+                "displayName": "Ada Lovelace",
+                "email": "ada.lovelace@example.com",
+                "role": "Employee",
+                "initialPassword": "change-me-soon"
               }
             }
           },
@@ -433,6 +587,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HiredEmployeeResponse"
+                },
+                "example": {
+                  "employeeId": "0199a0b0-0000-7000-8000-000000000301",
+                  "userId": "0199a0b0-0000-7000-8000-000000000501",
+                  "state": "Provisioning"
                 }
               }
             }
@@ -453,11 +612,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "employee.email_taken": {
+                    "value": {
+                      "code": "employee.email_taken",
+                      "message": "An employee with the work email 'ada.lovelace@example.com' already exists."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -523,7 +695,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     }
   },
@@ -757,6 +934,18 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "keycloak": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/auth",
+            "tokenUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/token",
+            "scopes": { }
           }
         }
       }

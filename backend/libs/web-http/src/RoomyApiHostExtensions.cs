@@ -27,6 +27,11 @@ public static class RoomyApiHostExtensions
         {
             options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
             options.CreateSchemaReferenceId = EndpointSchemaIds.ForEndpointDto;
+
+            var signIn = new KeycloakSignInTransformer(KeycloakRealm.Address(keycloakBaseAddress, realm));
+            options.AddDocumentTransformer(signIn);
+            options.AddOperationTransformer(signIn);
+            options.AddOperationTransformer<EndpointExampleTransformer>();
         });
         builder.Services.AddRoomyExceptionHandling();
         builder.Services.AddKeycloakJwtBearer(keycloakBaseAddress, realm, builder.Environment, builder.Configuration);

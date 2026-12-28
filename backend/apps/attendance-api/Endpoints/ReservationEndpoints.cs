@@ -17,18 +17,21 @@ public static class ReservationEndpoints
         endpoints.MapPost("/reservations", ReserveAsync)
             .RequireAuthorization()
             .WithName("Reserve")
+            .WithRequestExample(Examples.Reserve)
             .Produces<Response.Reservation>(StatusCodes.Status201Created)
-            .ProducesError(StatusCodes.Status403Forbidden)
+            .WithResponseExample(StatusCodes.Status201Created, Examples.Reservation)
+            .ProducesError(StatusCodes.Status403Forbidden, AttendanceDayErrors.NotAuthorizedToReserve())
             .ProducesError(StatusCodes.Status404NotFound)
-            .ProducesError(StatusCodes.Status409Conflict)
-            .ProducesError(StatusCodes.Status422UnprocessableEntity);
+            .ProducesError(
+                StatusCodes.Status409Conflict, AttendanceDayErrors.RoomFull(), AttendanceDayErrors.AlreadyReservedToday())
+            .ProducesError(StatusCodes.Status422UnprocessableEntity, AttendanceDayErrors.NotBookable());
         endpoints.MapDelete("/reservations/{reservationId:guid}", CancelAsync)
             .RequireAuthorization()
             .WithName("CancelReservation")
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesError(StatusCodes.Status403Forbidden)
-            .ProducesError(StatusCodes.Status404NotFound)
-            .ProducesError(StatusCodes.Status422UnprocessableEntity);
+            .ProducesError(StatusCodes.Status403Forbidden, AttendanceDayErrors.NotAuthorizedToCancel())
+            .ProducesError(StatusCodes.Status404NotFound, AttendanceDayErrors.ReservationNotFound())
+            .ProducesError(StatusCodes.Status422UnprocessableEntity, AttendanceDayErrors.PastImmutable());
         endpoints.MapGet("/reservations", ViewAsync)
             .RequireAuthorization()
             .WithName("ViewDayReservations")
@@ -37,6 +40,7 @@ public static class ReservationEndpoints
             .RequireAuthorization()
             .WithName("ViewMyReservations")
             .Produces<Response.Page.MyReservation>()
+            .WithResponseExample(StatusCodes.Status200OK, Examples.MyReservations)
             .ProducesError(StatusCodes.Status400BadRequest);
         endpoints.MapGet("/reservations/employees", ViewEmployeesAsync)
             .RequireAdministrator()

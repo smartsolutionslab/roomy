@@ -18,6 +18,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountResponse"
+                },
+                "example": {
+                  "userId": "0199a0b0-0000-7000-8000-000000000501",
+                  "email": "ada.lovelace@example.com",
+                  "displayName": "Ada Lovelace",
+                  "role": "employee"
                 }
               }
             }
@@ -38,11 +44,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "user.not_found": {
+                    "value": {
+                      "code": "user.not_found",
+                      "message": "No user is linked to Keycloak subject '0199a0b0-0000-7000-8000-000000000599'."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/admin/users": {
@@ -93,7 +112,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/admin/users/{userId}": {
@@ -120,6 +144,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminUserResponse"
+                },
+                "example": {
+                  "userId": "0199a0b0-0000-7000-8000-000000000501",
+                  "email": "ada.lovelace@example.com",
+                  "displayName": "Ada Lovelace",
+                  "role": "employee",
+                  "status": "active"
                 }
               }
             }
@@ -130,11 +161,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "user.not_found": {
+                    "value": {
+                      "code": "user.not_found",
+                      "message": "No user exists with identifier '0199a0b0-0000-7000-8000-000000000599'."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/admin/users/{userId}:grant-administrator": {
@@ -164,11 +208,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "user.not_found": {
+                    "value": {
+                      "code": "user.not_found",
+                      "message": "No user exists with identifier '0199a0b0-0000-7000-8000-000000000599'."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     }
   },
@@ -265,6 +322,18 @@
               "null",
               "string"
             ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "keycloak": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/auth",
+            "tokenUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/token",
+            "scopes": { }
           }
         }
       }

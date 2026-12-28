@@ -13,8 +13,9 @@ public static class AccountEndpoints
             .RequireAuthorization()
             .WithName("GetCurrentAccount")
             .Produces<Response.Account>()
+            .WithResponseExample(StatusCodes.Status200OK, Examples.Account)
             .ProducesError(StatusCodes.Status401Unauthorized)
-            .ProducesError(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound, UserErrors.NotFound(KeycloakSubjectIdentifier.From(Examples.UnknownUser)));
         return endpoints;
     }
 
