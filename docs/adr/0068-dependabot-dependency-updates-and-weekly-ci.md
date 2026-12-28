@@ -82,6 +82,8 @@ commit?
   - ~~xunit majors. xunit.v3 4.x is a migration of its own; Dependabot proposed only part of the xunit set (#303),
     which fails restore with NU1608.~~ Lifted by ADR-0074, which moved the set to xunit.v3 4. Its majors now
     arrive in the test-tooling group.
+  - JasperFx, since 2026-12-28: Wolverine decides its version, and Dependabot raised it past that (PRs #368 and
+    #387). A Wolverine update that needs a newer JasperFx raises it by hand in the same PR.
 - **Commit messages.** Headers read `build(deps): …`, `build(deps-dev): …` for npm development dependencies,
   and `ci(deps): …` for actions. The NuGet updater builds its header from the prefix alone and ignores
   `include: scope`, so its prefix is the literal `build(deps)`. It also always capitalises the verb
