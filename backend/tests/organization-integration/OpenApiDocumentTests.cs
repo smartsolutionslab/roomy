@@ -38,6 +38,23 @@ public sealed class OpenApiDocumentTests : IDisposable
             .ShouldBe("#/components/schemas/ErrorResponse");
     }
 
+    [Theory]
+    [InlineData("/offices", "201", "409", "office.name_taken")]
+    [InlineData("/offices/{officeId}/rooms", "201", "409", "office.room_name_taken")]
+    [InlineData("/employees", "202", "409", "employee.email_taken")]
+    public async Task Shows_what_to_send_and_what_comes_back(string path, string created, string refused, string code)
+    {
+        using var document = await GetDocumentAsync();
+
+        var operation = document.RootElement.GetProperty("paths").GetProperty(path).GetProperty("post");
+        operation.GetProperty("requestBody").GetProperty("content").GetProperty("application/json")
+            .TryGetProperty("example", out _).ShouldBeTrue();
+        operation.GetProperty("responses").GetProperty(created).GetProperty("content").GetProperty("application/json")
+            .TryGetProperty("example", out _).ShouldBeTrue();
+        operation.GetProperty("responses").GetProperty(refused).GetProperty("content").GetProperty("application/json")
+            .GetProperty("examples").TryGetProperty(code, out _).ShouldBeTrue();
+    }
+
     private async Task<JsonDocument> GetDocumentAsync() =>
         JsonDocument.Parse(await app.CreateClient()
             .GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));

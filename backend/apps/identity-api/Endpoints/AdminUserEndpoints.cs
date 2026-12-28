@@ -19,12 +19,13 @@ public static class AdminUserEndpoints
             .RequireAdministrator()
             .WithName("GetUser")
             .Produces<Response.AdminUser>()
-            .ProducesError(StatusCodes.Status404NotFound);
+            .WithResponseExample(StatusCodes.Status200OK, Examples.AdminUser)
+            .ProducesError(StatusCodes.Status404NotFound, UserErrors.NotFound(UserIdentifier.From(Examples.UnknownUser)));
         endpoints.MapPost("/admin/users/{userId:guid}:grant-administrator", GrantAdministratorAsync)
             .RequireAdministrator()
             .WithName("GrantAdministrator")
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesError(StatusCodes.Status404NotFound);
+            .ProducesError(StatusCodes.Status404NotFound, UserErrors.NotFound(UserIdentifier.From(Examples.UnknownUser)));
 
         return endpoints;
     }

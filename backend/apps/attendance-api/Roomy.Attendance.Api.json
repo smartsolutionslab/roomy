@@ -16,6 +16,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReserveRequest"
+              },
+              "example": {
+                "roomId": "0199a0b0-0000-7000-8000-000000000201",
+                "date": "2027-01-04",
+                "onBehalfOf": null
               }
             }
           },
@@ -28,6 +33,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReservationResponse"
+                },
+                "example": {
+                  "reservationId": "0199a0b0-0000-7000-8000-000000000401",
+                  "officeId": "0199a0b0-0000-7000-8000-000000000101",
+                  "roomId": "0199a0b0-0000-7000-8000-000000000201",
+                  "date": "2027-01-04",
+                  "employeeId": "0199a0b0-0000-7000-8000-000000000301"
                 }
               }
             }
@@ -38,6 +50,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_authorized": {
+                    "value": {
+                      "code": "not_authorized",
+                      "message": "Only an administrator may reserve on behalf of another employee."
+                    }
+                  }
                 }
               }
             }
@@ -58,6 +78,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "room_full": {
+                    "value": {
+                      "code": "room_full",
+                      "message": "The room has no remaining places for this day."
+                    }
+                  },
+                  "already_reserved_today": {
+                    "value": {
+                      "code": "already_reserved_today",
+                      "message": "The employee already holds a reservation for this day."
+                    }
+                  }
                 }
               }
             }
@@ -68,11 +102,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_bookable": {
+                    "value": {
+                      "code": "not_bookable",
+                      "message": "Only working days within the next two weeks can be reserved."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -104,7 +151,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/reservations/{reservationId}": {
@@ -143,6 +195,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_authorized": {
+                    "value": {
+                      "code": "not_authorized",
+                      "message": "Only an administrator may cancel another employee's reservation."
+                    }
+                  }
                 }
               }
             }
@@ -153,6 +213,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "reservation_not_found": {
+                    "value": {
+                      "code": "reservation_not_found",
+                      "message": "No such reservation for this day."
+                    }
+                  }
                 }
               }
             }
@@ -163,11 +231,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "past_immutable": {
+                    "value": {
+                      "code": "past_immutable",
+                      "message": "A reservation in the past cannot be cancelled."
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/reservations/mine": {
@@ -204,6 +285,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MyReservationPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "reservationId": "0199a0b0-0000-7000-8000-000000000401",
+                      "officeId": "0199a0b0-0000-7000-8000-000000000101",
+                      "officeName": "Berlin",
+                      "roomId": "0199a0b0-0000-7000-8000-000000000201",
+                      "roomName": "Aquarium",
+                      "date": "2027-01-04"
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
@@ -218,7 +312,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/reservations/employees": {
@@ -286,7 +385,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/reservations/by-employee/{employeeId}": {
@@ -356,7 +460,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/occupancy": {
@@ -409,7 +518,34 @@
                   "items": {
                     "$ref": "#/components/schemas/OccupancyDayResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "date": "2027-01-04",
+                    "office": {
+                      "officeId": "0199a0b0-0000-7000-8000-000000000101",
+                      "name": "Berlin",
+                      "occupied": 1,
+                      "capacity": 8,
+                      "isFull": false
+                    },
+                    "rooms": [
+                      {
+                        "roomId": "0199a0b0-0000-7000-8000-000000000201",
+                        "name": "Aquarium",
+                        "occupied": 1,
+                        "capacity": 8,
+                        "isFull": false,
+                        "occupants": [
+                          {
+                            "employeeId": "0199a0b0-0000-7000-8000-000000000301",
+                            "name": "Ada Lovelace"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -433,7 +569,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     },
     "/rooms": {
@@ -452,11 +593,25 @@
                   "items": {
                     "$ref": "#/components/schemas/BookableRoomResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "officeId": "0199a0b0-0000-7000-8000-000000000101",
+                    "officeName": "Berlin",
+                    "roomId": "0199a0b0-0000-7000-8000-000000000201",
+                    "roomName": "Aquarium",
+                    "capacity": 8
+                  }
+                ]
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "keycloak": [ ]
+          }
+        ]
       }
     }
   },
@@ -788,6 +943,18 @@
             "items": {
               "$ref": "#/components/schemas/OccupantResponse"
             }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "keycloak": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/auth",
+            "tokenUrl": "https://keycloak.invalid/realms/roomy/protocol/openid-connect/token",
+            "scopes": { }
           }
         }
       }

@@ -94,7 +94,8 @@ jobs:
           ConnectionStrings__attendance: 'Host=localhost;Database=attendance;Username=ci;Password=ci'
           ConnectionStrings__rabbitmq: 'amqp://guest:guest@localhost:5672'
           Attendance__CompanyId: '00000000-0000-0000-0000-000000000001'
-          Keycloak__BaseAddress: 'http://localhost:8080'
+          # Written into the committed specs, so it is a reserved name and not somebody's real address.
+          Keycloak__BaseAddress: 'https://keycloak.invalid'
           Keycloak__AdminUsername: 'ci'
           Keycloak__AdminPassword: 'ci'
           Keycloak__Realm: 'roomy'

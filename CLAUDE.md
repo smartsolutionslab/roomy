@@ -310,6 +310,8 @@ Full rules are authoritative in `docs/coding-standards/csharp.md` and
   code by the qualified short form; the stable OpenAPI schema id (`EmployeeResponse`, `EmployeePage`, …)
   is reconstructed from the namespace tail by `web-http`'s `EndpointSchemaIds`, so the wire contract and
   generated client are unchanged (ADR-0050).
+- **Endpoints declare their OpenAPI examples as typed values** — `WithRequestExample`, `WithResponseExample` and
+  `ProducesError(status, errors)` with the DTOs and domain errors; the values live in `Endpoints/Examples.cs` (ADR-0042).
 - **Read the current user at the API edge via `CurrentUser`** — endpoints take the bound
   `ClaimsPrincipal` but never parse it inline. Two reads live in `web-http`: `principal.Subject()`
   (the Keycloak subject, `NameIdentifier ?? "sub"`, a `Result<Guid>`) and `principal.UserId()` (the

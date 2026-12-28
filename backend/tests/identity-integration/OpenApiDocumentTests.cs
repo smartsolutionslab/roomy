@@ -80,6 +80,19 @@ public sealed class OpenApiDocumentTests : IDisposable
             .ShouldBe("#/components/schemas/ErrorResponse");
     }
 
+    [Fact]
+    public async Task Shows_an_account_and_the_refusal_of_an_unknown_one()
+    {
+        using var document = await GetDocumentAsync();
+
+        var responses = document.RootElement.GetProperty("paths").GetProperty("/account/me").GetProperty("get")
+            .GetProperty("responses");
+        responses.GetProperty("200").GetProperty("content").GetProperty("application/json")
+            .GetProperty("example").GetProperty("role").GetString().ShouldBe("employee");
+        responses.GetProperty("404").GetProperty("content").GetProperty("application/json")
+            .GetProperty("examples").TryGetProperty("user.not_found", out _).ShouldBeTrue();
+    }
+
     private async Task<JsonDocument> GetDocumentAsync() =>
         JsonDocument.Parse(await app.CreateClient()
             .GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));

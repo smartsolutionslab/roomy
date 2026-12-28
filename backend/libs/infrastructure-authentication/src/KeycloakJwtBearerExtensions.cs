@@ -24,7 +24,7 @@ public static class KeycloakJwtBearerExtensions
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
-                options.Authority = $"{keycloakBaseAddress.ToString().TrimEnd('/')}/realms/{realm}";
+                options.Authority = KeycloakRealm.Address(keycloakBaseAddress, realm).ToString();
                 options.RequireHttpsMetadata = requireHttpsMetadata;
                 options.TokenValidationParameters.ValidateAudience = false;
                 options.Events = new()

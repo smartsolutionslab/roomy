@@ -11,7 +11,8 @@ public static class RoomCatalogueEndpoints
         endpoints.MapGet("/rooms", ListAsync)
             .RequireAuthorization()
             .WithName("ViewBookableRooms")
-            .Produces<IEnumerable<Response.BookableRoom>>();
+            .Produces<IEnumerable<Response.BookableRoom>>()
+            .WithResponseExample(StatusCodes.Status200OK, Examples.BookableRooms);
         return endpoints;
     }
 
