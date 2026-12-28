@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
@@ -126,6 +127,40 @@ public sealed class AppHostCompositionTests
             var api = model.Resources.Single(resource => resource.Name == apiName);
             api.Annotations.OfType<ResourceUrlsCallbackAnnotation>().ShouldNotBeEmpty();
         }
+    }
+
+    [Fact]
+    public async Task The_api_reference_signs_in_as_the_docs_client_with_pkce()
+    {
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Roomy_AppHost>(TestContext.Current.CancellationToken);
+        await using var application = await builder.BuildAsync(TestContext.Current.CancellationToken);
+
+        var model = application.Services.GetRequiredService<DistributedApplicationModel>();
+        var keycloakEndpoint = model.Resources.Single(resource => resource.Name == "keycloak")
+            .Annotations.OfType<EndpointAnnotation>().Single(endpoint => endpoint.Name == "http");
+        keycloakEndpoint.UriScheme = "https";
+        var containerNetwork = KnownNetworkIdentifiers.DefaultAspireContainerNetwork;
+        keycloakEndpoint.AllAllocatedEndpoints.AddOrUpdateAllocatedEndpoint(
+            containerNetwork,
+            new AllocatedEndpoint(
+                keycloakEndpoint, "keycloak.dev.internal", 8443, EndpointBindingMode.SingleAddress, targetPortExpression: null, containerNetwork));
+
+        var scalar = model.Resources.OfType<ScalarResource>().Single();
+        var environment = await EnvironmentOfAsync(application, scalar.Name);
+        var references = JsonElement.Parse((string)environment["API_REFERENCE_CONFIG"]).EnumerateArray().ToList();
+
+        references.Count.ShouldBe(3);
+        foreach (var reference in references)
+        {
+            var flow = reference.GetProperty("authentication").GetProperty("securitySchemes").GetProperty("keycloak")
+                .GetProperty("flows").GetProperty("authorizationCode");
+            flow.GetProperty("x-scalar-client-id").GetString().ShouldBe("roomy-scalar");
+            flow.GetProperty("x-usePkce").GetString().ShouldBe("SHA-256");
+            flow.GetProperty("x-scalar-redirect-uri").GetString().ShouldBe("http://localhost:7444/");
+            flow.GetProperty("tokenUrl").GetString().ShouldBe("https://keycloak.dev.internal:8443/realms/roomy/protocol/openid-connect/token");
+        }
+
+        scalar.Annotations.OfType<EndpointAnnotation>().Single().Port.ShouldBe(7444);
     }
 
     [Fact]

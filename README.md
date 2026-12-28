@@ -344,6 +344,20 @@ Then:
 - Roomy Admin and the employees are all **real Keycloak users** — login goes through the
   Keycloak page presented by the gateway's BFF flow; no token ever reaches the browser.
 
+### API reference
+
+Open the **`scalar`** resource in the dashboard (`http://localhost:7444`). It lists the endpoints of all three APIs with
+examples. Press **Authorize**, sign in with an account from the table above, and send requests with **Test Request**.
+The identifiers and dates in the examples are made up: take real identifiers from `GET /rooms`, and for a reservation a
+working day within the next two weeks. This reference exists only in local development
+([ADR-0042](docs/adr/0042-scalar-api-docs-keycloak-oauth.md)).
+
+> [!NOTE]
+> If Keycloak answers "Client not found", your Keycloak volume is older than the `roomy-scalar` client, because
+> Keycloak imports a realm only once. In the Keycloak admin console, realm `roomy`, choose **Clients → Import client**
+> and import a file with the `roomy-scalar` object from
+> [`roomy-realm.json`](backend/apps/gateway/keycloak/roomy-realm.json).
+
 ---
 
 ## 5. Deployment
@@ -600,6 +614,20 @@ Danach:
   Ressource **`keycloak`** → **Parameter / Environment** (`keycloak-password`).
 - Roomy-Admin und Mitarbeitende sind **echte Keycloak-Nutzer** — der Login läuft über die
   Keycloak-Seite des BFF-Flows; es erreicht **nie** ein Token den Browser.
+
+### API-Referenz
+
+Im Dashboard die Ressource **`scalar`** öffnen (`http://localhost:7444`). Sie zeigt die Endpunkte aller drei APIs mit
+Beispielen. **Authorize** drücken, mit einem Konto aus der Tabelle oben anmelden und Anfragen über **Test Request**
+senden. Die IDs und Daten in den Beispielen sind erfunden: Echte IDs liefert `GET /rooms`, und eine Reservierung braucht
+einen Arbeitstag innerhalb der nächsten zwei Wochen. Diese Referenz gibt es nur in der lokalen Entwicklung
+([ADR-0042](docs/adr/0042-scalar-api-docs-keycloak-oauth.md)).
+
+> [!NOTE]
+> Meldet Keycloak „Client not found“, ist dein Keycloak-Volume älter als der Client `roomy-scalar`, denn Keycloak
+> importiert einen Realm nur einmal. In der Keycloak-Admin-Konsole im Realm `roomy` **Clients → Import client** wählen
+> und eine Datei mit dem Objekt `roomy-scalar` aus
+> [`roomy-realm.json`](backend/apps/gateway/keycloak/roomy-realm.json) importieren.
 
 ---
 

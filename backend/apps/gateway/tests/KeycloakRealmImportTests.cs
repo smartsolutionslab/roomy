@@ -18,11 +18,15 @@ public sealed class KeycloakRealmImportTests
         return document.RootElement.Clone();
     }
 
-    private static JsonElement BffClient() =>
+    private static JsonElement BffClient() => Client("roomy-bff");
+
+    private static JsonElement DocsClient() => Client("roomy-scalar");
+
+    private static JsonElement Client(string clientId) =>
         Realm()
             .GetProperty("clients")
             .EnumerateArray()
-            .Single(client => client.GetProperty("clientId").GetString() == "roomy-bff");
+            .Single(client => client.GetProperty("clientId").GetString() == clientId);
 
     private static JsonElement RealmRolesMapperConfig()
     {
@@ -59,5 +63,37 @@ public sealed class KeycloakRealmImportTests
     public void Bff_client_may_not_request_offline_access()
     {
         BffClient().GetProperty("optionalClientScopes").EnumerateArray().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Docs_client_signs_in_without_a_secret_and_only_with_pkce()
+    {
+        var client = DocsClient();
+
+        client.GetProperty("publicClient").GetBoolean().ShouldBeTrue();
+        client.TryGetProperty("secret", out _).ShouldBeFalse();
+        client.GetProperty("standardFlowEnabled").GetBoolean().ShouldBeTrue();
+        client.GetProperty("implicitFlowEnabled").GetBoolean().ShouldBeFalse();
+        client.GetProperty("directAccessGrantsEnabled").GetBoolean().ShouldBeFalse();
+        client.GetProperty("attributes").GetProperty("pkce.code.challenge.method").GetString().ShouldBe("S256");
+        client.GetProperty("optionalClientScopes").EnumerateArray().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Docs_client_returns_only_to_the_local_api_reference()
+    {
+        DocsClient().GetProperty("redirectUris").EnumerateArray().Select(uri => uri.GetString())
+            .ShouldBe(["http://localhost:7444/"]);
+    }
+
+    [Fact]
+    public void Docs_client_tokens_carry_the_user_id_and_roles_the_apis_read()
+    {
+        var claims = DocsClient().GetProperty("protocolMappers").EnumerateArray()
+            .Select(mapper => mapper.GetProperty("config"))
+            .Where(config => config.GetProperty("access.token.claim").GetString() == "true")
+            .Select(config => config.GetProperty("claim.name").GetString());
+
+        claims.ShouldBe(["roomy_user_id", "realm_access.roles"], ignoreOrder: true);
     }
 }
