@@ -119,10 +119,14 @@ _ = builder.AddDotnetProject("dev-seeder", "../dev-seeder/Roomy.DevSeeder.csproj
     .WithEnvironment("Seed__EmployeePassword", demoPassword)
     .WithCredentialEncryption(credentialEncryptionKey);
 
-_ = builder.AddScalarApiReference()
-    .WithApiReference(identityApi)
-    .WithApiReference(organizationApi)
-    .WithApiReference(attendanceApi);
+// Keycloak accepts only this address as the return address of the sign-in, so the port is fixed.
+const int ApiReferencePort = 7444;
+
+_ = builder.AddScalarApiReference("scalar", ApiReferencePort)
+    .WaitFor(keycloak)
+    .WithApiReference(identityApi, SignInWithKeycloakAsync)
+    .WithApiReference(organizationApi, SignInWithKeycloakAsync)
+    .WithApiReference(attendanceApi, SignInWithKeycloakAsync);
 
 foreach (var api in new[] { identityApi, organizationApi, attendanceApi })
 {
@@ -153,6 +157,22 @@ var gateway = builder.AddDotnetProject(
 gateway.WithEnvironment("HttpsRedirection__HttpsPort", gateway.GetEndpoint("https").Property(EndpointProperty.Port));
 
 builder.Build().Run();
+
+// The browser opens the Keycloak sign-in at the address in the OpenAPI document. The token request goes through the
+// proxy in the Scalar container, which cannot reach that localhost address, so it gets the one of the container network.
+async Task SignInWithKeycloakAsync(ScalarOptions options, CancellationToken cancellationToken)
+{
+    var keycloakAddress = await keycloak.GetEndpoint("http", KnownNetworkIdentifiers.DefaultAspireContainerNetwork)
+        .GetValueAsync(cancellationToken);
+
+    options
+        .AddAuthorizationCodeFlow("keycloak", flow => flow
+            .WithClientId("roomy-scalar")
+            .WithPkce(Pkce.Sha256)
+            .WithRedirectUri($"http://localhost:{ApiReferencePort}/")
+            .WithTokenUrl($"{keycloakAddress}/realms/{AppHostKeycloakExtensions.Realm}/protocol/openid-connect/token"))
+        .AddPreferredSecuritySchemes("keycloak");
+}
 
 static GenerateParameterDefault GeneratedSecret() => new() { MinLength = 24, Special = false };
 
