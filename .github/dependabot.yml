@@ -32,7 +32,6 @@ updates:
           - Microsoft.EntityFrameworkCore*
           - Npgsql*
           - WolverineFx*
-          - JasperFx*
       opentelemetry:
         patterns:
           - OpenTelemetry*
@@ -47,6 +46,10 @@ updates:
           - coverlet*
           - NetArchTest*
           - dotnet-reportgenerator-globaltool
+    ignore:
+      # Wolverine decides the JasperFx version (ADR-0069): a Wolverine update that needs a newer one
+      # raises JasperFx by hand in the same pull request.
+      - dependency-name: JasperFx
 
   # The SDK version in global.json. No previews: global.json does not set allowPrerelease.
   - package-ecosystem: dotnet-sdk
